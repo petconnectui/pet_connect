@@ -1,0 +1,138 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/colors.dart';
+import '../../app/routes.dart';
+import '../../core/widgets/common.dart';
+import '../../core/widgets/initial_avatar.dart';
+import '../../models/provider_profile.dart';
+import '../../services/providers.dart';
+import 'admin_state.dart';
+
+/// Screen 26: Admin dashboard.
+class AdminDashboardScreen extends ConsumerWidget {
+  const AdminDashboardScreen({super.key, this.id});
+
+  final String? id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final users = ref.watch(allUsersProvider).valueOrNull ?? const [];
+    final providers = ref.watch(allProvidersProvider);
+    final bookings = ref.watch(allBookingsProvider).valueOrNull ?? const [];
+    final list = providers.valueOrNull ?? const <ProviderProfile>[];
+    final pending = list.where((p) => p.verified == VerificationStatus.pending).toList();
+    final todayCount = bookings.where((b) => b.isToday).length;
+
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text('Welcome, Admin', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+                ),
+                IconButton(
+                  onPressed: () => context.go(Routes.adminProviders),
+                  icon: Badge(
+                    isLabelVisible: pending.isNotEmpty,
+                    backgroundColor: AppColors.accent,
+                    smallSize: 8,
+                    child: const Icon(Icons.notifications_none),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.45,
+              children: [
+                StatTile(icon: Icons.people_outline, value: '${users.length}', label: 'Total users'),
+                StatTile(icon: Icons.verified_user_outlined, value: '${list.length}', label: 'Providers'),
+                StatTile(
+                  icon: Icons.hourglass_top,
+                  value: '${pending.length}',
+                  label: 'Pending review',
+                  color: AppColors.accent,
+                ),
+                StatTile(icon: Icons.calendar_today_outlined, value: '$todayCount', label: 'Bookings today'),
+              ],
+            ),
+            SectionHeader(
+              title: 'Pending approvals',
+              action: 'See all',
+              onAction: () => context.go(Routes.adminProviders),
+            ),
+            if (providers.isLoading) const Center(child: CircularProgressIndicator()),
+            if (!providers.isLoading && pending.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text('No providers waiting for approval.', style: TextStyle(color: AppColors.textMuted)),
+              ),
+            for (final p in pending)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: AppCard(
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          InitialAvatar(name: p.businessName, color: AppColors.primary),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(p.businessName, style: const TextStyle(fontWeight: FontWeight.w700)),
+                                Text('${ProviderCategory.label(p.category)} · ${p.ownerName}',
+                                    style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42)),
+                              onPressed: () => context.push(Routes.verifyProvider(p.id)),
+                              child: const Text('Review'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(minimumSize: const Size(0, 42)),
+                              onPressed: () => runWithSnack(
+                                ref,
+                                context,
+                                () => ref
+                                    .read(databaseServiceProvider)
+                                    .setProviderVerification(p.id, VerificationStatus.verified),
+                                success: '${p.businessName} approved',
+                              ),
+                              child: const Text('Approve'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,193 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/colors.dart';
+import '../../core/utils/format.dart';
+import '../../core/widgets/common.dart';
+import '../../core/widgets/profile_widgets.dart';
+import '../../models/booking.dart';
+import '../../services/providers.dart';
+import 'admin_state.dart';
+
+/// Screen 30: Reports and settings.
+class ReportsSettingsScreen extends ConsumerStatefulWidget {
+  const ReportsSettingsScreen({super.key, this.id});
+
+  final String? id;
+
+  @override
+  ConsumerState<ReportsSettingsScreen> createState() => _ReportsSettingsScreenState();
+}
+
+class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
+  int _range = 2; // Today, This week, This month
+  bool _notifications = true;
+
+  bool _inRange(Booking b) {
+    final now = DateTime.now();
+    final created = (b.createdAt ?? b.date).toLocal();
+    return switch (_range) {
+      0 => Fmt.day(created) == Fmt.day(now),
+      1 => created.isAfter(Fmt.day(now).subtract(Duration(days: now.weekday - 1))),
+      _ => created.year == now.year && created.month == now.month,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final all = ref.watch(allBookingsProvider);
+    final user = ref.watch(appUserProvider).valueOrNull;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Reports'), automaticallyImplyLeading: false),
+      body: AsyncView(
+        value: all,
+        builder: (bookings) {
+          final inRange = bookings.where(_inRange).toList();
+          int count(BookingStatus s) => inRange.where((b) => b.status == s).length;
+          final pending = count(BookingStatus.pending) + count(BookingStatus.accepted) + count(BookingStatus.checkedIn);
+          final cancelled = count(BookingStatus.cancelled) + count(BookingStatus.declined);
+          final revenue = inRange
+              .where((b) => b.status == BookingStatus.completed)
+              .fold<int>(0, (s, b) => s + b.price);
+
+          // Bookings per month, last 6 months.
+          final now = DateTime.now();
+          final months = List.generate(6, (i) => DateTime(now.year, now.month - 5 + i));
+          final perMonth = [
+            for (final m in months)
+              bookings.where((b) {
+                final c = (b.createdAt ?? b.date).toLocal();
+                return c.year == m.year && c.month == m.month;
+              }).length,
+          ];
+          final maxY = (perMonth.fold<int>(0, (a, b) => a > b ? a : b) + 1).toDouble();
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            children: [
+              PillTabs(
+                labels: const ['Today', 'This week', 'This month'],
+                index: _range,
+                onChanged: (i) => setState(() => _range = i),
+              ),
+              const SizedBox(height: 14),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 1.8,
+                children: [
+                  StatTile(value: '${inRange.length}', label: 'Total', icon: Icons.receipt_long_outlined),
+                  StatTile(
+                    value: '${count(BookingStatus.completed)}',
+                    label: 'Completed',
+                    icon: Icons.check_circle_outline,
+                    color: AppColors.success,
+                  ),
+                  StatTile(value: '$pending', label: 'Pending', icon: Icons.hourglass_top, color: AppColors.accent),
+                  StatTile(value: '$cancelled', label: 'Cancelled', icon: Icons.cancel_outlined, color: AppColors.danger),
+                ],
+              ),
+              const SizedBox(height: 10),
+              AppCard(
+                child: Row(
+                  children: [
+                    const Expanded(child: Text('Completed value', style: TextStyle(color: AppColors.textMuted))),
+                    Text(Fmt.tk(revenue), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              AppCard(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Monthly bookings', style: TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 170,
+                      child: BarChart(
+                        BarChartData(
+                          maxY: maxY,
+                          alignment: BarChartAlignment.spaceAround,
+                          gridData: const FlGridData(show: false),
+                          borderData: FlBorderData(show: false),
+                          titlesData: FlTitlesData(
+                            leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            bottomTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                reservedSize: 24,
+                                getTitlesWidget: (value, meta) => Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: Text(Fmt.month(months[value.toInt()]),
+                                      style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                                ),
+                              ),
+                            ),
+                          ),
+                          barGroups: [
+                            for (var i = 0; i < months.length; i++)
+                              BarChartGroupData(
+                                x: i,
+                                barRods: [
+                                  BarChartRodData(
+                                    toY: perMonth[i].toDouble(),
+                                    width: 22,
+                                    color: i == months.length - 1
+                                        ? AppColors.primary
+                                        : AppColors.primary.withValues(alpha: 0.3),
+                                    borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SectionHeader(title: 'Settings'),
+              SettingsTile(
+                icon: Icons.notifications_none,
+                label: 'Notifications',
+                trailing: Switch(
+                  value: _notifications,
+                  activeColor: AppColors.primary,
+                  onChanged: (v) => setState(() => _notifications = v),
+                ),
+              ),
+              SettingsTile(
+                icon: Icons.lock_outline,
+                label: 'Account & security',
+                onTap: () async {
+                  if (user == null) return;
+                  await runWithSnack(
+                    ref,
+                    context,
+                    () => ref.read(authServiceProvider).sendPasswordReset(user.email),
+                    success: 'Password reset email sent to ${user.email}',
+                  );
+                },
+              ),
+              SettingsTile(
+                icon: Icons.logout,
+                label: 'Log out',
+                color: AppColors.danger,
+                onTap: () => confirmLogout(context, ref),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
