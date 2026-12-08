@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/colors.dart';
 import '../../core/widgets/app_logo.dart';
+import '../../core/widgets/playful.dart';
 
 /// Screen 01. Shown while Supabase checks if someone is logged in;
 /// the router moves on automatically.
@@ -11,9 +12,12 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SizedBox(
+        child: Stack(
+          children: [
+          const Positioned.fill(child: PawPattern(opacity: 0.06, count: 20)),
+          SizedBox(
           width: double.infinity,
           child: Column(
             children: [
@@ -22,7 +26,7 @@ class SplashScreen extends StatelessWidget {
               const SizedBox(height: 20),
               const Text(
                 'PetConnect',
-                style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: AppColors.text),
+                style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: AppColors.text),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -51,7 +55,7 @@ class SplashScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              const Text('Loading...', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+              const BobbingPaw(size: 28),
               const Spacer(flex: 3),
               const Text(
                 'Your pet  ·  Your care  ·  One place',
@@ -60,6 +64,8 @@ class SplashScreen extends StatelessWidget {
               const SizedBox(height: 24),
             ],
           ),
+        ),
+          ],
         ),
       ),
     );

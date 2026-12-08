@@ -6,6 +6,7 @@ import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/playful.dart';
 import '../../core/widgets/status_chip.dart';
 import '../../models/pet_service.dart';
 import '../../models/provider_profile.dart';
@@ -78,7 +79,7 @@ class _ProviderProfileScreenState extends ConsumerState<ProviderProfileScreen> {
                 child: CustomScrollView(
                   slivers: [
                     SliverAppBar(
-                      expandedHeight: 210,
+                      expandedHeight: 230,
                       pinned: true,
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
@@ -95,38 +96,44 @@ class _ProviderProfileScreenState extends ConsumerState<ProviderProfileScreen> {
                         ),
                       ],
                       flexibleSpace: FlexibleSpaceBar(
-                        background: p.photoUrl != null
-                            ? Image.network(p.photoUrl!, fit: BoxFit.cover)
-                            : Container(
-                                decoration: const BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [Color(0xFF1F7A72), AppColors.primary],
-                                  ),
-                                ),
-                                child: const Icon(Icons.pets, size: 96, color: Colors.white),
-                              ),
+                        background: CoverBanner(url: p.bannerUrl, height: 280, seed: p.businessName.length),
                       ),
                     ),
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
                       sliver: SliverList.list(
                         children: [
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
+                              LogoBadge(
+                                url: p.avatarUrl,
+                                name: p.businessName,
+                                size: 72,
+                                color: AppColors.category(p.category).fg,
+                              ),
+                              const SizedBox(width: 14),
                               Expanded(
-                                child: Text(p.businessName,
-                                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(p.businessName, style: Theme.of(context).textTheme.titleLarge),
+                                    const SizedBox(height: 4),
+                                    _CategoryChip(category: p.category),
+                                  ],
+                                ),
                               ),
                               if (p.isVerified)
-                                const Icon(Icons.verified_user, color: AppColors.primary),
+                                const Tooltip(
+                                  message: 'Verified by PetConnect',
+                                  child: Icon(Icons.verified_rounded, color: AppColors.mint, size: 28),
+                                ),
                             ],
                           ),
                           const SizedBox(height: 6),
                           Row(
                             children: [
-                              const Icon(Icons.star_rounded, size: 18, color: Color(0xFFF5A623)),
+                              const Icon(Icons.star_rounded, size: 18, color: AppColors.sunny),
                               const SizedBox(width: 4),
                               Text(
                                 [
@@ -148,6 +155,10 @@ class _ProviderProfileScreenState extends ConsumerState<ProviderProfileScreen> {
                           if (p.description.isNotEmpty) ...[
                             const SizedBox(height: 12),
                             Text(p.description, style: const TextStyle(color: AppColors.textMuted)),
+                          ],
+                          if (p.gallery.isNotEmpty) ...[
+                            const SectionHeader(title: 'Photos'),
+                            GalleryStrip(urls: p.gallery),
                           ],
                           const SectionHeader(title: 'Services'),
                           if (services.isLoading)
@@ -210,6 +221,23 @@ class _ProviderProfileScreenState extends ConsumerState<ProviderProfileScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+class _CategoryChip extends StatelessWidget {
+  const _CategoryChip({required this.category});
+
+  final String category;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.category(category);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(20)),
+      child: Text(ProviderCategory.label(category),
+          style: TextStyle(color: c.fg, fontWeight: FontWeight.w700, fontSize: 12)),
     );
   }
 }

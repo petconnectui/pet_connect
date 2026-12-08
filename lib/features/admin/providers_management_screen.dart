@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/playful.dart';
 import '../../core/widgets/status_chip.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
+import '../provider/branding_editor.dart';
 import 'admin_state.dart';
 
 /// Screen 29: Providers (all businesses, suspend / reactivate).
@@ -71,7 +73,7 @@ class _ProvidersManagementScreenState extends ConsumerState<ProvidersManagementS
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        PhotoTile(url: p.photoUrl, size: 56, seed: p.businessName.length),
+                        LogoBadge(url: p.avatarUrl, name: p.businessName, size: 56, color: AppColors.category(p.category).fg),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -85,12 +87,19 @@ class _ProvidersManagementScreenState extends ConsumerState<ProvidersManagementS
                                 style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                               ),
                               const SizedBox(height: 4),
-                              Row(
+                              Wrap(
+                                runSpacing: 6,
                                 children: [
                                   GestureDetector(
                                     onTap: () => context.push(Routes.verifyProvider(p.id)),
                                     child: const Text('View details',
                                         style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 13)),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  GestureDetector(
+                                    onTap: () => showBrandingEditor(context, p),
+                                    child: const Text('Images',
+                                        style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w600, fontSize: 13)),
                                   ),
                                   const SizedBox(width: 16),
                                   if (p.verified == VerificationStatus.verified)

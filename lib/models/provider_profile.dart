@@ -40,6 +40,9 @@ class ProviderProfile {
     this.closeTime = '7:00 PM',
     this.startingPrice = 0,
     this.photoUrl,
+    this.logoUrl,
+    this.coverUrl,
+    this.gallery = const [],
     this.documents = const {},
     this.createdAt,
   });
@@ -64,6 +67,15 @@ class ProviderProfile {
   final int startingPrice; // "From Tk 350"
   final String? photoUrl;
 
+  /// Round business logo (falls back to the first letter).
+  final String? logoUrl;
+
+  /// Wide banner on the business page (falls back to [photoUrl], then a pattern).
+  final String? coverUrl;
+
+  /// Extra photos the provider shows off (shop, happy pets...).
+  final List<String> gallery;
+
   /// Storage paths in the `documents` bucket: {'nid': path, 'trade_license': path, 'tin': path}
   final Map<String, String> documents;
   final DateTime? createdAt;
@@ -71,6 +83,10 @@ class ProviderProfile {
   bool get isVerified => verified == VerificationStatus.verified;
   bool get hasLocation => lat != 0 || lng != 0;
   String get hours => '$openTime - $closeTime';
+  String? get bannerUrl => _nonEmpty(coverUrl) ?? _nonEmpty(photoUrl);
+  String? get avatarUrl => _nonEmpty(logoUrl) ?? _nonEmpty(photoUrl);
+
+  static String? _nonEmpty(String? s) => s == null || s.isEmpty ? null : s;
 
   factory ProviderProfile.fromMap(Map<String, dynamic> map) => ProviderProfile(
         id: map['id'] as String,
@@ -93,6 +109,9 @@ class ProviderProfile {
         closeTime: (map['close_time'] as String?) ?? '7:00 PM',
         startingPrice: (map['starting_price'] as num?)?.toInt() ?? 0,
         photoUrl: map['photo_url'] as String?,
+        logoUrl: map['logo_url'] as String?,
+        coverUrl: map['cover_url'] as String?,
+        gallery: ((map['gallery'] as List?) ?? const []).map((e) => e.toString()).toList(),
         documents: ((map['documents'] as Map?) ?? const {})
             .map((k, v) => MapEntry(k.toString(), v.toString())),
         createdAt: DateTime.tryParse((map['created_at'] as String?) ?? ''),

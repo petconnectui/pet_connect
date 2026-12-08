@@ -24,6 +24,7 @@ create table public.profiles (
   email       text not null default '',
   phone       text not null default '',
   photo_url   text,
+  cover_url   text,                         -- profile banner
   role        text check (role in ('owner', 'provider', 'admin')),
   status      text not null default 'active' check (status in ('active', 'blocked')),
   created_at  timestamptz not null default now()
@@ -63,6 +64,9 @@ create table public.providers (
   close_time         text not null default '7:00 PM',
   starting_price     int not null default 0,
   photo_url          text,
+  logo_url           text,                  -- round business logo
+  cover_url          text,                  -- wide banner on the business page
+  gallery            text[] not null default '{}', -- extra photos
   documents          jsonb not null default '{}'::jsonb, -- {"nid": path, "trade_license": path, "tin": path}
   created_at         timestamptz not null default now()
 );

@@ -5,8 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/widgets/common.dart';
-import '../../core/widgets/initial_avatar.dart';
+import '../../core/widgets/playful.dart';
 import '../../core/widgets/provider_card.dart';
+import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import 'owner_state.dart';
 
@@ -37,14 +38,17 @@ class OwnerHomeScreen extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  InitialAvatar(name: user?.name ?? '', size: 44, color: AppColors.accent),
+                  Bounce(
+                    onTap: () => context.go(Routes.ownerProfile),
+                    child: LogoBadge(url: user?.photoUrl, name: user?.name ?? '', size: 50),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Hello, ${user?.firstName ?? ''}',
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                        Text('Hello, ${user?.firstName ?? ''} 👋',
+                            style: Theme.of(context).textTheme.titleLarge),
                         const Text('How can we help your pet today?',
                             style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
                       ],
@@ -79,6 +83,24 @@ class OwnerHomeScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 16),
+              const SizedBox(height: 2),
+              PopIn(child: _HomeBanner(onTap: () => context.go(Routes.ownerExplore))),
+              const SectionHeader(title: 'What does your pet need?'),
+              Row(
+                children: [
+                  for (final c in ProviderCategory.all)
+                    Expanded(
+                      child: _CategoryBubble(
+                        category: c,
+                        onTap: () {
+                          ref.read(providerFilterProvider.notifier).state = ProviderFilter(category: c);
+                          context.go(Routes.ownerExplore);
+                        },
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 18),
               GridView.count(
                 crossAxisCount: 2,
                 shrinkWrap: true,
@@ -88,7 +110,7 @@ class OwnerHomeScreen extends ConsumerWidget {
                 childAspectRatio: 1.6,
                 children: [
                   _Tile(
-                    icon: Icons.search,
+                    icon: Icons.search_rounded,
                     label: 'Find providers',
                     color: AppColors.primary,
                     onTap: () => context.go(Routes.ownerExplore),
@@ -100,16 +122,16 @@ class OwnerHomeScreen extends ConsumerWidget {
                     onTap: () => context.push(Routes.myPets),
                   ),
                   _Tile(
-                    icon: Icons.calendar_today_outlined,
+                    icon: Icons.calendar_month_rounded,
                     label: 'Bookings',
-                    color: AppColors.primary,
+                    color: AppColors.sky,
                     badge: upcoming > 0 ? '$upcoming' : null,
                     onTap: () => context.go(Routes.ownerBookings),
                   ),
                   _Tile(
-                    icon: Icons.verified_user_outlined,
+                    icon: Icons.vaccines_rounded,
                     label: 'Vets & vaccines',
-                    color: AppColors.primary,
+                    color: AppColors.mint,
                     onTap: () {
                       ref.read(providerFilterProvider.notifier).state =
                           const ProviderFilter(category: 'vet');
@@ -173,8 +195,11 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
+    return Bounce(
       onTap: onTap,
+      child: AppCard(
+      color: color.withValues(alpha: 0.10),
+      borderColor: Colors.transparent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -185,8 +210,8 @@ class _Tile extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: color, size: 20),
               ),
@@ -194,8 +219,9 @@ class _Tile extends StatelessWidget {
               if (badge != null) StatusChipSmall(text: badge!),
             ],
           ),
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
         ],
+      ),
       ),
     );
   }
@@ -212,4 +238,100 @@ class StatusChipSmall extends StatelessWidget {
         decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(10)),
         child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
       );
+}
+
+/// Big friendly banner. Put your own picture at assets/images/home_banner.png.
+class _HomeBanner extends StatelessWidget {
+  const _HomeBanner({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Bounce(
+      onTap: onTap,
+      child: Container(
+        height: 150,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(26),
+          gradient: const LinearGradient(colors: [Color(0xFFFF9A6B), AppColors.accent]),
+          boxShadow: AppColors.softShadow,
+        ),
+        child: Stack(
+          children: [
+            const Positioned.fill(child: PawPattern(color: Colors.white, opacity: 0.18, count: 10)),
+            Positioned(
+              right: -6,
+              bottom: -6,
+              top: 10,
+              width: 150,
+              child: AppAsset(
+                'home_banner.png',
+                fallback: const Center(child: BobbingPaw(size: 84, color: Colors.white)),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 150, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('Pamper your pet today',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white, height: 1.15)),
+                  const SizedBox(height: 6),
+                  const Text('Grooming, vets & sitters near you',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                    child: const Text('Book now  →',
+                        style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w800, fontSize: 13)),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Round colourful category button: Grooming, Vet, Sitting, Daycare.
+class _CategoryBubble extends StatelessWidget {
+  const _CategoryBubble({required this.category, required this.onTap});
+
+  final String category;
+  final VoidCallback onTap;
+
+  static IconData _icon(String c) => switch (c) {
+        'grooming' => Icons.content_cut_rounded,
+        'vet' => Icons.medical_services_rounded,
+        'sitting' => Icons.home_rounded,
+        'daycare' => Icons.sports_baseball_rounded,
+        _ => Icons.pets,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.category(category);
+    return Bounce(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            width: 62,
+            height: 62,
+            decoration: BoxDecoration(color: c.bg, shape: BoxShape.circle),
+            child: Icon(_icon(category), color: c.fg, size: 28),
+          ),
+          const SizedBox(height: 6),
+          Text(ProviderCategory.label(category),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+        ],
+      ),
+    );
+  }
 }

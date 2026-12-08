@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/colors.dart';
 import '../../services/auth_service.dart';
+import 'playful.dart';
 
 /// Shows loading / error / data for a Riverpod AsyncValue.
 class AsyncView<T> extends StatelessWidget {
@@ -40,16 +41,28 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: const BoxDecoration(color: AppColors.primaryLight, shape: BoxShape.circle),
-              child: Icon(icon, color: AppColors.primary, size: 30),
+            SizedBox(
+              height: 130,
+              child: AppAsset(
+                'empty.png',
+                fallback: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Container(
+                      width: 104,
+                      height: 104,
+                      decoration: const BoxDecoration(color: AppColors.accentLight, shape: BoxShape.circle),
+                      child: Icon(icon, color: AppColors.accent, size: 44),
+                    ),
+                    const Positioned(top: 0, right: 0, child: BobbingPaw(size: 26, color: AppColors.sunny)),
+                  ],
+                ),
+              ),
             ),
             const SizedBox(height: 14),
             Text(title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 18)),
             if (message != null) ...[
               const SizedBox(height: 6),
               Text(message!,
@@ -78,7 +91,7 @@ class SectionHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 18)),
           ),
           if (action != null)
             GestureDetector(
@@ -105,15 +118,22 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: color ?? AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: borderColor ?? AppColors.border),
+    final card = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: AppColors.softShadow,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
+      child: Material(
+        color: color ?? AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: borderColor ?? AppColors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
+      ),
     );
+    return card;
   }
 }
 

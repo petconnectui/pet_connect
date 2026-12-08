@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/widgets/app_logo.dart';
+import '../../core/widgets/playful.dart';
 import '../../core/widgets/primary_button.dart';
 
 /// Screen 02.
@@ -13,7 +14,7 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -22,21 +23,52 @@ class WelcomeScreen extends StatelessWidget {
               const SizedBox(height: 16),
               const AppLogo(size: 40, showName: true),
               const SizedBox(height: 24),
-              // Illustration area. Swap in an image from assets/ later.
+              // Illustration: put your picture at assets/images/welcome.png
               Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: AppColors.accentLight,
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Icon(Icons.person, size: 110, color: AppColors.primary),
-                      Icon(Icons.pets, size: 90, color: AppColors.accent),
-                    ],
+                child: PopIn(
+                  child: Container(
+                    width: double.infinity,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: AppColors.accentLight,
+                      borderRadius: BorderRadius.circular(32),
+                    ),
+                    child: Stack(
+                      children: [
+                        const Positioned.fill(child: PawPattern(color: AppColors.accent, opacity: 0.12)),
+                        Positioned.fill(
+                          child: AppAsset(
+                            'welcome.png',
+                            fit: BoxFit.cover,
+                            fallback: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Icon(Icons.emoji_people_rounded, size: 120, color: AppColors.primary),
+                                Padding(
+                                  padding: EdgeInsets.only(bottom: 18),
+                                  child: BobbingPaw(size: 72, color: AppColors.accent),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: 16,
+                          left: 16,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: AppColors.softShadow,
+                            ),
+                            child: const Text('🐶 🐱 🐰  Hello, pet lovers!',
+                                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -44,7 +76,7 @@ class WelcomeScreen extends StatelessWidget {
               const Text(
                 'Trusted pet care,\nall in one place',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, height: 1.25),
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, height: 1.2),
               ),
               const SizedBox(height: 10),
               const Text(

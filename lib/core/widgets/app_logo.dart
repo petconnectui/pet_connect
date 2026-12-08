@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/colors.dart';
+import 'playful.dart';
 
 /// The PetConnect pin-with-paw logo. Set [showName] for the "PetConnect" wordmark.
 class AppLogo extends StatelessWidget {
@@ -12,7 +13,7 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tile = Container(
+    final drawn = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -43,6 +44,12 @@ class AppLogo extends StatelessWidget {
       ),
     );
 
+    // Your own logo: put it at assets/images/app_logo.png (square PNG).
+    final tile = ClipRRect(
+      borderRadius: BorderRadius.circular(size * 0.28),
+      child: AppAsset('app_logo.png', width: size, height: size, fit: BoxFit.cover, fallback: drawn),
+    );
+
     if (!showName) return tile;
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -51,11 +58,10 @@ class AppLogo extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           'PetConnect',
-          style: TextStyle(
-            fontSize: nameSize,
-            fontWeight: FontWeight.w700,
-            color: AppColors.text,
-          ),
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontSize: nameSize,
+                color: AppColors.text,
+              ),
         ),
       ],
     );

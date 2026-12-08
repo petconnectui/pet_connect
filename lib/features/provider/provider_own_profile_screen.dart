@@ -5,12 +5,13 @@ import '../../app/colors.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/common.dart';
-import '../../core/widgets/initial_avatar.dart';
+import '../../core/widgets/playful.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/profile_widgets.dart';
 import '../../models/booking.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
+import 'branding_editor.dart';
 import 'provider_gate.dart';
 
 /// Screen 24: Provider's own profile.
@@ -41,23 +42,58 @@ class _ProviderOwnProfileScreenState extends ConsumerState<ProviderOwnProfileScr
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Center(child: InitialAvatar(name: p.businessName, size: 84, color: AppColors.primary)),
+              SizedBox(
+                height: 210,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    CoverBanner(url: p.bannerUrl, height: 160, radius: 24, seed: p.businessName.length),
+                    Positioned(
+                      top: 12,
+                      right: 12,
+                      child: EditBubble(
+                        icon: Icons.auto_awesome_rounded,
+                        label: 'Customize look',
+                        onTap: () => showBrandingEditor(context, p),
+                      ),
+                    ),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: LogoBadge(
+                          url: p.avatarUrl,
+                          name: p.businessName,
+                          size: 96,
+                          color: AppColors.category(p.category).fg,
+                          onEdit: () => showBrandingEditor(context, p),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 12),
               Center(
                 child: Text(p.businessName,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                    style: Theme.of(context).textTheme.titleLarge),
               ),
               Center(
                 child: Text(
                   switch (p.verified) {
-                    VerificationStatus.verified => 'Verified provider',
+                    VerificationStatus.verified => 'Verified provider ✓',
                     VerificationStatus.pending => 'Waiting for verification',
                     VerificationStatus.suspended => 'Suspended',
                   },
-                  style: TextStyle(color: p.isVerified ? AppColors.primary : AppColors.warning, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: p.isVerified ? AppColors.primary : AppColors.warning, fontWeight: FontWeight.w700),
                 ),
               ),
+              if (p.gallery.isNotEmpty) ...[
+                const SectionHeader(title: 'Your photos'),
+                GalleryStrip(urls: p.gallery, size: 96),
+              ],
               const SizedBox(height: 20),
               Row(
                 children: [

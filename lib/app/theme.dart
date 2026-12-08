@@ -6,7 +6,8 @@ import 'colors.dart';
 class AppTheme {
   AppTheme._();
 
-  static final _radius = BorderRadius.circular(12);
+  static final _radius = BorderRadius.circular(16);
+  static final _buttonRadius = BorderRadius.circular(18);
 
   static ThemeData get light {
     final base = ThemeData(
@@ -20,10 +21,21 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
     );
 
-    final textTheme = GoogleFonts.poppinsTextTheme(base.textTheme).apply(
-      bodyColor: AppColors.text,
-      displayColor: AppColors.text,
-    );
+    // Friendly fonts: rounded Nunito for text, bubbly Fredoka for titles.
+    final body = GoogleFonts.nunitoTextTheme(base.textTheme);
+    TextStyle? title(TextStyle? s) => GoogleFonts.fredoka(textStyle: s, fontWeight: FontWeight.w600);
+    final textTheme = body
+        .copyWith(
+          displayLarge: title(body.displayLarge),
+          displayMedium: title(body.displayMedium),
+          displaySmall: title(body.displaySmall),
+          headlineLarge: title(body.headlineLarge),
+          headlineMedium: title(body.headlineMedium),
+          headlineSmall: title(body.headlineSmall),
+          titleLarge: title(body.titleLarge),
+          titleMedium: title(body.titleMedium),
+        )
+        .apply(bodyColor: AppColors.text, displayColor: AppColors.text);
 
     return base.copyWith(
       textTheme: textTheme,
@@ -34,8 +46,8 @@ class AppTheme {
         centerTitle: true,
         foregroundColor: AppColors.text,
         titleTextStyle: textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w700,
-          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          fontSize: 20,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -73,7 +85,7 @@ class AppTheme {
           foregroundColor: Colors.white,
           minimumSize: const Size(64, 52),
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: _radius),
+          shape: RoundedRectangleBorder(borderRadius: _buttonRadius),
           textStyle: textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w600,
             fontSize: 15,
@@ -86,7 +98,7 @@ class AppTheme {
           minimumSize: const Size(64, 52),
           side: const BorderSide(color: AppColors.border),
           backgroundColor: AppColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: _radius),
+          shape: RoundedRectangleBorder(borderRadius: _buttonRadius),
           textStyle: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
       ),
@@ -99,7 +111,7 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: AppColors.primaryLight,
+        indicatorColor: AppColors.accentLight,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
             fontSize: 12,
@@ -125,9 +137,22 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           side: const BorderSide(color: AppColors.border),
         ),
+      ),
+      chipTheme: ChipThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: AppColors.accent,
+        foregroundColor: Colors.white,
+        shape: StadiumBorder(),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        showDragHandle: true,
+        dragHandleColor: AppColors.border,
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith(
@@ -137,7 +162,11 @@ class AppTheme {
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
-      snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.text,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
     );
   }
 }

@@ -8,6 +8,7 @@ class AppUser {
     required this.email,
     this.phone = '',
     this.photoUrl,
+    this.coverUrl,
     this.role,
     this.status = 'active',
     this.createdAt,
@@ -18,6 +19,9 @@ class AppUser {
   final String email;
   final String phone;
   final String? photoUrl;
+
+  /// Profile banner picture.
+  final String? coverUrl;
 
   /// null until the user picks a role on the Role selection screen.
   final UserRole? role;
@@ -36,6 +40,7 @@ class AppUser {
         email: (map['email'] as String?) ?? '',
         phone: (map['phone'] as String?) ?? '',
         photoUrl: map['photo_url'] as String?,
+        coverUrl: map['cover_url'] as String?,
         role: UserRole.values.asNameMap()[map['role']],
         status: (map['status'] as String?) ?? 'active',
         createdAt: DateTime.tryParse((map['created_at'] as String?) ?? ''),

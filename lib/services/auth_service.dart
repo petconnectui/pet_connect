@@ -141,11 +141,12 @@ class AuthService {
     await _auth.updateUser(UserAttributes(password: newPassword));
   }
 
-  Future<void> updateProfile({String? name, String? phone, String? photoUrl}) async {
+  Future<void> updateProfile({String? name, String? phone, String? photoUrl, String? coverUrl}) async {
     await _db.from('profiles').update({
       if (name != null) 'name': name.trim(),
       if (phone != null) 'phone': phone.trim(),
       if (photoUrl != null) 'photo_url': photoUrl,
+      if (coverUrl != null) 'cover_url': coverUrl,
     }).eq('id', currentUserId!);
   }
 
@@ -170,7 +171,14 @@ String authErrorMessage(Object error) {
     if (m.contains('rate limit')) return 'Too many attempts. Try again in a few minutes.';
     return error.message;
   }
-  if (error is PostgrestException) return error.message;
+  if (error is PostgrestException) {
+    final m = error.message.toLowerCase();
+    if (error.code == 'PGRST204' || (m.contains('column') && m.contains('does not exist'))) {
+      return 'The database needs an update: run supabase/migrations/002_branding_images.sql '
+          'in the Supabase SQL Editor, then try again.';
+    }
+    return error.message;
+  }
   if (error is StorageException) return 'Upload failed: ${error.message}';
   final text = error.toString();
   if (text.contains('SocketException') || text.contains('Failed host lookup')) {
