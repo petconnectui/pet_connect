@@ -5,13 +5,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/widgets/app_shell.dart';
+import '../services/onboarding_store.dart';
 import '../features/admin/admin_dashboard_screen.dart';
 import '../features/admin/admin_login_screen.dart';
 import '../features/admin/providers_management_screen.dart';
 import '../features/admin/reports_settings_screen.dart';
 import '../features/admin/users_screen.dart';
 import '../features/admin/verify_provider_screen.dart';
+import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/login_screen.dart';
+import '../features/auth/onboarding_screen.dart';
 import '../features/auth/register_screen.dart';
 import '../features/auth/reset_password_screen.dart';
 import '../features/auth/role_selection_screen.dart';
@@ -74,9 +77,11 @@ class RouterNotifier extends ChangeNotifier {
   }
 
   static const _publicPaths = {
+    Routes.onboarding,
     Routes.welcome,
     Routes.login,
     Routes.register,
+    Routes.forgotPassword,
     Routes.adminLogin,
   };
 
@@ -85,7 +90,9 @@ class RouterNotifier extends ChangeNotifier {
     final loc = state.matchedLocation;
 
     // Opened a password-reset email link: show the new-password screen first.
-    if (recovering) return loc == Routes.resetPassword ? null : Routes.resetPassword;
+    // The reset screen itself handles "still loading" and "link expired".
+    if (loc == Routes.resetPassword) return null;
+    if (recovering) return Routes.resetPassword;
 
     // Still checking login -> splash.
     if (!userAsync.hasValue && !userAsync.hasError) {
@@ -94,7 +101,9 @@ class RouterNotifier extends ChangeNotifier {
 
     final user = userAsync.valueOrNull;
     if (user == null) {
-      return _publicPaths.contains(loc) ? null : Routes.welcome;
+      if (_publicPaths.contains(loc)) return null;
+      // First time on this device: show the onboarding slides, then Log in / Create account.
+      return OnboardingStore.done ? Routes.welcome : Routes.onboarding;
     }
 
     if (user.role == null) return loc == Routes.role ? null : Routes.role;
@@ -142,11 +151,13 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       // 01-05 shared start
       page(Routes.splash, (_) => const SplashScreen()),
+      page(Routes.onboarding, (_) => const OnboardingScreen()),
       page(Routes.welcome, (_) => const WelcomeScreen()),
       page(Routes.login, (_) => const LoginScreen()),
       page(Routes.register, (_) => const RegisterScreen()),
       page(Routes.role, (_) => const RoleSelectionScreen()),
       page(Routes.resetPassword, (_) => const ResetPasswordScreen()),
+      page(Routes.forgotPassword, (s) => ForgotPasswordScreen(email: s.extra is String ? s.extra as String : '')),
 
       // 06-15 owner app
       StatefulShellRoute.indexedStack(

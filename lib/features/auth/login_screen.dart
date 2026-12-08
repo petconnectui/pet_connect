@@ -60,28 +60,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
-  Future<void> _forgotPassword() async {
-    final messenger = ScaffoldMessenger.of(context);
-    if (Validators.email(_email.text) != null) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Type your email above first, then tap Forgot password.')),
-      );
-      return;
-    }
-    try {
-      await ref.read(authServiceProvider).sendPasswordReset(_email.text);
-      messenger.showSnackBar(
-        const SnackBar(
-          duration: Duration(seconds: 8),
-          content: Text('Reset email sent. Open the NEWEST email and tap the link once. '
-              'Asking again cancels earlier links.'),
-        ),
-      );
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(authErrorMessage(e))));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -126,7 +104,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: _forgotPassword,
+                    onPressed: () => context.push(Routes.forgotPassword, extra: _email.text.trim()),
                     style: TextButton.styleFrom(foregroundColor: AppColors.accent),
                     child: const Text('Forgot password?'),
                   ),
@@ -164,17 +142,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             Text('Continue with Google'),
                           ],
                         ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Apple sign-in is planned for a later version.')),
-                    ),
-                    icon: const Icon(Icons.apple, size: 22),
-                    label: const Text('Continue with Apple'),
                   ),
                 ),
                 const SizedBox(height: 20),

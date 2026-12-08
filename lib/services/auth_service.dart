@@ -129,7 +129,7 @@ class AuthService {
   }
 
   Future<void> sendPasswordReset(String email) =>
-      _auth.resetPasswordForEmail(email.trim(), redirectTo: SupabaseConfig.authRedirect);
+      _auth.resetPasswordForEmail(email.trim(), redirectTo: SupabaseConfig.resetRedirect);
 
   /// Fires when the user opens a password-reset email link.
   Stream<void> get onPasswordRecovery => _auth.onAuthStateChange

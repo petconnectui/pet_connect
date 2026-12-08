@@ -21,4 +21,7 @@ class SupabaseConfig {
   /// when running in a browser, the address the app is open at
   /// (e.g. http://localhost:8080/). That address must also be in Redirect URLs.
   static String get authRedirect => kIsWeb ? '${Uri.base.origin}/' : mobileRedirect;
+
+  /// Password-reset links open the "Set a new password" screen directly.
+  static String get resetRedirect => kIsWeb ? '${Uri.base.origin}/reset-password' : mobileRedirect;
 }

@@ -8,6 +8,7 @@ added, the app shows a built-in drawing instead, so nothing breaks.
 | `app_logo.png`    | Splash, Welcome, Login (the app logo)  | Square, 512 x 512    |
 | `welcome.png`     | Big picture on the Welcome screen      | Tall, 900 x 1100     |
 | `home_banner.png` | Right side of the orange Home banner   | Transparent PNG, 600 x 600 (a pet cut-out looks best) |
+| `onboarding_1.png` ... `onboarding_4.png` | The 4 intro slides (welcome, find care, book, chat) | Square, 800 x 800 |
 | `empty.png`       | "Nothing here yet" screens             | Transparent PNG, 400 x 400 |
 
 After adding or changing a file here, stop the app and run it again

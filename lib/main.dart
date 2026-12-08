@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/router.dart';
 import 'app/theme.dart';
 import 'config/supabase_config.dart';
+import 'services/onboarding_store.dart';
 
 Future<void> main() async {
   // Clean web URLs: localhost:8080/owner/home instead of localhost:8080/#/owner/home
@@ -15,6 +16,7 @@ Future<void> main() async {
     url: SupabaseConfig.url,
     anonKey: SupabaseConfig.publishableKey,
   );
+  await OnboardingStore.load();
   runApp(const ProviderScope(child: PetConnectApp()));
 }
 

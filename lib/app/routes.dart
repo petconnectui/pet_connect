@@ -4,11 +4,13 @@ class Routes {
 
   // Shared start (01-05)
   static const splash = '/splash';
+  static const onboarding = '/onboarding';
   static const welcome = '/welcome';
   static const login = '/login';
   static const register = '/register';
   static const role = '/role';
   static const resetPassword = '/reset-password';
+  static const forgotPassword = '/forgot-password';
 
   // Owner app (06-15) - tabs
   static const ownerHome = '/owner/home';
