@@ -1,0 +1,180 @@
+import 'dart:async';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../config/supabase_config.dart';
+import '../models/app_user.dart';
+
+class AdminOnlyException implements Exception {
+  @override
+  String toString() => 'This account does not have admin access.';
+}
+
+/// Login, register, Google sign-in, role selection and logout (Supabase Auth).
+class AuthService {
+  SupabaseClient get _db => Supabase.instance.client;
+  GoTrueClient get _auth => _db.auth;
+
+  User? get currentUser => _auth.currentUser;
+  String? get currentUserId => _auth.currentUser?.id;
+
+  /// Emits the signed-in user's profile row (or null when signed out) and
+  /// updates live when it changes (e.g. after the role is chosen).
+  Stream<AppUser?> watchAppUser() {
+    late final StreamController<AppUser?> controller;
+    StreamSubscription<AuthState>? authSub;
+    StreamSubscription<List<Map<String, dynamic>>>? profileSub;
+    String? watchingId;
+
+    void watch(User? user) {
+      if (user?.id == watchingId) return; // token refresh etc.
+      profileSub?.cancel();
+      profileSub = null;
+      watchingId = user?.id;
+      if (user == null) {
+        controller.add(null);
+        return;
+      }
+      profileSub = _db
+          .from('profiles')
+          .stream(primaryKey: ['id'])
+          .eq('id', user.id)
+          .listen(
+            (rows) {
+              // An admin blocked this account: sign it out.
+              if (rows.isNotEmpty && rows.first['status'] == 'blocked') {
+                _auth.signOut();
+                return;
+              }
+              controller.add(
+              rows.isNotEmpty
+                  ? AppUser.fromMap(rows.first)
+                  : AppUser(
+                      id: user.id,
+                      name: (user.userMetadata?['name'] as String?) ?? '',
+                      email: user.email ?? '',
+                    ),
+              );
+            },
+            onError: controller.addError,
+          );
+    }
+
+    controller = StreamController<AppUser?>(
+      onListen: () {
+        watch(_auth.currentUser);
+        if (_auth.currentUser == null) controller.add(null);
+        authSub = _auth.onAuthStateChange.listen(
+          (state) => watch(state.session?.user),
+          onError: controller.addError,
+        );
+      },
+      onCancel: () async {
+        await profileSub?.cancel();
+        await authSub?.cancel();
+      },
+    );
+    return controller.stream;
+  }
+
+  Future<void> signIn({required String email, required String password}) async {
+    final res = await _auth.signInWithPassword(email: email.trim(), password: password);
+    final row = await _db.from('profiles').select('status').eq('id', res.user!.id).maybeSingle();
+    if (row?['status'] == 'blocked') {
+      await signOut();
+      throw AuthException('This account has been blocked. Contact PetConnect support.');
+    }
+  }
+
+  /// Screen 04. Returns true if Supabase wants the email confirmed first
+  /// (no session yet). The profile row is created by a database trigger.
+  Future<bool> register({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async {
+    final res = await _auth.signUp(
+      email: email.trim(),
+      password: password,
+      data: {'name': name.trim(), 'phone': phone.trim()},
+      emailRedirectTo: SupabaseConfig.authRedirect,
+    );
+    return res.session == null;
+  }
+
+  /// Opens Google in the browser; the app gets the session back through the
+  /// deep link in SupabaseConfig.authRedirect (see README, Google sign-in).
+  Future<void> signInWithGoogle() async {
+    await _auth.signInWithOAuth(
+      OAuthProvider.google,
+      redirectTo: SupabaseConfig.authRedirect,
+      authScreenLaunchMode: LaunchMode.externalApplication,
+    );
+  }
+
+  /// Screen 05. The database only allows this once, to owner or provider.
+  Future<void> setRole(UserRole role) async {
+    await _db.from('profiles').update({'role': role.name}).eq('id', currentUserId!);
+  }
+
+  /// Screen 25: signs in, then checks the user is an admin.
+  Future<void> adminSignIn({required String email, required String password}) async {
+    final res = await _auth.signInWithPassword(email: email.trim(), password: password);
+    final row = await _db.from('profiles').select('role').eq('id', res.user!.id).maybeSingle();
+    if (row?['role'] != UserRole.admin.name) {
+      await signOut();
+      throw AdminOnlyException();
+    }
+  }
+
+  Future<void> sendPasswordReset(String email) =>
+      _auth.resetPasswordForEmail(email.trim(), redirectTo: SupabaseConfig.authRedirect);
+
+  /// Fires when the user opens a password-reset email link.
+  Stream<void> get onPasswordRecovery => _auth.onAuthStateChange
+      .where((s) => s.event == AuthChangeEvent.passwordRecovery)
+      .map((_) {});
+
+  /// Reset password screen: sets the new password for the recovery session.
+  Future<void> updatePassword(String newPassword) async {
+    await _auth.updateUser(UserAttributes(password: newPassword));
+  }
+
+  Future<void> updateProfile({String? name, String? phone, String? photoUrl}) async {
+    await _db.from('profiles').update({
+      if (name != null) 'name': name.trim(),
+      if (phone != null) 'phone': phone.trim(),
+      if (photoUrl != null) 'photo_url': photoUrl,
+    }).eq('id', currentUserId!);
+  }
+
+  Future<void> signOut() => _auth.signOut();
+}
+
+/// Turns Supabase errors into short messages for a SnackBar.
+String authErrorMessage(Object error) {
+  if (error is AdminOnlyException) return error.toString();
+  if (error is AuthException) {
+    final m = error.message.toLowerCase();
+    if (m.contains('invalid login')) return 'Wrong email or password.';
+    if (m.contains('email not confirmed')) {
+      return 'Please confirm your email first. Check your inbox.';
+    }
+    if (m.contains('already registered')) return 'An account already exists for that email.';
+    if (m.contains('password')) return error.message;
+    if (error.code == 'over_email_send_rate_limit' || m.contains('email rate limit')) {
+      return 'Supabase email limit reached (about 2 emails per hour on the free plan). '
+          'Try again later, or ask the admin to turn off email confirmation for testing.';
+    }
+    if (m.contains('rate limit')) return 'Too many attempts. Try again in a few minutes.';
+    return error.message;
+  }
+  if (error is PostgrestException) return error.message;
+  if (error is StorageException) return 'Upload failed: ${error.message}';
+  final text = error.toString();
+  if (text.contains('SocketException') || text.contains('Failed host lookup')) {
+    return 'No internet connection.';
+  }
+  return 'Something went wrong. Please try again.';
+}
