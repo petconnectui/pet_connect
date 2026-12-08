@@ -49,6 +49,9 @@ if not exist "web" (
 
 REM ---- 3. Run in Chrome
 echo.
-echo Starting PetConnect in Chrome... (first build takes 1-3 minutes)
-call flutter run -d chrome
+echo Starting PetConnect at http://localhost:8080 ... (first build takes 1-3 minutes)
+echo It opens in your normal Chrome so password-reset email links work.
+echo If the page is blank, wait a bit and press F5.
+start "" cmd /c "timeout /t 45 >nul & start http://localhost:8080"
+call flutter run -d web-server --web-port 8080 --web-hostname localhost
 pause
