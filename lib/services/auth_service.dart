@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/supabase_config.dart';
@@ -109,7 +110,8 @@ class AuthService {
     await _auth.signInWithOAuth(
       OAuthProvider.google,
       redirectTo: SupabaseConfig.authRedirect,
-      authScreenLaunchMode: LaunchMode.externalApplication,
+      // Web: open Google in the same tab and come back. Phone: open the browser.
+      authScreenLaunchMode: kIsWeb ? LaunchMode.platformDefault : LaunchMode.externalApplication,
     );
   }
 
@@ -151,6 +153,23 @@ class AuthService {
   }
 
   Future<void> signOut() => _auth.signOut();
+
+  // ---------------------------------------------------------------- forgot email
+
+  /// A hidden hint of the email linked to [phone], like "sa****@gmail.com",
+  /// or null if no account has that phone number.
+  Future<String?> emailHint(String phone) async {
+    final result = await _db.rpc('email_hint', params: {'p_phone': phone.trim()});
+    return result is String && result.isNotEmpty ? result : null;
+  }
+
+  /// "I still can't find my account": a request the admin sees.
+  Future<void> requestAccountHelp({required String name, required String phone, String message = ''}) =>
+      _db.from('account_help_requests').insert({
+        'name': name.trim(),
+        'phone': phone.trim(),
+        'message': message.trim(),
+      });
 }
 
 /// Turns Supabase errors into short messages for a SnackBar.
@@ -169,12 +188,18 @@ String authErrorMessage(Object error) {
           'Try again later, or ask the admin to turn off email confirmation for testing.';
     }
     if (m.contains('rate limit')) return 'Too many attempts. Try again in a few minutes.';
+    if (m.contains('provider is not enabled') || m.contains('unsupported provider')) {
+      return 'Google sign-in is not switched on yet. The admin must enable it in Supabase.';
+    }
     return error.message;
   }
   if (error is PostgrestException) {
     final m = error.message.toLowerCase();
-    if (error.code == 'PGRST204' || (m.contains('column') && m.contains('does not exist'))) {
-      return 'The database needs an update: run supabase/migrations/002_branding_images.sql '
+    if (error.code == 'PGRST204' ||
+        error.code == 'PGRST202' ||
+        error.code == 'PGRST205' ||
+        (m.contains('does not exist') && (m.contains('column') || m.contains('function') || m.contains('relation')))) {
+      return 'The database needs an update: run the files in supabase/migrations/ '
           'in the Supabase SQL Editor, then try again.';
     }
     return error.message;

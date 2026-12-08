@@ -6,12 +6,14 @@ import 'package:go_router/go_router.dart';
 
 import '../core/widgets/app_shell.dart';
 import '../services/onboarding_store.dart';
+import '../features/admin/account_help_screen.dart';
 import '../features/admin/admin_dashboard_screen.dart';
 import '../features/admin/admin_login_screen.dart';
 import '../features/admin/providers_management_screen.dart';
 import '../features/admin/reports_settings_screen.dart';
 import '../features/admin/users_screen.dart';
 import '../features/admin/verify_provider_screen.dart';
+import '../features/auth/forgot_email_screen.dart';
 import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/onboarding_screen.dart';
@@ -82,6 +84,7 @@ class RouterNotifier extends ChangeNotifier {
     Routes.login,
     Routes.register,
     Routes.forgotPassword,
+    Routes.forgotEmail,
     Routes.adminLogin,
   };
 
@@ -157,6 +160,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       page(Routes.register, (_) => const RegisterScreen()),
       page(Routes.role, (_) => const RoleSelectionScreen()),
       page(Routes.resetPassword, (_) => const ResetPasswordScreen()),
+      page(Routes.forgotEmail, (_) => const ForgotEmailScreen()),
       page(Routes.forgotPassword, (s) => ForgotPasswordScreen(email: s.extra is String ? s.extra as String : '')),
 
       // 06-15 owner app
@@ -209,6 +213,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       page('/admin/verify/:id', (s) => VerifyProviderScreen(id: s.pathParameters['id'])),
+      page(Routes.adminHelp, (_) => const AccountHelpScreen()),
     ],
   );
 });

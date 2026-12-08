@@ -475,3 +475,7 @@ insert into public.services (provider_id, name, price, duration_min, popular) va
 -- ---------------------------------------------------------------- make an admin
 -- After registering your admin account in the app, run:
 --   update public.profiles set role = 'admin' where email = 'you@example.com';
+
+-- ---------------------------------------------------------------- later migrations
+-- The files in supabase/migrations/ add newer features (logo/cover images,
+-- forgot-email help). On a brand-new project run them after this file.

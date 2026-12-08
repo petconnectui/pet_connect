@@ -24,6 +24,7 @@ class AdminDashboardScreen extends ConsumerWidget {
     final list = providers.valueOrNull ?? const <ProviderProfile>[];
     final pending = list.where((p) => p.verified == VerificationStatus.pending).toList();
     final todayCount = bookings.where((b) => b.isToday).length;
+    final openHelp = ref.watch(helpRequestsProvider).valueOrNull?.where((r) => r.open).length ?? 0;
 
     return Scaffold(
       body: SafeArea(
@@ -47,6 +48,27 @@ class AdminDashboardScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 16),
+            if (openHelp > 0) ...[
+              AppCard(
+                color: AppColors.accentLight,
+                borderColor: AppColors.accentLight,
+                onTap: () => context.push(Routes.adminHelp),
+                child: Row(
+                  children: [
+                    const Icon(Icons.support_agent_rounded, color: AppColors.accent),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        '$openHelp ${openHelp == 1 ? 'person needs' : 'people need'} help finding their account',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, color: AppColors.accent),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,

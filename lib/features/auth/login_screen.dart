@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
@@ -9,6 +12,7 @@ import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../services/auth_service.dart';
+import '../../services/login_guard.dart';
 import '../../services/providers.dart';
 
 /// Screen 03. After a successful login the router sends the user to the
@@ -27,9 +31,33 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _asProvider = false; // tab in the design; the real role comes from Firestore
   bool _loading = false;
   bool _googleLoading = false;
+  Duration? _locked; // "gate lock" after 5 wrong passwords
+  Timer? _lockTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _email.addListener(_checkLock);
+  }
+
+  Future<void> _checkLock() async {
+    final left = await LoginGuard.lockedFor(_email.text);
+    if (!mounted) return;
+    setState(() => _locked = left);
+    _lockTimer?.cancel();
+    if (left != null) {
+      _lockTimer = Timer.periodic(const Duration(seconds: 1), (_) async {
+        final l = await LoginGuard.lockedFor(_email.text);
+        if (!mounted) return;
+        setState(() => _locked = l);
+        if (l == null) _lockTimer?.cancel();
+      });
+    }
+  }
 
   @override
   void dispose() {
+    _lockTimer?.cancel();
     _email.dispose();
     _password.dispose();
     super.dispose();
@@ -38,9 +66,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
     final messenger = ScaffoldMessenger.of(context);
+    final email = _email.text;
+    if (await LoginGuard.lockedFor(email) != null) return _checkLock();
     setState(() => _loading = true);
     try {
-      await ref.read(authServiceProvider).signIn(email: _email.text, password: _password.text);
+      await ref.read(authServiceProvider).signIn(email: email, password: _password.text);
+      await LoginGuard.reset(email);
+    } on AuthException catch (e) {
+      if (e.message.toLowerCase().contains('invalid login')) {
+        final left = await LoginGuard.recordFailure(email);
+        messenger.showSnackBar(SnackBar(
+          content: Text(left == 0
+              ? 'Too many wrong passwords. Login is locked for 5 minutes. Use "Forgot password?" if you need to.'
+              : 'Wrong email or password. $left ${left == 1 ? 'try' : 'tries'} left before a 5-minute lock.'),
+        ));
+        await _checkLock();
+      } else {
+        messenger.showSnackBar(SnackBar(content: Text(authErrorMessage(e))));
+      }
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(authErrorMessage(e))));
     } finally {
@@ -101,16 +144,47 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   textInputAction: TextInputAction.done,
                   validator: (v) => Validators.required(v, 'Password'),
                 ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () => context.push(Routes.forgotPassword, extra: _email.text.trim()),
-                    style: TextButton.styleFrom(foregroundColor: AppColors.accent),
-                    child: const Text('Forgot password?'),
-                  ),
+                Row(
+                  children: [
+                    TextButton(
+                      onPressed: () => context.push(Routes.forgotEmail),
+                      style: TextButton.styleFrom(foregroundColor: AppColors.textMuted),
+                      child: const Text('Forgot email?'),
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: () => context.push(Routes.forgotPassword, extra: _email.text.trim()),
+                      style: TextButton.styleFrom(foregroundColor: AppColors.accent),
+                      child: const Text('Forgot password?'),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 4),
-                PrimaryButton(label: 'Log in', loading: _loading, onPressed: _login),
+                if (_locked != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(color: AppColors.dangerLight, borderRadius: BorderRadius.circular(16)),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.lock_clock_rounded, color: AppColors.danger),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Too many wrong passwords. Try again in ${LoginGuard.format(_locked!)}.',
+                            style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                PrimaryButton(
+                  label: _locked == null ? 'Log in' : 'Locked  ${LoginGuard.format(_locked!)}',
+                  icon: _locked == null ? null : Icons.lock_rounded,
+                  loading: _loading,
+                  onPressed: _locked == null ? _login : null,
+                ),
                 const SizedBox(height: 18),
                 const Row(
                   children: [

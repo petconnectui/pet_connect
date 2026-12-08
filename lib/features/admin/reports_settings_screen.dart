@@ -1,8 +1,10 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/colors.dart';
+import '../../app/routes.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/profile_widgets.dart';
@@ -156,6 +158,11 @@ class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
                 ),
               ),
               const SectionHeader(title: 'Settings'),
+              SettingsTile(
+                icon: Icons.support_agent_rounded,
+                label: 'Account help requests',
+                onTap: () => context.push(Routes.adminHelp),
+              ),
               SettingsTile(
                 icon: Icons.notifications_none,
                 label: 'Notifications',

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
 import '../../app/colors.dart';
 import '../../core/utils/validators.dart';
@@ -7,6 +8,7 @@ import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../services/auth_service.dart';
+import '../../services/login_guard.dart';
 import '../../services/providers.dart';
 
 /// Screen 25. Admin accounts are made by hand: create a normal account,
@@ -35,12 +37,31 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
     final messenger = ScaffoldMessenger.of(context);
+    final email = _email.text;
+    final locked = await LoginGuard.lockedFor(email);
+    if (locked != null) {
+      messenger.showSnackBar(SnackBar(
+          content: Text('Too many wrong passwords. Try again in ${LoginGuard.format(locked)}.')));
+      return;
+    }
     setState(() => _loading = true);
     try {
       await ref.read(authServiceProvider).adminSignIn(
-            email: _email.text,
+            email: email,
             password: _password.text,
           );
+      await LoginGuard.reset(email);
+    } on AuthException catch (e) {
+      if (e.message.toLowerCase().contains('invalid login')) {
+        final left = await LoginGuard.recordFailure(email);
+        messenger.showSnackBar(SnackBar(
+          content: Text(left == 0
+              ? 'Too many wrong passwords. Admin login is locked for 5 minutes.'
+              : 'Wrong email or password. $left ${left == 1 ? 'try' : 'tries'} left.'),
+        ));
+      } else {
+        messenger.showSnackBar(SnackBar(content: Text(authErrorMessage(e))));
+      }
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(authErrorMessage(e))));
     } finally {

@@ -11,6 +11,7 @@ class Routes {
   static const role = '/role';
   static const resetPassword = '/reset-password';
   static const forgotPassword = '/forgot-password';
+  static const forgotEmail = '/forgot-email';
 
   // Owner app (06-15) - tabs
   static const ownerHome = '/owner/home';
@@ -49,6 +50,7 @@ class Routes {
   static const adminProviders = '/admin/providers';
   static const adminSettings = '/admin/settings';
   static String verifyProvider(String id) => '/admin/verify/$id';
+  static const adminHelp = '/admin/help';
 
   /// Bottom-nav tab paths: open these with context.go, everything else with context.push.
   static const tabPaths = {

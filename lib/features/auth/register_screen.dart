@@ -6,6 +6,7 @@ import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/google_button.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../services/auth_service.dart';
 import '../../services/providers.dart';
@@ -142,6 +143,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
                 const SizedBox(height: 10),
                 PrimaryButton(label: 'Create account', loading: _loading, onPressed: _submit),
+                const SizedBox(height: 16),
+                const Row(
+                  children: [
+                    Expanded(child: Divider(color: AppColors.border)),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: Text('or', style: TextStyle(color: AppColors.textMuted)),
+                    ),
+                    Expanded(child: Divider(color: AppColors.border)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                const GoogleSignInButton(label: 'Sign up with Google'),
                 const SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
