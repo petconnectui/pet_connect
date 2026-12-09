@@ -29,8 +29,18 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   late final _email = TextEditingController(text: widget.email);
   bool _sending = false;
   bool _sent = false;
-  int _wait = 0; // seconds until "Resend" is allowed
+  DateTime? _sentAt;
   Timer? _timer;
+
+  /// Must match Supabase -> Authentication -> Email -> "Email OTP Expiration".
+  static const linkLife = Duration(minutes: 2);
+
+  /// Supabase allows one reset email per 60 seconds.
+  static const resendGap = Duration(seconds: 60);
+
+  Duration get _elapsed => _sentAt == null ? Duration.zero : DateTime.now().difference(_sentAt!);
+  int get _wait => (resendGap - _elapsed).inSeconds.clamp(0, 999);
+  int get _linkLeft => (linkLife - _elapsed).inSeconds.clamp(0, 999);
 
   @override
   void dispose() {
@@ -39,13 +49,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  void _startCooldown() {
+  void _startTimer() {
     _timer?.cancel();
-    setState(() => _wait = 60);
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) return t.cancel();
-      setState(() => _wait--);
-      if (_wait <= 0) t.cancel();
+      setState(() {});
+      if (_linkLeft == 0 && _wait == 0) t.cancel();
     });
   }
 
@@ -55,8 +64,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     setState(() => _sending = true);
     try {
       await ref.read(authServiceProvider).sendPasswordReset(_email.text);
-      setState(() => _sent = true);
-      _startCooldown();
+      setState(() {
+        _sent = true;
+        _sentAt = DateTime.now();
+      });
+      _startTimer();
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(authErrorMessage(e))));
     } finally {
@@ -153,14 +165,16 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           TextSpan(
             style: const TextStyle(color: AppColors.textMuted, height: 1.4),
             children: [
-              const TextSpan(text: 'We sent a reset link to '),
+              const TextSpan(text: 'If an account exists for '),
               TextSpan(
                   text: _email.text.trim(),
                   style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.w800)),
-              const TextSpan(text: '.'),
+              const TextSpan(text: ", we've sent a password reset link to it."),
             ],
           ),
         ),
+        const SizedBox(height: 14),
+        _ExpiryBadge(secondsLeft: _linkLeft),
         const SizedBox(height: 18),
         Container(
           padding: const EdgeInsets.all(16),
@@ -169,14 +183,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _Tip(n: '1', text: 'Open the NEWEST email from PetConnect / Supabase (check Spam too).'),
-              _Tip(n: '2', text: 'Open the link in this same browser, where the app is open.'),
-              _Tip(n: '3', text: 'Choose your new password. You will be logged in right away.'),
+              _Tip(n: '2', text: 'Click the link within 2 minutes, in this same browser.'),
+              _Tip(n: '3', text: 'Choose a new password, then log in with it.'),
             ],
           ),
         ),
         const SizedBox(height: 22),
         PrimaryButton(
-          label: _wait > 0 ? 'Resend in ${_wait}s' : 'Resend link',
+          label: _wait > 0 ? 'Resend in ${_wait}s' : (_linkLeft == 0 ? 'Send a new link' : 'Resend link'),
           secondary: true,
           loading: _sending,
           onPressed: _wait > 0 ? null : _send,
@@ -212,4 +226,37 @@ class _Tip extends StatelessWidget {
           ],
         ),
       );
+}
+
+/// "Link expires in 1:45" -> "Link expired".
+class _ExpiryBadge extends StatelessWidget {
+  const _ExpiryBadge({required this.secondsLeft});
+
+  final int secondsLeft;
+
+  @override
+  Widget build(BuildContext context) {
+    final expired = secondsLeft <= 0;
+    final mm = secondsLeft ~/ 60;
+    final ss = (secondsLeft % 60).toString().padLeft(2, '0');
+    final color = expired ? AppColors.danger : (secondsLeft <= 30 ? AppColors.warning : AppColors.success);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(expired ? Icons.timer_off_rounded : Icons.timer_rounded, color: color, size: 20),
+          const SizedBox(width: 8),
+          Text(
+            expired ? 'Link expired. Send a new one.' : 'Link expires in $mm:$ss',
+            style: TextStyle(color: color, fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -7,11 +7,14 @@ import 'app/router.dart';
 import 'app/theme.dart';
 import 'config/supabase_config.dart';
 import 'services/onboarding_store.dart';
+import 'services/recovery_link.dart';
 
 Future<void> main() async {
   // Clean web URLs: localhost:8080/owner/home instead of localhost:8080/#/owner/home
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
+  // Look at a password-reset link before Supabase uses it.
+  RecoveryLink.capture(Uri.base);
   await Supabase.initialize(
     url: SupabaseConfig.url,
     anonKey: SupabaseConfig.publishableKey,

@@ -143,6 +143,10 @@ class AuthService {
     await _auth.updateUser(UserAttributes(password: newPassword));
   }
 
+  /// After a reset: log out on EVERY device, so anyone who had the old
+  /// password is kicked out. The user then logs in with the new password.
+  Future<void> signOutEverywhere() => _auth.signOut(scope: SignOutScope.global);
+
   Future<void> updateProfile({String? name, String? phone, String? photoUrl, String? coverUrl}) async {
     await _db.from('profiles').update({
       if (name != null) 'name': name.trim(),
@@ -177,6 +181,17 @@ String authErrorMessage(Object error) {
   if (error is AdminOnlyException) return error.toString();
   if (error is AuthException) {
     final m = error.message.toLowerCase();
+    if (error.code == 'same_password' || m.contains('different from the old password')) {
+      return 'Your new password must be different from your old one.';
+    }
+    if (error.code == 'weak_password') return 'That password is too weak. Use 8+ characters with letters and numbers.';
+    if (m.contains('only request this after')) {
+      final secs = RegExp(r'(\d+) seconds?').firstMatch(m)?.group(1);
+      return 'For security, wait ${secs ?? 'a few'} seconds before asking for another link.';
+    }
+    if (m.contains('auth session missing') || m.contains('session_not_found')) {
+      return 'This reset link has expired. Please ask for a new one.';
+    }
     if (m.contains('invalid login')) return 'Wrong email or password.';
     if (m.contains('email not confirmed')) {
       return 'Please confirm your email first. Check your inbox.';

@@ -19,6 +19,16 @@ class Validators {
     return ok ? null : 'Enter a valid Bangladeshi mobile number';
   }
 
+  /// Stronger rule for a NEW password: 8+ characters with a letter and a number.
+  static String? newPassword(String? value) {
+    if (value == null || value.isEmpty) return 'Password is required';
+    if (value.length < 8) return 'Use at least 8 characters';
+    if (!RegExp(r'[A-Za-z]').hasMatch(value) || !RegExp(r'\d').hasMatch(value)) {
+      return 'Use letters and at least one number';
+    }
+    return null;
+  }
+
   static String? password(String? value) {
     if (value == null || value.isEmpty) return 'Password is required';
     if (value.length < 6) return 'Use at least 6 characters';
