@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
@@ -59,7 +60,6 @@ class ProviderDashboardScreen extends ConsumerWidget {
                     ),
                     Switch(
                       value: p.acceptingBookings,
-                      activeThumbColor: AppColors.primary,
                       onChanged: (v) => runWithSnack(
                           ref, context, () => ref.read(databaseServiceProvider).setAcceptingBookings(p.id, v)),
                     ),
@@ -79,26 +79,26 @@ class ProviderDashboardScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(16)),
+                  decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(Radii.lg)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text("This month's earnings", style: TextStyle(color: Colors.white70, fontSize: 13)),
+                      const Text("This month's earnings", style: TextStyle(color: AppColors.onPrimary, fontSize: 13)),
                       const SizedBox(height: 4),
                       Text(Fmt.tk(earnings),
-                          style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w700)),
+                          style: const TextStyle(color: AppColors.onPrimary, fontSize: 26, fontWeight: FontWeight.w700)),
                     ],
                   ),
                 ),
                 const SectionHeader(title: 'Quick actions'),
                 Row(
                   children: [
-                    _Action(icon: Icons.calendar_today_outlined, label: 'Bookings',
+                    _Action(icon: PhosphorIconsRegular.calendarBlank, label: 'Bookings',
                         onTap: () => context.go(Routes.providerBookings)),
-                    _Action(icon: Icons.content_cut, label: 'Services',
+                    _Action(icon: PhosphorIconsRegular.scissors, label: 'Services',
                         onTap: () => context.push(Routes.manageServices)),
-                    _Action(icon: Icons.schedule, label: 'Hours', onTap: () => context.push(Routes.schedule)),
-                    _Action(icon: Icons.people_outline, label: 'Clients',
+                    _Action(icon: PhosphorIconsRegular.clock, label: 'Hours', onTap: () => context.push(Routes.schedule)),
+                    _Action(icon: PhosphorIconsRegular.users, label: 'Clients',
                         onTap: () => context.push(Routes.customers)),
                   ],
                 ),
@@ -107,7 +107,7 @@ class ProviderDashboardScreen extends ConsumerWidget {
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: () => context.push(Routes.qrScan),
-                    icon: const Icon(Icons.qr_code_scanner),
+                    icon: const Icon(PhosphorIconsRegular.qrCode),
                     label: const Text('Scan booking QR'),
                   ),
                 ),
@@ -173,7 +173,7 @@ class _Action extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 14),
           child: Column(
             children: [
-              Icon(icon, color: AppColors.primary),
+              Icon(icon, color: AppColors.primaryText),
               const SizedBox(height: 6),
               Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
             ],

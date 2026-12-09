@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/widgets/app_shell.dart';
+import '../core/widgets/responsive.dart';
 import '../services/onboarding_store.dart';
 import '../services/portal_gate.dart';
 import '../features/admin/account_help_screen.dart';
@@ -152,8 +153,21 @@ final routerNotifierProvider = Provider<RouterNotifier>((ref) {
 final routerProvider = Provider<GoRouter>((ref) {
   final notifier = ref.watch(routerNotifierProvider);
 
-  GoRoute page(String path, Widget Function(GoRouterState s) build) =>
-      GoRoute(path: path, builder: (context, state) => build(state));
+  // Pages outside the tab shells. On tablets/desktops they are kept at a
+  // readable width; sign-in pages get the brand panel on desktops.
+  const authPaths = {
+    Routes.splash, Routes.onboarding, Routes.welcome, Routes.login, Routes.register, Routes.role,
+    Routes.resetPassword, Routes.forgotEmail, Routes.forgotPassword, Routes.adminLogin,
+  };
+  GoRoute page(String path, Widget Function(GoRouterState s) build) => GoRoute(
+        path: path,
+        builder: (context, state) {
+          final child = build(state);
+          if (authPaths.contains(path)) return AuthFrame(child: child);
+          if (path == Routes.nearbyMap) return child;
+          return ResponsiveFrame(maxWidth: path.startsWith('/chat') ? 900 : 760, child: child);
+        },
+      );
 
   StatefulShellBranch tab(String path, Widget child) =>
       StatefulShellBranch(routes: [GoRoute(path: path, builder: (_, __) => child)]);
@@ -176,7 +190,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // 06-15 owner app
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => AppShell(shell: shell, items: ownerTabs),
+        builder: (context, state, shell) => AppShell(shell: shell, items: ownerTabs, area: 'Pet owner'),
         branches: [
           tab(Routes.ownerHome, const OwnerHomeScreen()),
           tab(Routes.ownerExplore, const FindProvidersScreen()),
@@ -195,7 +209,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // 16-24 provider app
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => AppShell(shell: shell, items: providerTabs),
+        builder: (context, state, shell) => AppShell(shell: shell, items: providerTabs, area: 'Service provider'),
         branches: [
           tab(Routes.providerDashboard, const ProviderDashboardScreen()),
           tab(Routes.providerBookings, const BookingRequestsScreen()),
@@ -215,7 +229,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // 25-30 admin console
       page(Routes.adminLogin, (_) => const AdminLoginScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => AppShell(shell: shell, items: adminTabs),
+        builder: (context, state, shell) => AppShell(shell: shell, items: adminTabs, area: 'Admin console'),
         branches: [
           tab(Routes.adminDashboard, const AdminDashboardScreen()),
           tab(Routes.adminUsers, const UsersScreen()),

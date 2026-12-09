@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/primary_button.dart';
+import '../../core/widgets/status_chip.dart';
 import '../../models/booking.dart';
 import '../../services/providers.dart';
 import 'owner_state.dart';
 
-/// Screen 14: Booking confirmed.
+/// Screen 14: Booking sent. New bookings are pending until the provider
+/// accepts, so the wording follows the live status.
 class BookingSuccessScreen extends ConsumerWidget {
   const BookingSuccessScreen({super.key, this.id});
 
@@ -29,6 +32,12 @@ class BookingSuccessScreen extends ConsumerWidget {
     final bookingId = draft.createdBookingId;
     final booking = bookingId == null ? null : ref.watch(_bookingProvider(bookingId)).valueOrNull;
 
+    final status = booking?.status ?? BookingStatus.pending;
+    final accepted = status == BookingStatus.accepted;
+    final closed = status == BookingStatus.declined || status == BookingStatus.cancelled;
+    final text = Theme.of(context).textTheme;
+    final provider = draft.provider?.businessName ?? 'The provider';
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -36,64 +45,84 @@ class BookingSuccessScreen extends ConsumerWidget {
       },
       child: Scaffold(
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                const Spacer(),
-                Container(
-                  width: 120,
-                  height: 120,
-                  decoration: const BoxDecoration(color: AppColors.primaryLight, shape: BoxShape.circle),
-                  child: Center(
-                    child: Container(
-                      width: 88,
-                      height: 88,
-                      decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                      child: const Icon(Icons.check, color: Colors.white, size: 48),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                const Text('Booking confirmed', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 8),
-                Text(
-                  '${draft.pet?.name ?? 'Your pet'} is all set for a ${draft.service?.name.toLowerCase() ?? ''} session.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.textMuted),
-                ),
-                const SizedBox(height: 24),
-                AppCard(
-                  padding: const EdgeInsets.all(16),
+          child: CustomScrollView(
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(Space.screen),
                   child: Column(
                     children: [
-                      InfoRow(label: 'Service', value: draft.service?.name ?? '-'),
-                      InfoRow(
-                        label: 'Date & time',
-                        value: draft.date == null ? '-' : '${Fmt.shortDate(draft.date!)} · ${draft.time}',
+                      const Spacer(),
+                      Container(
+                        width: 112,
+                        height: 112,
+                        decoration: const BoxDecoration(color: AppColors.lavender, shape: BoxShape.circle),
+                        child: Icon(
+                          accepted ? PhosphorIconsRegular.check : PhosphorIconsRegular.paperPlaneTilt,
+                          color: AppColors.text,
+                          size: 48,
+                        ),
                       ),
-                      InfoRow(label: 'Booking ID', value: booking?.code ?? '...'),
+                      const SizedBox(height: Space.xl),
+                      Text(
+                          closed
+                              ? 'Booking ${status.label.toLowerCase()}'
+                              : accepted
+                                  ? 'Booking confirmed'
+                                  : 'Request sent',
+                          textAlign: TextAlign.center,
+                          style: text.headlineMedium),
+                      const SizedBox(height: Space.sm),
+                      Text(
+                        accepted
+                            ? '$provider is expecting ${draft.pet?.name ?? 'your pet'}.'
+                            : closed
+                                ? 'You can book another time or provider.'
+                                : '$provider will confirm your visit soon. You can follow it in Bookings.',
+                        textAlign: TextAlign.center,
+                        style: text.bodyLarge?.copyWith(color: AppColors.textMuted),
+                      ),
+                      const SizedBox(height: Space.xl),
+                      AppCard(
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(child: Text('Your booking', style: text.titleMedium)),
+                                StatusChip.booking(status),
+                              ],
+                            ),
+                            const SizedBox(height: Space.sm),
+                            InfoRow(label: 'Service', value: draft.service?.name ?? '-'),
+                            if (draft.pet != null) InfoRow(label: 'Pet', value: draft.pet!.label),
+                            InfoRow(
+                              label: 'Date and time',
+                              value: draft.date == null ? '-' : '${Fmt.shortDate(draft.date!)} · ${draft.time}',
+                            ),
+                            InfoRow(label: 'Booking ID', value: booking?.code ?? '...'),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: Space.xl),
+                      const Spacer(),
+                      PrimaryButton(
+                        label: 'View booking',
+                        onPressed: () => _finish(context, ref, Routes.ownerBookings),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          onPressed: () => _finish(context, ref, Routes.ownerHome),
+                          child: const Text('Back to home'),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                const Text('The provider will confirm your request soon.',
-                    style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                const Spacer(),
-                PrimaryButton(
-                  label: 'View booking',
-                  onPressed: () => _finish(context, ref, Routes.ownerBookings),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: () => _finish(context, ref, Routes.ownerHome),
-                    child: const Text('Back to home'),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

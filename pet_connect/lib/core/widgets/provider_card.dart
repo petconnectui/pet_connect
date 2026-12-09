@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../models/provider_profile.dart';
@@ -31,93 +32,108 @@ class ProviderCard extends StatelessWidget {
       if (distanceMeters != null) Fmt.km(distanceMeters!),
     ].join('  ·  ');
 
-    final cat = AppColors.category(p.category);
     if (compact) {
-      return Bounce(
+      return AppCard(
         onTap: onView,
-        child: AppCard(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              LogoBadge(url: p.avatarUrl, name: p.businessName, size: 56, color: cat.fg),
-              const SizedBox(width: 12),
-              Expanded(child: _Details(p: p, meta: meta)),
-              const SizedBox(width: 8),
-              _SmallButton(label: actionLabel, onTap: onView),
-            ],
-          ),
+        padding: const EdgeInsets.all(Space.md),
+        child: Row(
+          children: [
+            LogoBadge(
+              url: p.avatarUrl,
+              name: p.businessName,
+              size: 52,
+              color: AppColors.category(p.category).bg,
+            ),
+            const SizedBox(width: Space.md),
+            Expanded(child: _Details(p: p, meta: meta)),
+            const SizedBox(width: Space.sm),
+            if (p.startingPrice > 0)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  const Text('From', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                  Text(Fmt.tk(p.startingPrice), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                ],
+              ),
+            const SizedBox(width: Space.xs),
+            const Icon(PhosphorIconsRegular.caretRight, size: 16, color: AppColors.textSubtle),
+          ],
         ),
       );
     }
 
-    return Bounce(
+    return AppCard(
       onTap: onView,
-      child: AppCard(
-        padding: EdgeInsets.zero,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              height: 128,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  CoverBanner(url: p.bannerUrl, height: 96, seed: p.businessName.length),
-                  Positioned(
-                    top: 10,
-                    right: 10,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(color: cat.bg, borderRadius: BorderRadius.circular(20)),
-                      child: Text(ProviderCategory.label(p.category),
-                          style: TextStyle(color: cat.fg, fontWeight: FontWeight.w800, fontSize: 12)),
-                    ),
-                  ),
-                  if (p.acceptingBookings)
-                    Positioned(
-                      top: 10,
-                      left: 10,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-                        child: const Text('● Open today',
-                            style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w800, fontSize: 11)),
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: 152,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                CoverBanner(url: p.bannerUrl, height: 124, category: p.category),
+                Positioned(
+                  left: Space.lg,
+                  bottom: 0,
+                  child: LogoBadge(
+                      url: p.avatarUrl, name: p.businessName, size: 56, color: AppColors.category(p.category).bg),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Details(p: p, meta: meta),
+                const SizedBox(height: Space.sm),
+                Wrap(
+                  spacing: Space.xs,
+                  runSpacing: Space.xs,
+                  children: [
+                    _Tag(ProviderCategory.label(p.category)),
+                    if (p.acceptingBookings) const _Tag('Taking bookings', tone: AppColors.success),
+                  ],
+                ),
+                const SizedBox(height: Space.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        p.startingPrice > 0 ? 'From ${Fmt.tk(p.startingPrice)}' : '',
+                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
                       ),
                     ),
-                  Positioned(
-                    left: 14,
-                    bottom: 0,
-                    child: LogoBadge(url: p.avatarUrl, name: p.businessName, size: 64, color: cat.fg),
-                  ),
-                ],
-              ),
+                    _SmallButton(label: actionLabel, onTap: onView),
+                  ],
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _Details(p: p, meta: meta),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          p.startingPrice > 0 ? 'From ${Fmt.tk(p.startingPrice)}' : '',
-                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
-                        ),
-                      ),
-                      _SmallButton(label: actionLabel, onTap: onView),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
+}
+
+class _Tag extends StatelessWidget {
+  const _Tag(this.text, {this.tone = AppColors.textMuted});
+
+  final String text;
+  final Color tone;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceMuted,
+          borderRadius: BorderRadius.circular(Radii.pill),
+        ),
+        child: Text(text, style: TextStyle(color: tone, fontWeight: FontWeight.w500, fontSize: 12)),
+      );
 }
 
 class _Details extends StatelessWidget {
@@ -137,11 +153,11 @@ class _Details extends StatelessWidget {
               child: Text(p.businessName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
             ),
             if (p.isVerified) ...[
               const SizedBox(width: 4),
-              const Icon(Icons.verified_rounded, size: 17, color: AppColors.mint),
+              const Icon(PhosphorIconsFill.sealCheck, size: 15, color: AppColors.primaryText),
             ],
           ],
         ),
@@ -156,11 +172,11 @@ class _Details extends StatelessWidget {
           const SizedBox(height: 4),
           Row(
             children: [
-              if (p.rating > 0) const Icon(Icons.star_rounded, size: 17, color: AppColors.sunny),
-              const SizedBox(width: 2),
+              if (p.rating > 0) const Icon(PhosphorIconsFill.star, size: 14, color: AppColors.rating),
+              const SizedBox(width: 4),
               Expanded(
                 child: Text(meta,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textMuted, fontWeight: FontWeight.w600)),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textMuted, fontWeight: FontWeight.w500)),
               ),
             ],
           ),
@@ -179,14 +195,14 @@ class _SmallButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 36,
-      child: ElevatedButton(
+      height: 40,
+      child: OutlinedButton(
         onPressed: onTap,
-        style: ElevatedButton.styleFrom(
-          minimumSize: const Size(0, 36),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 40),
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          textStyle: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+          shape: const StadiumBorder(),
         ),
         child: Text(label),
       ),

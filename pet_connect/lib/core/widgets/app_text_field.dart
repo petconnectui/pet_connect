@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 
-/// Label above a rounded input, as in the Login / Register designs.
-/// Password fields ([obscure] = true) get the eye toggle automatically.
+/// Labelled input: label above, 1px field below, inline validation message.
+/// Password fields ([obscure] = true) get a show/hide toggle.
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
@@ -42,7 +43,7 @@ class _AppTextFieldState extends State<AppTextField> {
       children: [
         Text(
           widget.label,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.text),
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.text),
         ),
         const SizedBox(height: 6),
         TextFormField(
@@ -52,15 +53,14 @@ class _AppTextFieldState extends State<AppTextField> {
           validator: widget.validator,
           textInputAction: widget.textInputAction,
           maxLines: widget.obscure ? 1 : widget.maxLines,
+          style: Theme.of(context).textTheme.bodyMedium,
           decoration: InputDecoration(
             hintText: widget.hint,
-            prefixIcon: widget.icon == null ? null : Icon(widget.icon, size: 20),
+            prefixIcon: widget.icon == null ? null : Icon(widget.icon, size: 18),
             suffixIcon: widget.obscure
                 ? IconButton(
-                    icon: Icon(
-                      _hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                      size: 20,
-                    ),
+                    tooltip: _hidden ? 'Show password' : 'Hide password',
+                    icon: Icon(_hidden ? PhosphorIconsRegular.eye : PhosphorIconsRegular.eyeSlash, size: 18),
                     onPressed: () => setState(() => _hidden = !_hidden),
                   )
                 : null,

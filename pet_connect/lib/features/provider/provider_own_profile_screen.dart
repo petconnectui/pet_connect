@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/location_widgets.dart';
 import '../../core/widgets/playful.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/profile_widgets.dart';
@@ -52,7 +54,7 @@ class _ProviderOwnProfileScreenState extends ConsumerState<ProviderOwnProfileScr
                       top: 12,
                       right: 12,
                       child: EditBubble(
-                        icon: Icons.auto_awesome_rounded,
+                        icon: PhosphorIconsRegular.paintBrush,
                         label: 'Customize look',
                         onTap: () => showBrandingEditor(context, p),
                       ),
@@ -83,11 +85,11 @@ class _ProviderOwnProfileScreenState extends ConsumerState<ProviderOwnProfileScr
               Center(
                 child: Text(
                   switch (p.verified) {
-                    VerificationStatus.verified => 'Verified provider ✓',
+                    VerificationStatus.verified => 'Verified provider',
                     VerificationStatus.pending => 'Waiting for verification',
                     VerificationStatus.suspended => 'Suspended',
                   },
-                  style: TextStyle(color: p.isVerified ? AppColors.primary : AppColors.warning, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: p.isVerified ? AppColors.primaryText : AppColors.warning, fontWeight: FontWeight.w700),
                 ),
               ),
               if (p.gallery.isNotEmpty) ...[
@@ -108,10 +110,44 @@ class _ProviderOwnProfileScreenState extends ConsumerState<ProviderOwnProfileScr
               AppCard(
                 child: Column(
                   children: [
-                    _InfoLine(icon: Icons.phone_iphone, text: p.phone),
-                    _InfoLine(icon: Icons.mail_outline, text: p.email),
-                    _InfoLine(icon: Icons.location_on_outlined, text: p.address),
-                    _InfoLine(icon: Icons.schedule, text: p.hours),
+                    _InfoLine(icon: PhosphorIconsRegular.deviceMobile, text: p.phone),
+                    _InfoLine(icon: PhosphorIconsRegular.envelopeSimple, text: p.email),
+                    _InfoLine(icon: PhosphorIconsRegular.mapPin, text: p.address),
+                    _InfoLine(icon: PhosphorIconsRegular.clock, text: p.hours),
+                  ],
+                ),
+              ),
+              const SectionHeader(title: 'Map location'),
+              AppCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    if (p.hasLocation)
+                      ClipRRect(
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(Radii.lg)),
+                        child: MapPreview(point: p.point, category: p.category, onTap: () => _setLocation(p)),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.all(Space.lg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            p.hasLocation
+                                ? 'Pet owners see this pin and get directions to it.'
+                                : 'Pet owners cannot see you on the map yet. Add your location so they can find you.',
+                            style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+                          ),
+                          const SizedBox(height: Space.md),
+                          PrimaryButton(
+                            label: p.hasLocation ? 'Change location' : 'Add location',
+                            icon: PhosphorIconsRegular.mapPin,
+                            secondary: p.hasLocation,
+                            onPressed: () => _setLocation(p),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -119,16 +155,15 @@ class _ProviderOwnProfileScreenState extends ConsumerState<ProviderOwnProfileScr
               PrimaryButton(label: 'Edit business profile', secondary: true, onPressed: () => _edit(p)),
               const SizedBox(height: 16),
               SettingsTile(
-                icon: Icons.notifications_none,
+                icon: PhosphorIconsRegular.bell,
                 label: 'Notifications',
                 trailing: Switch(
                   value: _notifications,
-                  activeThumbColor: AppColors.primary,
                   onChanged: (v) => setState(() => _notifications = v),
                 ),
               ),
               SettingsTile(
-                icon: Icons.logout,
+                icon: PhosphorIconsRegular.signOut,
                 label: 'Log out',
                 color: AppColors.danger,
                 trailing: const SizedBox.shrink(),
@@ -141,11 +176,24 @@ class _ProviderOwnProfileScreenState extends ConsumerState<ProviderOwnProfileScr
     );
   }
 
+  Future<void> _setLocation(ProviderProfile p) async {
+    final point = await pickLocation(context, initial: p.hasLocation ? p.point : null);
+    if (point == null || !mounted) return;
+    await runWithSnack(
+      ref,
+      context,
+      () => ref
+          .read(databaseServiceProvider)
+          .updateProvider(p.id, {'lat': point.latitude, 'lng': point.longitude}),
+      success: 'Location saved',
+    );
+  }
+
   void _edit(ProviderProfile p) => showModalBottomSheet(
         context: context,
         isScrollControlled: true,
         backgroundColor: AppColors.surface,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.xl))),
         builder: (_) => _EditBusinessSheet(provider: p),
       );
 }
@@ -161,7 +209,7 @@ class _InfoLine extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: AppColors.primary),
+            Icon(icon, size: 20, color: AppColors.primaryText),
             const SizedBox(width: 12),
             Expanded(child: Text(text.isEmpty ? '-' : text)),
           ],

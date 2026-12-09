@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../core/widgets/app_logo.dart';
@@ -39,7 +40,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(PhosphorIconsRegular.arrowLeft),
           tooltip: 'Log out',
           onPressed: () => ref.read(authServiceProvider).signOut(),
         ),
@@ -57,7 +58,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
               const Text('Choose your account type', style: TextStyle(color: AppColors.textMuted)),
               const SizedBox(height: 20),
               _RoleCard(
-                icon: Icons.pets,
+                icon: PhosphorIconsRegular.pawPrint,
                 title: 'Pet Owner',
                 subtitle: 'Find and book trusted pet care',
                 bullets: const [
@@ -70,7 +71,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
               ),
               const SizedBox(height: 14),
               _RoleCard(
-                icon: Icons.content_cut,
+                icon: PhosphorIconsRegular.scissors,
                 title: 'Service Provider',
                 subtitle: 'Offer your pet care services',
                 bullets: const [
@@ -119,13 +120,13 @@ class _RoleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(Radii.lg),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: selected ? AppColors.lavender : AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          color: selected ? AppColors.primaryLight : AppColors.surface,
+          borderRadius: BorderRadius.circular(Radii.lg),
           border: Border.all(
             color: selected ? AppColors.primary : AppColors.border,
             width: selected ? 1.6 : 1,
@@ -144,7 +145,7 @@ class _RoleCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: AppColors.border),
                   ),
-                  child: Icon(icon, color: AppColors.primary, size: 20),
+                  child: Icon(icon, color: AppColors.primaryText, size: 20),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -159,7 +160,7 @@ class _RoleCard extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                  selected ? PhosphorIconsRegular.radioButton : PhosphorIconsRegular.circle,
                   color: selected ? AppColors.primary : AppColors.border,
                 ),
               ],
@@ -170,7 +171,7 @@ class _RoleCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 6),
                 child: Row(
                   children: [
-                    const Icon(Icons.check, size: 16, color: AppColors.primary),
+                    const Icon(PhosphorIconsRegular.check, size: 16, color: AppColors.primaryText),
                     const SizedBox(width: 8),
                     Expanded(child: Text(b, style: const TextStyle(fontSize: 13))),
                   ],

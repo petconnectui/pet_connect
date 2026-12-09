@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -8,29 +9,66 @@ import '../../services/providers.dart';
 
 // ------------------------------------------------------------------ location
 
-/// The phone's location, or null if permission was refused / GPS is off.
-final myLocationProvider = FutureProvider<Position?>((ref) async {
+/// Why there is no location, in words the user can act on.
+enum LocationProblem {
+  off('Location is off on this device. Turn it on to see how far each provider is.'),
+  denied('Allow location to see where you are and how far each provider is.'),
+  blocked('Location is blocked for Pet Connect. Allow it in your settings, then try again.'),
+  unavailable('Could not find your location. Try again in a moment.');
+
+  const LocationProblem(this.message);
+
+  final String message;
+}
+
+/// Either a [position] or the [problem].
+class LocationResult {
+  const LocationResult.found(Position this.position) : problem = null;
+  const LocationResult.failed(LocationProblem this.problem) : position = null;
+
+  final Position? position;
+  final LocationProblem? problem;
+}
+
+/// Asks for permission if needed, then reads the location. Invalidate it to try again.
+final locationProvider = FutureProvider<LocationResult>((ref) async {
   try {
-    if (!await Geolocator.isLocationServiceEnabled()) return null;
+    if (!await Geolocator.isLocationServiceEnabled()) return const LocationResult.failed(LocationProblem.off);
     var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
+    if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
+    if (permission == LocationPermission.denied) return const LocationResult.failed(LocationProblem.denied);
+    if (permission == LocationPermission.deniedForever) return const LocationResult.failed(LocationProblem.blocked);
+    try {
+      return LocationResult.found(await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 15)),
+      ));
+    } catch (_) {
+      // No fresh fix (indoors, weak signal): the last one is still useful. Not available on the web.
+      final last = kIsWeb ? null : await Geolocator.getLastKnownPosition();
+      if (last != null) return LocationResult.found(last);
     }
-    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-      return null;
-    }
-    return await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
-    );
-  } catch (_) {
-    return null;
-  }
+  } catch (_) {}
+  return const LocationResult.failed(LocationProblem.unavailable);
 });
+
+/// Just the location, or null when there is none.
+final myLocationProvider =
+    FutureProvider<Position?>((ref) async => (await ref.watch(locationProvider.future)).position);
 
 /// Distance in meters from the user to a provider, or null if unknown.
 double? distanceTo(Position? me, ProviderProfile p) {
   if (me == null || !p.hasLocation) return null;
   return Geolocator.distanceBetween(me.latitude, me.longitude, p.lat, p.lng);
+}
+
+/// Nearest first. Providers without a map location go last, in their old order.
+List<ProviderProfile> nearestFirst(List<ProviderProfile> list, Position? me) {
+  if (me == null) return list;
+  final far = {for (final p in list) p.id: distanceTo(me, p)};
+  return [
+    ...list.where((p) => far[p.id] != null).toList()..sort((a, b) => far[a.id]!.compareTo(far[b.id]!)),
+    ...list.where((p) => far[p.id] == null),
+  ];
 }
 
 // ------------------------------------------------------------------ filters (screen 09)
@@ -65,8 +103,7 @@ class ProviderFilter {
         search: search ?? this.search,
       );
 
-  bool get isDefault =>
-      category == null && maxKm >= 25 && minRating == 0 && !availableToday;
+  bool get isDefault => category == null && maxKm >= 25 && minRating == 0 && !availableToday;
 
   List<ProviderProfile> apply(List<ProviderProfile> list, Position? me) {
     final q = search.trim().toLowerCase();
@@ -89,12 +126,12 @@ class ProviderFilter {
 
 final providerFilterProvider = StateProvider<ProviderFilter>((ref) => const ProviderFilter());
 
-/// Verified providers after search + filters.
+/// Verified providers after search + filters, nearest first when the location is known.
 final filteredProvidersProvider = Provider.autoDispose<AsyncValue<List<ProviderProfile>>>((ref) {
   final providers = ref.watch(verifiedProvidersProvider);
   final filter = ref.watch(providerFilterProvider);
   final me = ref.watch(myLocationProvider).valueOrNull;
-  return providers.whenData((list) => filter.apply(list, me));
+  return providers.whenData((list) => nearestFirst(filter.apply(list, me), me));
 });
 
 // ------------------------------------------------------------------ booking draft (11 -> 14)
@@ -118,8 +155,7 @@ class BookingDraft {
   final String note;
   final String? createdBookingId; // set after Confirm, read by Success
 
-  bool get readyForReview =>
-      provider != null && service != null && pet != null && date != null && time != null;
+  bool get readyForReview => provider != null && service != null && pet != null && date != null && time != null;
 
   BookingDraft copyWith({
     ProviderProfile? provider,

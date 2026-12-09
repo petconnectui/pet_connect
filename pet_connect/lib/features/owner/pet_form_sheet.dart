@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../core/utils/validators.dart';
@@ -16,7 +17,6 @@ Future<Pet?> showPetForm(BuildContext context, {Pet? pet}) => showModalBottomShe
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => _PetForm(pet: pet),
     );
 
@@ -86,7 +86,7 @@ class _PetFormState extends ConsumerState<_PetForm> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
       child: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -94,38 +94,33 @@ class _PetFormState extends ConsumerState<_PetForm> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(widget.pet == null ? 'Add a pet' : 'Edit pet',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              Text(widget.pet == null ? 'Add a pet' : 'Edit pet', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 16),
               Center(
-                child: GestureDetector(
-                  onTap: _pickPhoto,
-                  child: Stack(
-                    children: [
-                      _photo != null
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(18),
-                              child: Image.memory(_photo!.bytes, width: 84, height: 84, fit: BoxFit.cover),
-                            )
-                          : PhotoTile(url: widget.pet?.photoUrl, size: 84),
-                      const Positioned(
-                        right: 0,
-                        bottom: 0,
-                        child: CircleAvatar(
-                          radius: 14,
-                          backgroundColor: AppColors.primary,
-                          child: Icon(Icons.camera_alt, size: 14, color: Colors.white),
+                child: Semantics(
+                  button: true,
+                  label: 'Choose a photo',
+                  child: GestureDetector(
+                    onTap: _pickPhoto,
+                    child: Stack(
+                      children: [
+                        _photo != null
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(96 * 0.24),
+                                child: Image.memory(_photo!.bytes, width: 96, height: 96, fit: BoxFit.cover),
+                              )
+                            : PhotoTile(url: widget.pet?.photoUrl, size: 96),
+                        const Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: CircleAvatar(
+                            radius: 14,
+                            backgroundColor: AppColors.primary,
+                            child: Icon(PhosphorIconsRegular.camera, size: 14, color: AppColors.onPrimary),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

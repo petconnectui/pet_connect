@@ -17,11 +17,15 @@ class SupabaseConfig {
   /// Supabase > Authentication > URL Configuration > Redirect URLs.
   static const mobileRedirect = 'io.petconnect.app://login-callback';
 
+  /// Folder the web app is served from. '/' locally; the GitHub Pages build
+  /// passes --dart-define=APP_BASE=/pet_connect/ (see .github/workflows/deploy.yml).
+  static const appBase = String.fromEnvironment('APP_BASE', defaultValue: '/');
+
   /// Where Supabase email links return to: the phone app's deep link, or,
   /// when running in a browser, the address the app is open at
   /// (e.g. http://localhost:8080/). That address must also be in Redirect URLs.
-  static String get authRedirect => kIsWeb ? '${Uri.base.origin}/' : mobileRedirect;
+  static String get authRedirect => kIsWeb ? '${Uri.base.origin}$appBase' : mobileRedirect;
 
   /// Password-reset links open the "Set a new password" screen directly.
-  static String get resetRedirect => kIsWeb ? '${Uri.base.origin}/reset-password' : mobileRedirect;
+  static String get resetRedirect => kIsWeb ? '${Uri.base.origin}${appBase}reset-password' : mobileRedirect;
 }

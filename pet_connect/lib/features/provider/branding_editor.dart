@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../core/widgets/common.dart';
@@ -80,7 +81,7 @@ class _BrandingEditorState extends ConsumerState<_BrandingEditor> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Make it yours ✨', style: Theme.of(context).textTheme.titleLarge),
+            Text('Brand your business', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 4),
             const Text('Pet owners see these on your business page and in search.',
                 style: TextStyle(color: AppColors.textMuted)),
@@ -138,13 +139,13 @@ class _BrandingEditorState extends ConsumerState<_BrandingEditor> {
                 if (p.logoUrl != null)
                   TextButton.icon(
                     onPressed: () => _clear(p, 'logo_url'),
-                    icon: const Icon(Icons.delete_outline, size: 18),
+                    icon: const Icon(PhosphorIconsRegular.trash, size: 18),
                     label: const Text('Remove logo'),
                   ),
                 if (p.coverUrl != null)
                   TextButton.icon(
                     onPressed: () => _clear(p, 'cover_url'),
-                    icon: const Icon(Icons.delete_outline, size: 18),
+                    icon: const Icon(PhosphorIconsRegular.trash, size: 18),
                     label: const Text('Remove cover'),
                   ),
               ],
@@ -161,11 +162,11 @@ class _BrandingEditorState extends ConsumerState<_BrandingEditor> {
             ),
             const SizedBox(height: 18),
             const AppCard(
-              color: AppColors.sunnyLight,
-              borderColor: AppColors.sunnyLight,
+              color: AppColors.surfaceMuted,
+              borderColor: AppColors.surfaceMuted,
               child: Row(
                 children: [
-                  Icon(Icons.lightbulb_rounded, color: Color(0xFFD99A00)),
+                  Icon(PhosphorIconsRegular.lightbulb, color: AppColors.textMuted, size: 20),
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(

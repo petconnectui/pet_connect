@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/router.dart';
@@ -75,27 +76,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const AppLogo(size: 30, showName: true, nameSize: 17)),
+      appBar: AppBar(title: const AppLogo(size: 28, showName: true, nameSize: 16)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
+            constraints: const BoxConstraints(maxWidth: 440),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xxl),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Welcome back', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
+                  Text('Welcome back', style: Theme.of(context).textTheme.headlineMedium),
+                  const SizedBox(height: Space.xs),
                   Text(
                     _portal == LoginPortal.owner
                         ? 'Log in to manage your pets and bookings.'
                         : 'Log in to manage your business, services and bookings.',
-                    style: const TextStyle(color: AppColors.textMuted),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: Space.xl),
                   _RoleToggle(portal: _portal, onChanged: (p) => setState(() => _portal = p)),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: Space.xl),
                   if (_finishingGoogle)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 40),
@@ -240,7 +241,7 @@ class _PortalLoginFormState extends ConsumerState<_PortalLoginForm> {
             AppTextField(
               label: 'Email',
               hint: _isOwner ? 'Enter your email' : 'Enter your business email',
-              icon: Icons.mail_outline,
+              icon: PhosphorIconsRegular.envelopeSimple,
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               validator: Validators.email,
@@ -249,7 +250,7 @@ class _PortalLoginFormState extends ConsumerState<_PortalLoginForm> {
             AppTextField(
               label: 'Password',
               hint: 'Enter your password',
-              icon: Icons.lock_outline,
+              icon: PhosphorIconsRegular.lock,
               controller: _password,
               obscure: true,
               textInputAction: TextInputAction.done,
@@ -260,7 +261,6 @@ class _PortalLoginFormState extends ConsumerState<_PortalLoginForm> {
                 const Spacer(),
                 TextButton(
                   onPressed: () => context.push(Routes.forgotPassword, extra: _email.text.trim()),
-                  style: TextButton.styleFrom(foregroundColor: AppColors.accent),
                   child: const Text('Forgot password?'),
                 ),
               ],
@@ -269,15 +269,19 @@ class _PortalLoginFormState extends ConsumerState<_PortalLoginForm> {
             if (_locked != null) ...[
               Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: AppColors.dangerLight, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(
+                  color: AppColors.dangerLight,
+                  borderRadius: BorderRadius.circular(Radii.md),
+                  border: Border.all(color: AppColors.danger.withValues(alpha: 0.25)),
+                ),
                 child: Row(
                   children: [
-                    const Icon(Icons.lock_clock_rounded, color: AppColors.danger),
+                    const Icon(PhosphorIconsRegular.lockKey, color: AppColors.danger, size: 18),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         'Too many wrong passwords. Try again in ${LoginGuard.format(_locked!)}.',
-                        style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700),
+                        style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600, fontSize: 13),
                       ),
                     ),
                   ],
@@ -287,7 +291,7 @@ class _PortalLoginFormState extends ConsumerState<_PortalLoginForm> {
             ],
             PrimaryButton(
               label: _locked == null ? 'Log in' : 'Locked  ${LoginGuard.format(_locked!)}',
-              icon: _locked == null ? null : Icons.lock_rounded,
+              icon: _locked == null ? null : PhosphorIconsRegular.lock,
               loading: _loading,
               onPressed: _locked == null ? _login : null,
             ),
@@ -297,7 +301,7 @@ class _PortalLoginFormState extends ConsumerState<_PortalLoginForm> {
                 Expanded(child: Divider(color: AppColors.border)),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 12),
-                  child: Text('or', style: TextStyle(color: AppColors.textMuted)),
+                  child: Text('or', style: TextStyle(color: AppColors.textSubtle, fontSize: 13)),
                 ),
                 Expanded(child: Divider(color: AppColors.border)),
               ],
@@ -309,7 +313,8 @@ class _PortalLoginFormState extends ConsumerState<_PortalLoginForm> {
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(_isOwner ? "Don't have an account?" : 'New service provider?'),
+                Text(_isOwner ? "Don't have an account?" : 'New service provider?',
+                    style: const TextStyle(color: AppColors.textMuted)),
                 TextButton(
                   onPressed: () => context.push(Routes.register, extra: widget.portal),
                   child: Text(_isOwner ? 'Create account' : 'Create a $label account'),
@@ -340,20 +345,22 @@ class _RoleToggle extends StatelessWidget {
           label: '${p.label} login',
           child: GestureDetector(
             onTap: () => onChanged(p),
+            behavior: HitTestBehavior.opaque,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
-              height: 42,
+              height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selected ? AppColors.primary : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
+                color: selected ? AppColors.surface : Colors.transparent,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: selected ? AppColors.border : Colors.transparent),
               ),
               child: Text(
                 p.label,
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
-                  color: selected ? Colors.white : AppColors.textMuted,
+                  color: selected ? AppColors.text : AppColors.textMuted,
                 ),
               ),
             ),
@@ -365,8 +372,8 @@ class _RoleToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.lavender,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(Radii.md),
       ),
       child: Row(children: [tab(LoginPortal.owner), tab(LoginPortal.provider)]),
     );

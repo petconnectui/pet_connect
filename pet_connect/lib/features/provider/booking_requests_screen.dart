@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
@@ -34,7 +35,7 @@ class _BookingRequestsScreenState extends ConsumerState<BookingRequestsScreen> {
         actions: [
           IconButton(
             tooltip: 'Scan QR',
-            icon: const Icon(Icons.qr_code_scanner),
+            icon: const Icon(PhosphorIconsRegular.qrCode),
             onPressed: () => context.push(Routes.qrScan),
           ),
         ],
@@ -63,7 +64,7 @@ class _BookingRequestsScreenState extends ConsumerState<BookingRequestsScreen> {
                 ),
                 Expanded(
                   child: list.isEmpty
-                      ? const EmptyState(icon: Icons.inbox_outlined, title: 'No bookings here')
+                      ? const EmptyState(icon: PhosphorIconsRegular.tray, title: 'No bookings here')
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                           itemCount: list.length,
@@ -156,7 +157,7 @@ class _RequestCard extends ConsumerWidget {
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
                 onPressed: () => context.push(Routes.qrScan),
-                icon: const Icon(Icons.qr_code_scanner, size: 18),
+                icon: const Icon(PhosphorIconsRegular.qrCode, size: 18),
                 label: const Text('Check in with QR'),
               ),
             ),

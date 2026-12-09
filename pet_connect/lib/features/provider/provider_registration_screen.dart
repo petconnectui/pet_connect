@@ -2,17 +2,19 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/location_widgets.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import '../../services/storage_service.dart';
-import '../owner/owner_state.dart';
 
 /// Screen 16: Become a provider (3 steps: business, location, documents).
 class ProviderRegistrationScreen extends ConsumerStatefulWidget {
@@ -59,19 +61,23 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
 
   Future<void> _useMyLocation() async {
     setState(() => _locating = true);
-    ref.invalidate(myLocationProvider);
-    final pos = await ref.read(myLocationProvider.future);
+    final pos = await requestLocation(context, ref);
     if (!mounted) return;
     setState(() {
       _locating = false;
-      _lat = pos?.latitude;
-      _lng = pos?.longitude;
+      // Keep the pin they already placed if this try failed.
+      _lat = pos?.latitude ?? _lat;
+      _lng = pos?.longitude ?? _lng;
     });
-    if (pos == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not get location. Turn on GPS and allow location access.')),
-      );
-    }
+  }
+
+  Future<void> _chooseOnMap() async {
+    final point = await pickLocation(context, initial: _lat == null ? null : LatLng(_lat!, _lng!));
+    if (point == null || !mounted) return;
+    setState(() {
+      _lat = point.latitude;
+      _lng = point.longitude;
+    });
   }
 
   Future<void> _pickDoc(String kind) async {
@@ -171,7 +177,7 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
         AppTextField(
           label: 'Business name',
           hint: 'Enter business name',
-          icon: Icons.storefront_outlined,
+          icon: PhosphorIconsRegular.storefront,
           controller: _business,
           validator: (v) => Validators.required(v, 'Business name'),
         ),
@@ -179,7 +185,7 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
         AppTextField(
           label: 'Owner name',
           hint: 'Enter your full name',
-          icon: Icons.person_outline,
+          icon: PhosphorIconsRegular.user,
           controller: _owner,
           validator: (v) => Validators.required(v, 'Owner name'),
         ),
@@ -187,7 +193,7 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
         AppTextField(
           label: 'Phone',
           hint: '+880 1XXX XXXXXX',
-          icon: Icons.phone_iphone,
+          icon: PhosphorIconsRegular.deviceMobile,
           controller: _phone,
           keyboardType: TextInputType.phone,
           validator: Validators.phone,
@@ -196,7 +202,7 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
         AppTextField(
           label: 'Business email',
           hint: 'contact@business.com',
-          icon: Icons.mail_outline,
+          icon: PhosphorIconsRegular.envelopeSimple,
           controller: _email,
           keyboardType: TextInputType.emailAddress,
           validator: Validators.email,
@@ -205,7 +211,7 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
         AppTextField(
           label: 'Business address',
           hint: 'House, road, area, city',
-          icon: Icons.location_on_outlined,
+          icon: PhosphorIconsRegular.mapPin,
           controller: _address,
           validator: (v) => Validators.required(v, 'Address'),
         ),
@@ -242,34 +248,42 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
   List<Widget> _locationStep() => [
         const Text('Where is your business?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
-        const Text('Pet owners see you on the Nearby map and sorted by distance. '
-            'Stand at your business and tap the button.',
+        const Text(
+            'Pet owners use this to find you on the map, see how far you are and get directions.',
             style: TextStyle(color: AppColors.textMuted)),
         const SizedBox(height: 20),
-        AppCard(
-          child: Row(
-            children: [
-              Icon(_lat == null ? Icons.location_off_outlined : Icons.location_on,
-                  color: _lat == null ? AppColors.textMuted : AppColors.success),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(_lat == null
-                    ? 'No location yet'
-                    : 'Saved: ${_lat!.toStringAsFixed(5)}, ${_lng!.toStringAsFixed(5)}'),
-              ),
-            ],
+        if (_lat != null) ...[
+          ClipRRect(
+            borderRadius: BorderRadius.circular(Radii.lg),
+            child: MapPreview(
+              point: LatLng(_lat!, _lng!),
+              category: _category,
+              height: 190,
+              onTap: _chooseOnMap,
+            ),
           ),
+          const SizedBox(height: 10),
+          const Text('Is the pin on your business? Tap the map to move it.',
+              style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+          const SizedBox(height: 14),
+        ],
+        PrimaryButton(
+          label: _lat == null ? 'Choose on map' : 'Move the pin',
+          icon: PhosphorIconsRegular.mapPin,
+          secondary: true,
+          onPressed: _chooseOnMap,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
         PrimaryButton(
           label: 'Use my current location',
-          icon: Icons.my_location,
+          icon: PhosphorIconsRegular.crosshair,
           secondary: true,
           loading: _locating,
           onPressed: _useMyLocation,
         ),
         const SizedBox(height: 10),
-        const Text('You can skip this and add it later.', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+        const Text('You can skip this and add it later from your profile.',
+            style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
       ];
 
   List<Widget> _documentsStep() => [
@@ -285,8 +299,8 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(10)),
-                    child: Icon(_docs.containsKey(kind) ? Icons.check : Icons.description_outlined,
-                        color: AppColors.primary),
+                    child: Icon(_docs.containsKey(kind) ? PhosphorIconsRegular.check : PhosphorIconsRegular.fileText,
+                        color: AppColors.primaryText),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -318,11 +332,11 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
           decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
           child: const Row(
             children: [
-              Icon(Icons.verified_user_outlined, size: 18, color: AppColors.primary),
+              Icon(PhosphorIconsRegular.shieldCheck, size: 18, color: AppColors.primaryText),
               SizedBox(width: 8),
               Expanded(
                 child: Text('Reviewed within 24 hours after you submit',
-                    style: TextStyle(color: AppColors.primary, fontSize: 13)),
+                    style: TextStyle(color: AppColors.primaryText, fontSize: 13)),
               ),
             ],
           ),

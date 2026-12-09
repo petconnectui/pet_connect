@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_text_field.dart';
-import '../../core/widgets/playful.dart';
+import '../../core/widgets/common.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../services/auth_service.dart';
 import '../../services/providers.dart';
@@ -92,23 +93,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     );
   }
 
-  Widget _bubble(IconData icon, Color fg, Color bg) => Center(
-        child: SizedBox(
-          width: 150,
-          height: 150,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: 130,
-                height: 130,
-                decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-                child: Icon(icon, size: 60, color: fg),
-              ),
-              const Positioned(top: 0, right: 4, child: BobbingPaw(size: 30, color: AppColors.sunny)),
-            ],
-          ),
-        ),
+  Widget _bubble(IconData icon, Color fg, Color bg) => Align(
+        alignment: Alignment.centerLeft,
+        child: IconTile(icon, fg: fg, bg: bg),
       );
 
   Widget _formView(BuildContext context) {
@@ -119,9 +106,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 12),
-          _bubble(Icons.lock_reset_rounded, AppColors.accent, AppColors.accentLight),
+          _bubble(PhosphorIconsRegular.lockKeyOpen, AppColors.primaryText, AppColors.primaryLight),
           const SizedBox(height: 20),
-          Text('No worries! 🐾', style: Theme.of(context).textTheme.headlineSmall),
+          Text('Reset your password', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 6),
           const Text(
             "Type the email you signed up with and we'll send you a link to set a new password.",
@@ -131,7 +118,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           AppTextField(
             label: 'Email',
             hint: 'you@example.com',
-            icon: Icons.mail_outline,
+            icon: PhosphorIconsRegular.envelopeSimple,
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
@@ -157,9 +144,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 12),
-        _bubble(Icons.mark_email_read_rounded, AppColors.mint, AppColors.mintLight),
+        _bubble(PhosphorIconsRegular.envelopeOpen, AppColors.success, AppColors.successLight),
         const SizedBox(height: 20),
-        Text('Check your email 📬', style: Theme.of(context).textTheme.headlineSmall),
+        Text('Check your email', style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 6),
         Text.rich(
           TextSpan(
@@ -168,7 +155,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               const TextSpan(text: 'If an account exists for '),
               TextSpan(
                   text: _email.text.trim(),
-                  style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.w800)),
+                  style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.w600)),
               const TextSpan(text: ", we've sent a password reset link to it."),
             ],
           ),
@@ -178,7 +165,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         const SizedBox(height: 18),
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: AppColors.sunnyLight, borderRadius: BorderRadius.circular(18)),
+          decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(Radii.md)),
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -218,8 +205,8 @@ class _Tip extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 11,
-              backgroundColor: const Color(0xFFD99A00),
-              child: Text(n, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+              backgroundColor: AppColors.warning,
+              child: Text(n, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
             ),
             const SizedBox(width: 10),
             Expanded(child: Text(text, style: const TextStyle(fontSize: 13, height: 1.35))),
@@ -244,16 +231,16 @@ class _ExpiryBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(Radii.lg),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(expired ? Icons.timer_off_rounded : Icons.timer_rounded, color: color, size: 20),
+          Icon(expired ? PhosphorIconsRegular.clockCountdown : PhosphorIconsRegular.timer, color: color, size: 20),
           const SizedBox(width: 8),
           Text(
             expired ? 'Link expired. Send a new one.' : 'Link expires in $mm:$ss',
-            style: TextStyle(color: color, fontWeight: FontWeight.w800),
+            style: TextStyle(color: color, fontWeight: FontWeight.w600),
           ),
         ],
       ),

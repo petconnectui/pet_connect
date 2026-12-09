@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../core/utils/format.dart';
@@ -81,7 +82,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                   onChanged: (v) => setState(() => _search = v),
                   decoration: const InputDecoration(
                     hintText: 'Search name or email',
-                    prefixIcon: Icon(Icons.search, size: 20),
+                    prefixIcon: Icon(PhosphorIconsRegular.magnifyingGlass, size: 20),
                     contentPadding: EdgeInsets.symmetric(vertical: 12),
                   ),
                 ),
@@ -96,7 +97,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
               ),
               Expanded(
                 child: list.isEmpty
-                    ? const EmptyState(icon: Icons.people_outline, title: 'No users')
+                    ? const EmptyState(icon: PhosphorIconsRegular.users, title: 'No users')
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                         itemCount: list.length,
@@ -123,7 +124,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                                   ),
                                 ),
                                 u.isBlocked ? StatusChip.danger('Blocked') : StatusChip.success('Active'),
-                                const Icon(Icons.chevron_right, color: AppColors.textMuted),
+                                const Icon(PhosphorIconsRegular.caretRight, color: AppColors.textMuted),
                               ],
                             ),
                           );

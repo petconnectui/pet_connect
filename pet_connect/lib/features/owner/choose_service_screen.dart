@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/playful.dart';
 import '../../models/pet.dart';
 import '../../services/providers.dart';
 import 'owner_state.dart';
@@ -35,17 +38,47 @@ class ChooseServiceScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          AppCard(
-            child: Row(
+          const StepProgress(step: 1, of: 3, label: 'Service'),
+          const SizedBox(height: Space.lg),
+          if (provider != null) ...[
+            Row(
               children: [
+                LogoBadge(
+                  url: provider.avatarUrl,
+                  name: provider.businessName,
+                  size: 52,
+                  color: AppColors.category(provider.category).bg,
+                ),
+                const SizedBox(width: Space.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Booking for', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                      const SizedBox(height: 2),
+                      Text(provider.businessName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      RatingLine(rating: provider.rating, count: provider.reviewCount),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.lg),
+          ],
+          AppCard(
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.sm, Space.md),
+            child: Row(
+              children: [
+                const Icon(PhosphorIconsRegular.pawPrint, color: AppColors.primaryText, size: 22),
+                const SizedBox(width: Space.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Booking for', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
                       Text(pet?.label ?? 'No pet added yet',
-                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -59,32 +92,12 @@ class ChooseServiceScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          if (provider != null)
-            Row(
-              children: [
-                PhotoTile(url: provider.photoUrl, size: 48, seed: provider.businessName.length),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(provider.businessName, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    Row(
-                      children: [
-                        const Icon(Icons.star_rounded, size: 15, color: Color(0xFFF5A623)),
-                        Text(' ${provider.rating.toStringAsFixed(1)}',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
           const SectionHeader(title: 'Available services'),
           AsyncView(
             value: services,
+            onRetry: () => ref.invalidate(activeServicesProvider(providerId)),
             builder: (list) => list.isEmpty
-                ? const Text('No services available.')
+                ? const Text('No services listed yet.', style: TextStyle(color: AppColors.textMuted))
                 : Column(
                     children: [
                       for (final s in list)
@@ -102,7 +115,7 @@ class ChooseServiceScreen extends ConsumerWidget {
         ],
       ),
       bottomNavigationBar: TotalBar(
-        caption: draft.service == null ? 'Total' : 'Total  ·  ${draft.service!.name}',
+        caption: draft.service == null ? 'Total' : draft.service!.name,
         total: draft.service == null ? '-' : Fmt.tk(draft.service!.price),
         button: ElevatedButton(
           onPressed: draft.service == null || provider == null
@@ -114,7 +127,7 @@ class ChooseServiceScreen extends ConsumerWidget {
                   notifier.state = ref.read(bookingDraftProvider).copyWith(provider: provider, pet: chosen);
                   if (context.mounted) context.push(Routes.bookService(providerId));
                 },
-          child: const Text('Continue'),
+          child: const FitLabel('Continue'),
         ),
       ),
     );
@@ -126,31 +139,32 @@ Future<Pet?> pickPet(BuildContext context, List<Pet> pets) {
   return showModalBottomSheet<Pet>(
     context: context,
     backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    isScrollControlled: true,
     builder: (sheetContext) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Select pet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text('Select pet', style: Theme.of(sheetContext).textTheme.titleLarge),
             const SizedBox(height: 12),
             for (final p in pets)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: PhotoTile(url: p.photoUrl, size: 44, seed: p.name.length),
+                leading: LogoBadge(url: p.photoUrl, name: p.name, size: 48, color: AppColors.blush),
                 title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text(p.subtitle),
+                subtitle: p.subtitle.isEmpty ? null : Text(p.subtitle),
                 onTap: () => Navigator.of(sheetContext).pop(p),
               ),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const CircleAvatar(
                 backgroundColor: AppColors.primaryLight,
-                child: Icon(Icons.add, color: AppColors.primary),
+                child: Icon(PhosphorIconsRegular.plus, color: AppColors.primaryText),
               ),
-              title: const Text('Add another pet', style: TextStyle(color: AppColors.primary)),
+              title: Text(pets.isEmpty ? 'Add a pet' : 'Add another pet',
+                  style: const TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.w600)),
               onTap: () async {
                 final added = await showPetForm(sheetContext);
                 if (sheetContext.mounted) Navigator.of(sheetContext).pop(added);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
@@ -22,7 +23,7 @@ class ProviderGate extends ConsumerWidget {
       builder: (p) => p != null
           ? builder(p)
           : EmptyState(
-              icon: Icons.storefront_outlined,
+              icon: PhosphorIconsRegular.storefront,
               title: 'Set up your business',
               message: 'Register your business and upload your documents. '
                   'Pet owners can book you after an admin approves it.',
@@ -54,7 +55,7 @@ class VerificationBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(suspended ? Icons.block : Icons.hourglass_top,
+          Icon(suspended ? PhosphorIconsRegular.prohibit : PhosphorIconsRegular.hourglassHigh,
               color: suspended ? AppColors.danger : AppColors.warning),
           const SizedBox(width: 10),
           Expanded(

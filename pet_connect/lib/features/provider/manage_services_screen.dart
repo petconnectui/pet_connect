@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../core/utils/format.dart';
@@ -41,7 +42,7 @@ class ManageServicesScreen extends ConsumerWidget {
           value: ref.watch(allServicesProvider(p.id)),
           builder: (list) => list.isEmpty
               ? EmptyState(
-                  icon: Icons.content_cut,
+                  icon: PhosphorIconsRegular.scissors,
                   title: 'No services yet',
                   message: 'Add what you offer, with price and duration.',
                   action: ElevatedButton(onPressed: () => _edit(context, p), child: const Text('Add service')),
@@ -61,7 +62,7 @@ class ManageServicesScreen extends ConsumerWidget {
                             height: 44,
                             decoration: BoxDecoration(
                                 color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
-                            child: const Icon(Icons.content_cut, color: AppColors.primary, size: 20),
+                            child: const Icon(PhosphorIconsRegular.scissors, color: AppColors.primaryText, size: 20),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -76,7 +77,6 @@ class ManageServicesScreen extends ConsumerWidget {
                           ),
                           Switch(
                             value: s.active,
-                            activeThumbColor: AppColors.primary,
                             onChanged: (v) => runWithSnack(
                                 ref, context, () => ref.read(databaseServiceProvider).saveService(s.copyWith(active: v))),
                           ),
@@ -95,7 +95,7 @@ class ManageServicesScreen extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.xl))),
       builder: (_) => _ServiceSheet(providerId: p.id, service: service),
     );
   }
@@ -175,7 +175,7 @@ class _ServiceSheetState extends ConsumerState<_ServiceSheet> {
                 ),
                 if (widget.service != null)
                   IconButton(
-                    icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+                    icon: const Icon(PhosphorIconsRegular.trash, color: AppColors.danger),
                     onPressed: _delete,
                   ),
               ],

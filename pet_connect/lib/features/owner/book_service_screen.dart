@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
-import '../../core/widgets/initial_avatar.dart';
+import '../../core/widgets/playful.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../models/pet.dart';
 import '../../services/providers.dart';
@@ -14,15 +16,16 @@ import 'owner_state.dart';
 import 'pet_form_sheet.dart';
 
 /// Booked times of one provider on one day (from the slots table).
-final bookedTimesProvider =
-    FutureProvider.autoDispose.family<Set<String>, (String, DateTime)>((ref, key) async {
+final bookedTimesProvider = FutureProvider.autoDispose.family<Set<String>, (String, DateTime)>((ref, key) async {
   final rows = await ref.watch(databaseServiceProvider).fetchSlots(key.$1, key.$2);
-  return {for (final r in rows) if (r['status'] == 'booked') r['time'] as String};
+  return {
+    for (final r in rows)
+      if (r['status'] == 'booked') r['time'] as String
+  };
 });
 
 /// Extra times the provider added on the Schedule screen for that day.
-final customTimesProvider =
-    FutureProvider.autoDispose.family<List<String>, (String, DateTime)>((ref, key) async {
+final customTimesProvider = FutureProvider.autoDispose.family<List<String>, (String, DateTime)>((ref, key) async {
   final rows = await ref.watch(databaseServiceProvider).fetchSlots(key.$1, key.$2);
   return [for (final r in rows) r['time'] as String];
 });
@@ -58,7 +61,7 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
     if (provider == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Book service')),
-        body: const EmptyState(icon: Icons.error_outline, title: 'Choose a provider first'),
+        body: const EmptyState(icon: PhosphorIconsRegular.warningCircle, title: 'Choose a provider first'),
       );
     }
 
@@ -68,70 +71,62 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
     final times = {...Fmt.slotTimes(provider.openTime, provider.closeTime), ...custom}.toList()
       ..sort((a, b) => (Fmt.parseTime(a) ?? 0).compareTo(Fmt.parseTime(b) ?? 0));
     final now = DateTime.now();
-    bool isPast(String t) =>
-        Fmt.day(now) == day && (Fmt.parseTime(t) ?? 0) <= now.hour * 60 + now.minute;
+    bool isPast(String t) => Fmt.day(now) == day && (Fmt.parseTime(t) ?? 0) <= now.hour * 60 + now.minute;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Book service')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const StepProgress(step: 1, of: 2, label: 'Date, time and pet'),
+          const StepProgress(step: 2, of: 3, label: 'Date, time and pet'),
           Padding(
             padding: const EdgeInsets.only(top: 20, bottom: 10),
             child: Row(
               children: [
-                const Expanded(
-                  child: Text('Select date', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                ),
+                Expanded(child: Text('Select date', style: Theme.of(context).textTheme.titleMedium)),
                 Text(Fmt.monthYear(day), style: const TextStyle(color: AppColors.textMuted)),
               ],
             ),
           ),
-          SizedBox(
-            height: 72,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _days.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (_, i) {
-                final d = _days[i];
-                final selected = d == day;
-                return GestureDetector(
-                  onTap: () => notifier.state = draft.copyWith(date: d, time: () => null),
-                  child: Container(
-                    width: 58,
-                    decoration: BoxDecoration(
-                      color: selected ? AppColors.primary : AppColors.surface,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: selected ? AppColors.primary : AppColors.border),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(Fmt.weekday(d),
-                            style: TextStyle(fontSize: 12, color: selected ? Colors.white70 : AppColors.textMuted)),
-                        const SizedBox(height: 4),
-                        Text('${d.day}',
-                            style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: selected ? Colors.white : AppColors.text)),
-                      ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            child: Row(
+              children: [
+                for (final d in _days)
+                  Padding(
+                    padding: const EdgeInsets.only(right: Space.sm),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 60),
+                      child: ChoiceTile(
+                        selected: d == day,
+                        semanticLabel: Fmt.date(d),
+                        onTap: () => notifier.state = draft.copyWith(date: d, time: () => null),
+                        child: Column(
+                          children: [
+                            Text(Fmt.weekday(d),
+                                style: TextStyle(
+                                    fontSize: 13, color: d == day ? AppColors.onPrimary : AppColors.textMuted)),
+                            Text('${d.day}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                );
-              },
+              ],
             ),
           ),
           const SectionHeader(title: 'Select time'),
-          GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 2.4,
+          if (times.every((t) => booked.contains(t) || isPast(t)))
+            const Padding(
+              padding: EdgeInsets.only(bottom: Space.md),
+              child: Text('No times left on this day. Please pick another date.',
+                  style: TextStyle(color: AppColors.textMuted)),
+            ),
+          ColumnsWrap(
+            minWidth: 96,
+            maxColumns: 5,
+            spacing: Space.sm,
             children: [
               for (final t in times)
                 _TimeChip(
@@ -149,25 +144,22 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
               child: AppCard(
                 onTap: () => notifier.state = draft.copyWith(pet: p),
                 borderColor: draft.pet?.id == p.id ? AppColors.primary : null,
+                padding: const EdgeInsets.all(Space.md),
                 child: Row(
                   children: [
-                    p.photoUrl != null
-                        ? PhotoTile(url: p.photoUrl, size: 40)
-                        : InitialAvatar(name: p.name, color: AppColors.accent),
+                    LogoBadge(url: p.photoUrl, name: p.name, size: 48, color: AppColors.blush),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          Text(p.subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                          Text(p.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                          if (p.subtitle.isNotEmpty)
+                            Text(p.subtitle, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
                         ],
                       ),
                     ),
-                    Icon(
-                      draft.pet?.id == p.id ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                      color: draft.pet?.id == p.id ? AppColors.primary : AppColors.border,
-                    ),
+                    RadioMark(selected: draft.pet?.id == p.id),
                   ],
                 ),
               ),
@@ -179,11 +171,12 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
                 notifier.state = ref.read(bookingDraftProvider).copyWith(pet: pet);
               }
             },
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.add, color: AppColors.primary),
-                SizedBox(width: 8),
-                Text('Add another pet', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                const Icon(PhosphorIconsRegular.plus, color: AppColors.primaryText),
+                const SizedBox(width: 8),
+                Text(pets.isEmpty ? 'Add a pet' : 'Add another pet',
+                    style: const TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -224,31 +217,19 @@ class _TimeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: disabled ? null : onTap,
-      child: Container(
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColors.primary
-              : disabled
-                  ? AppColors.background
-                  : AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: selected ? AppColors.primary : AppColors.border),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: selected
-                ? Colors.white
-                : disabled
-                    ? AppColors.border
-                    : AppColors.text,
-            decoration: disabled ? TextDecoration.lineThrough : null,
-          ),
+    return ChoiceTile(
+      selected: selected,
+      disabled: disabled,
+      onTap: onTap,
+      semanticLabel: disabled ? '$label, not available' : label,
+      child: Text(
+        label,
+        maxLines: 1,
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: disabled ? AppColors.textSubtle : AppColors.text,
+          decoration: disabled ? TextDecoration.lineThrough : null,
         ),
       ),
     );

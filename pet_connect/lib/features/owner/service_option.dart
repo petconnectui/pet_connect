@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/colors.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/choice_widgets.dart';
 import '../../models/pet_service.dart';
 
 /// Radio-style service row used on screens 08 and 11.
@@ -14,51 +15,57 @@ class ServiceOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.lavender : AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                  color: selected ? AppColors.primary : AppColors.border),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(service.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 2),
-                    Row(
-                      children: [
-                        Text(Fmt.duration(service.durationMin),
-                            style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                        if (service.popular) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: AppColors.accentLight,
-                              borderRadius: BorderRadius.circular(8),
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? AppColors.primaryLight : AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Radii.button),
+          side: BorderSide(color: selected ? AppColors.primary : AppColors.borderStrong, width: selected ? 2 : 1),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(Radii.button),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                RadioMark(selected: selected),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(service.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 2),
+                      Wrap(
+                        spacing: Space.sm,
+                        runSpacing: Space.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(Fmt.duration(service.durationMin),
+                              style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                          if (service.popular)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: AppColors.lavenderLight,
+                                borderRadius: BorderRadius.circular(Radii.pill),
+                              ),
+                              child: const Text('Most popular',
+                                  style: TextStyle(
+                                      fontSize: 12, height: 1.2, color: AppColors.accent, fontWeight: FontWeight.w600)),
                             ),
-                            child: const Text('Most popular',
-                                style: TextStyle(fontSize: 10, color: AppColors.accent, fontWeight: FontWeight.w600)),
-                          ),
                         ],
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Text(Fmt.tk(service.price), style: const TextStyle(fontWeight: FontWeight.w700)),
-            ],
+                const SizedBox(width: Space.sm),
+                Text(Fmt.tk(service.price), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              ],
+            ),
           ),
         ),
       ),

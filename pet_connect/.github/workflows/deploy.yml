@@ -1,0 +1,73 @@
+# Builds the Flutter web app and publishes it to GitHub Pages on every push to main.
+#
+# One-time setup on GitHub:
+#   Settings > Pages > Build and deployment > Source: "GitHub Actions".
+#   (GitHub Pages on a PRIVATE repository needs a paid GitHub plan. On the free
+#   plan either make the repository public, or use the "web-build" artifact this
+#   workflow also uploads and host it anywhere, e.g. Netlify or Firebase Hosting.)
+#
+# Then add the site address to Supabase > Authentication > URL Configuration:
+#   Redirect URLs: https://<owner>.github.io/<repo>/**
+name: Deploy web app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.41.9
+          cache: true
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Check code
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Build for the web
+        run: |
+          BASE="/${{ github.event.repository.name }}/"
+          flutter build web --release --base-href "$BASE" --dart-define=APP_BASE="$BASE"
+          # Clean URLs (/owner/home) need every unknown path to load the app.
+          cp build/web/index.html build/web/404.html
+
+      - name: Keep a downloadable copy
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: build/web
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

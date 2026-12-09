@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/primary_button.dart';
-import '../../core/widgets/status_chip.dart';
 import '../../models/booking.dart';
 import '../../services/providers.dart';
 import 'owner_state.dart';
@@ -55,17 +56,17 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
     final d = ref.watch(bookingDraftProvider);
     if (!d.readyForReview) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Confirm booking')),
-        body: const EmptyState(icon: Icons.error_outline, title: 'Booking details are missing'),
+        appBar: AppBar(title: const Text('Review booking')),
+        body: const EmptyState(icon: PhosphorIconsRegular.warningCircle, title: 'Booking details are missing'),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Confirm booking')),
+      appBar: AppBar(title: const Text('Review booking')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const StepProgress(step: 2, of: 2, label: 'Review'),
+          const StepProgress(step: 3, of: 3, label: 'Review'),
           const SizedBox(height: 20),
           AppCard(
             padding: const EdgeInsets.all(16),
@@ -73,57 +74,51 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
               children: [
                 Row(
                   children: [
-                    const Expanded(
-                      child: Text('Booking summary', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                    DateBlock(date: d.date!),
+                    const SizedBox(width: Space.lg),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(d.service!.name, style: Theme.of(context).textTheme.titleMedium),
+                          Text(d.provider!.businessName, style: const TextStyle(color: AppColors.textMuted)),
+                        ],
+                      ),
                     ),
-                    StatusChip.warning('Pending'),
                   ],
                 ),
-                const SizedBox(height: 8),
-                InfoRow(label: 'Provider', value: d.provider!.businessName),
-                InfoRow(label: 'Service', value: d.service!.name),
+                const SizedBox(height: Space.md),
                 InfoRow(label: 'Date', value: Fmt.date(d.date!)),
                 InfoRow(label: 'Time', value: d.time!),
+                InfoRow(label: 'Duration', value: Fmt.duration(d.service!.durationMin)),
                 InfoRow(label: 'Pet', value: d.pet!.label),
                 if (d.note.isNotEmpty) InfoRow(label: 'Note', value: d.note),
-                const InfoRow(label: 'Payment', value: 'Pay at salon'),
                 const Divider(height: 20),
                 InfoRow(label: 'Total', value: Fmt.tk(d.service!.price), bold: true),
               ],
             ),
           ),
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
-            child: const Row(
-              children: [
-                Icon(Icons.verified_user_outlined, color: AppColors.primary, size: 18),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Text('Free cancellation up to 4 hours before',
-                      style: TextStyle(color: AppColors.primary, fontSize: 13)),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
           const AppCard(
-            child: Row(
+            padding: EdgeInsets.zero,
+            child: Column(
               children: [
-                CircleAvatar(
-                  backgroundColor: AppColors.primaryLight,
-                  child: Text('Tk', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                _NoteRow(
+                  icon: PhosphorIconsRegular.hourglassHigh,
+                  title: 'The provider confirms your request',
+                  body: 'Your booking stays pending until they accept it.',
                 ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Pay at salon', style: TextStyle(fontWeight: FontWeight.w600)),
-                      Text('No payment needed now', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                    ],
-                  ),
+                Divider(height: 1),
+                _NoteRow(
+                  icon: PhosphorIconsRegular.wallet,
+                  title: 'Pay at salon',
+                  body: 'No payment needed now.',
+                ),
+                Divider(height: 1),
+                _NoteRow(
+                  icon: PhosphorIconsRegular.shieldCheck,
+                  title: 'Free cancellation',
+                  body: 'Up to 4 hours before your visit.',
                 ),
               ],
             ),
@@ -133,9 +128,37 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-          child: PrimaryButton(label: 'Confirm booking', loading: _saving, onPressed: _confirm),
+          child: PrimaryButton(label: 'Send booking request', loading: _saving, onPressed: _confirm),
         ),
       ),
     );
   }
+}
+
+class _NoteRow extends StatelessWidget {
+  const _NoteRow({required this.icon, required this.title, required this.body});
+
+  final IconData icon;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.all(Space.lg),
+        child: Row(
+          children: [
+            Icon(icon, color: AppColors.primaryText, size: 22),
+            const SizedBox(width: Space.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  Text(body, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
 }

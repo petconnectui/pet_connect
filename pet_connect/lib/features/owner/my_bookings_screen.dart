@@ -2,16 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/location_widgets.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/status_chip.dart';
 import '../../models/booking.dart';
 import '../../services/providers.dart';
 import 'book_service_screen.dart';
+import 'open_provider_chat.dart';
 
 /// Screen 15: My bookings (Upcoming / Completed / Cancelled).
 class MyBookingsScreen extends ConsumerStatefulWidget {
@@ -45,13 +49,21 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
           Expanded(
             child: AsyncView(
               value: bookings,
+              onRetry: () => ref.invalidate(myBookingsProvider),
               builder: (all) {
-                final list = all.where((b) => switch (_tab) {
-                      0 => b.isUpcoming,
-                      1 => b.status == BookingStatus.completed,
-                      _ => b.status == BookingStatus.cancelled || b.status == BookingStatus.declined,
-                    }).toList();
-                if (_tab == 0) list.sort((a, b) => a.date.compareTo(b.date));
+                final list = all
+                    .where((b) => switch (_tab) {
+                          0 => b.isUpcoming,
+                          1 => b.status == BookingStatus.completed,
+                          _ => b.status == BookingStatus.cancelled || b.status == BookingStatus.declined,
+                        })
+                    .toList();
+                if (_tab == 0) {
+                  list.sort((a, b) {
+                    final byDay = a.date.compareTo(b.date);
+                    return byDay != 0 ? byDay : (Fmt.parseTime(a.time) ?? 0).compareTo(Fmt.parseTime(b.time) ?? 0);
+                  });
+                }
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                   children: [
@@ -59,8 +71,10 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: 40),
                         child: EmptyState(
-                          icon: Icons.calendar_today_outlined,
-                          title: _tab == 0 ? 'No upcoming bookings' : 'Nothing here yet',
+                          icon: PhosphorIconsRegular.calendarBlank,
+                          illustration: AppArt.noBookings,
+                          title: const ['No upcoming visits', 'No completed visits', 'No cancelled bookings'][_tab],
+                          message: _tab == 0 ? 'Book a groomer, vet or sitter and it shows up here.' : null,
                           action: _tab == 0
                               ? ElevatedButton(
                                   onPressed: () => context.go(Routes.ownerExplore),
@@ -75,7 +89,7 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
                         child: _BookingCard(booking: b),
                       ),
                     const SizedBox(height: 8),
-                    _HelpCard(onChat: () => context.go(Routes.ownerExplore)),
+                    if (list.isNotEmpty) _HelpCard(onBrowse: () => context.go(Routes.ownerExplore)),
                   ],
                 );
               },
@@ -96,6 +110,7 @@ class _BookingCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final b = booking;
     final completed = b.status == BookingStatus.completed;
+    final text = Theme.of(context).textTheme;
     return AppCard(
       onTap: () => showBookingDetails(context, b),
       child: Column(
@@ -103,74 +118,71 @@ class _BookingCard extends ConsumerWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              PhotoTile(size: 56, seed: b.providerName.length),
-              const SizedBox(width: 12),
+              DateBlock(date: b.date, color: b.isUpcoming ? AppColors.primaryLight : AppColors.surfaceMuted),
+              const SizedBox(width: Space.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(b.providerName, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    Text(b.serviceName, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                    const SizedBox(height: 6),
-                    StatusChip.booking(b.status),
+                    Text(b.serviceName, style: text.titleMedium),
+                    Text(b.providerName, style: const TextStyle(color: AppColors.textMuted)),
+                    const SizedBox(height: Space.xs),
+                    Text(
+                      [b.isToday ? 'Today' : Fmt.weekday(b.date), b.time, if (b.petName.isNotEmpty) b.petName]
+                          .join(' · '),
+                      style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+                    ),
                   ],
                 ),
               ),
-              if (completed)
-                SizedBox(
-                  height: 36,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.accent,
-                      minimumSize: const Size(0, 36),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                    ),
-                    onPressed: () => context.push(Routes.providerProfile(b.providerId)),
-                    child: const Text('Rebook'),
-                  ),
-                ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: Space.md),
           Row(
             children: [
-              Expanded(
-                child: Text('${Fmt.shortDate(b.date)} · ${b.time}',
-                    style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
-              ),
-              Text(Fmt.tk(b.price), style: const TextStyle(fontWeight: FontWeight.w700)),
+              Expanded(child: Align(alignment: Alignment.centerLeft, child: StatusChip.booking(b.status))),
+              Text(Fmt.tk(b.price), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             ],
           ),
-          if (b.isUpcoming) ...[
-            const SizedBox(height: 10),
+          if (b.isUpcoming || completed) ...[
+            const SizedBox(height: Space.md),
             Row(
               children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 42,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.lavender,
-                        foregroundColor: AppColors.primary,
-                        minimumSize: const Size(0, 42),
-                      ),
-                      onPressed: b.status == BookingStatus.checkedIn
-                          ? null
-                          : () => showReschedule(context, b),
-                      child: const Text('Reschedule'),
+                if (b.isUpcoming)
+                  Expanded(
+                    child: OutlinedButton(
+                      style: _compact,
+                      onPressed: b.status == BookingStatus.checkedIn ? null : () => showReschedule(context, b),
+                      child: const FitLabel('Reschedule'),
                     ),
+                  )
+                else
+                  Expanded(
+                    child: OutlinedButton(
+                      style: _compact,
+                      onPressed: () => showBookingDetails(context, b),
+                      child: const FitLabel('Details'),
+                    ),
+                  ),
+                const SizedBox(width: Space.sm),
+                Expanded(
+                  child: ElevatedButton(
+                    style: _compact,
+                    onPressed: () =>
+                        completed ? context.push(Routes.providerProfile(b.providerId)) : showBookingDetails(context, b),
+                    child: FitLabel(completed ? 'Rebook' : 'Details'),
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: SizedBox(
-                    height: 42,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(minimumSize: const Size(0, 42)),
-                      onPressed: () => showBookingDetails(context, b),
-                      child: const Text('View details'),
-                    ),
+                const SizedBox(width: Space.sm),
+                IconButton(
+                  tooltip: 'Message ${b.providerName}',
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(46, 46),
+                    side: const BorderSide(color: AppColors.borderStrong),
                   ),
+                  onPressed: () =>
+                      openProviderChat(context, ref, providerId: b.providerId, providerName: b.providerName),
+                  icon: const Icon(PhosphorIconsRegular.chatCircle),
                 ),
               ],
             ),
@@ -179,38 +191,44 @@ class _BookingCard extends ConsumerWidget {
       ),
     );
   }
+
+  static const _compact = ButtonStyle(
+    minimumSize: WidgetStatePropertyAll(Size(0, 46)),
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Space.sm)),
+  );
 }
 
 class _HelpCard extends StatelessWidget {
-  const _HelpCard({required this.onChat});
+  const _HelpCard({required this.onBrowse});
 
-  final VoidCallback onChat;
+  final VoidCallback onBrowse;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: AppColors.accentLight, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: AppColors.lavenderLight, borderRadius: BorderRadius.circular(Radii.lg)),
       child: Row(
         children: [
           const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Need help with a booking?', style: TextStyle(fontWeight: FontWeight.w700)),
-                Text('Message the provider from their profile',
-                    style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                Text('Looking for more care?', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                Text('Browse verified groomers, vets and sitters.',
+                    style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
               ],
             ),
           ),
+          const SizedBox(width: Space.md),
           OutlinedButton(
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.accent,
               side: const BorderSide(color: AppColors.accent),
               minimumSize: const Size(0, 38),
             ),
-            onPressed: onChat,
-            child: const Text('Live chat'),
+            onPressed: onBrowse,
+            child: const Text('Explore'),
           ),
         ],
       ),
@@ -223,7 +241,6 @@ Future<void> showBookingDetails(BuildContext context, Booking b) => showModalBot
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => _DetailsSheet(booking: b),
     );
 
@@ -244,58 +261,84 @@ class _DetailsSheetState extends ConsumerState<_DetailsSheet> {
   Widget build(BuildContext context) {
     final b = widget.booking;
     final db = ref.read(databaseServiceProvider);
-    final user = ref.watch(appUserProvider).valueOrNull;
+    final text = Theme.of(context).textTheme;
+    final provider = ref.watch(providerByIdProvider(b.providerId)).valueOrNull;
 
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(
               children: [
                 Expanded(
-                  child: Text(b.providerName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(b.serviceName, style: text.titleLarge),
+                      Text(b.providerName, style: const TextStyle(color: AppColors.textMuted)),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: Space.md),
                 StatusChip.booking(b.status),
               ],
             ),
             const SizedBox(height: 12),
             if (b.isUpcoming) ...[
-              QrImageView(data: b.id, size: 180, eyeStyle: const QrEyeStyle(color: AppColors.primary)),
-              const Text('Show this QR at the salon to check in',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(Space.lg),
+                decoration: BoxDecoration(color: AppColors.lavender, borderRadius: BorderRadius.circular(Radii.lg)),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(Space.sm),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Radii.md)),
+                      child: QrImageView(
+                        data: b.id,
+                        size: 176,
+                        semanticsLabel: 'Check-in QR code',
+                        eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: AppColors.text),
+                      ),
+                    ),
+                    const SizedBox(height: Space.md),
+                    const Text('Show this code at the salon to check in',
+                        textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w500)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Space.md),
             ],
             InfoRow(label: 'Booking ID', value: b.code),
-            InfoRow(label: 'Service', value: b.serviceName),
             InfoRow(label: 'Pet', value: b.petName),
-            InfoRow(label: 'Date & time', value: '${Fmt.date(b.date)} · ${b.time}'),
+            InfoRow(label: 'Date and time', value: '${Fmt.date(b.date)} · ${b.time}'),
+            if (provider != null && provider.address.isNotEmpty) InfoRow(label: 'Address', value: provider.address),
+            if (b.note.isNotEmpty) InfoRow(label: 'Note', value: b.note),
             const InfoRow(label: 'Payment', value: 'Pay at salon'),
             InfoRow(label: 'Total', value: Fmt.tk(b.price), bold: true),
             const SizedBox(height: 16),
-            if (user != null)
+            if (b.isUpcoming && provider != null && provider.hasDirections) ...[
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                  label: const Text('Message provider'),
-                  onPressed: () async {
-                    final nav = Navigator.of(context);
-                    final router = GoRouter.of(context);
-                    await runWithSnack(ref, context, () async {
-                      final chat = await db.openChat(
-                        ownerId: user.id,
-                        ownerName: user.name,
-                        providerId: b.providerId,
-                        providerName: b.providerName,
-                      );
-                      nav.pop();
-                      router.push(Routes.chat(chat.id));
-                    });
-                  },
+                  icon: const Icon(PhosphorIconsRegular.navigationArrow, size: 20),
+                  label: const Text('Get directions'),
+                  onPressed: () => openDirections(context, provider),
                 ),
               ),
+              const SizedBox(height: 10),
+            ],
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                icon: const Icon(PhosphorIconsRegular.chatCircle, size: 20),
+                label: const Text('Message provider'),
+                onPressed: () => openProviderChat(context, ref,
+                    providerId: b.providerId, providerName: b.providerName, closeSheet: true),
+              ),
+            ),
             if (b.status == BookingStatus.pending || b.status == BookingStatus.accepted) ...[
               const SizedBox(height: 10),
               SizedBox(
@@ -330,15 +373,16 @@ class _DetailsSheetState extends ConsumerState<_DetailsSheet> {
             ],
             if (b.status == BookingStatus.completed && !_reviewed) ...[
               const Divider(height: 32),
-              const Text('Rate this visit', style: TextStyle(fontWeight: FontWeight.w700)),
+              Text('Rate this visit', style: text.titleMedium),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   for (var i = 1; i <= 5; i++)
                     IconButton(
+                      tooltip: '$i ${i == 1 ? 'star' : 'stars'}',
                       onPressed: () => setState(() => _stars = i),
-                      icon: Icon(i <= _stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                          color: const Color(0xFFF5A623), size: 32),
+                      icon: Icon(i <= _stars ? PhosphorIconsFill.star : PhosphorIconsRegular.star,
+                          color: AppColors.rating, size: 32),
                     ),
                 ],
               ),
@@ -367,7 +411,6 @@ Future<void> showReschedule(BuildContext context, Booking b) => showModalBottomS
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => _RescheduleSheet(booking: b),
     );
 
@@ -393,23 +436,31 @@ class _RescheduleSheetState extends ConsumerState<_RescheduleSheet> {
     final booked = ref.watch(bookedTimesProvider((b.providerId, _day))).valueOrNull ?? const <String>{};
     final times = provider == null ? const <String>[] : Fmt.slotTimes(provider.openTime, provider.closeTime);
 
+    final now = DateTime.now();
+    final free = [
+      for (final t in times)
+        // Skip booked times, and times that already passed today.
+        if (!booked.contains(t) && !(_day == Fmt.day(now) && (Fmt.parseTime(t) ?? 0) <= now.hour * 60 + now.minute)) t,
+    ];
+
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Reschedule', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 40,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
+            Text('Reschedule', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: Space.xs),
+            Text('Now: ${Fmt.shortDate(b.date)} at ${b.time}', style: const TextStyle(color: AppColors.textMuted)),
+            const SizedBox(height: Space.lg),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
                 children: [
                   for (final d in _days)
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.only(right: Space.sm),
                       child: PillChip(
                         label: Fmt.shortDate(d),
                         selected: d == _day,
@@ -422,16 +473,27 @@ class _RescheduleSheetState extends ConsumerState<_RescheduleSheet> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final t in times)
-                  if (!booked.contains(t))
-                    PillChip(label: t, selected: _time == t, onTap: () => setState(() => _time = t)),
-              ],
-            ),
+            const SizedBox(height: Space.lg),
+            if (provider == null)
+              const Padding(padding: EdgeInsets.all(Space.lg), child: LoadingView())
+            else if (free.isEmpty)
+              const Text('No times left on this day. Please pick another date.',
+                  style: TextStyle(color: AppColors.textMuted))
+            else
+              ColumnsWrap(
+                minWidth: 96,
+                maxColumns: 5,
+                spacing: Space.sm,
+                children: [
+                  for (final t in free)
+                    ChoiceTile(
+                      selected: _time == t,
+                      semanticLabel: t,
+                      onTap: () => setState(() => _time = t),
+                      child: Text(t, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    ),
+                ],
+              ),
             const SizedBox(height: 20),
             PrimaryButton(
               label: 'Save new time',

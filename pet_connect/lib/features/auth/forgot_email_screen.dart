@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_text_field.dart';
-import '../../core/widgets/playful.dart';
+import '../../core/widgets/common.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../services/auth_service.dart';
 import '../../services/providers.dart';
@@ -99,23 +100,9 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
         _Step.sent => _sentView(context),
       };
 
-  Widget _bubble(IconData icon, Color fg, Color bg) => Center(
-        child: SizedBox(
-          width: 150,
-          height: 150,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: 130,
-                height: 130,
-                decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-                child: Icon(icon, size: 60, color: fg),
-              ),
-              const Positioned(top: 0, right: 4, child: BobbingPaw(size: 30, color: AppColors.sunny)),
-            ],
-          ),
-        ),
+  Widget _bubble(IconData icon, Color fg, Color bg) => Align(
+        alignment: Alignment.centerLeft,
+        child: IconTile(icon, fg: fg, bg: bg),
       );
 
   Widget _title(BuildContext context, String text) =>
@@ -130,9 +117,9 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 12),
-            _bubble(Icons.alternate_email_rounded, AppColors.sky, AppColors.skyLight),
+            _bubble(PhosphorIconsRegular.at, AppColors.primaryText, AppColors.primaryLight),
             const SizedBox(height: 20),
-            _title(context, 'Find your email 🔎'),
+            _title(context, 'Find your email'),
             const SizedBox(height: 6),
             _muted('Type the phone number on your PetConnect profile. '
                 "We'll show a hint of the email you signed up with."),
@@ -140,7 +127,7 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
             AppTextField(
               label: 'Phone number',
               hint: '01XXXXXXXXX',
-              icon: Icons.phone_iphone,
+              icon: PhosphorIconsRegular.deviceMobile,
               controller: _phone,
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.done,
@@ -163,9 +150,9 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 12),
-          _bubble(Icons.mark_email_read_rounded, AppColors.mint, AppColors.mintLight),
+          _bubble(PhosphorIconsRegular.envelopeOpen, AppColors.success, AppColors.successLight),
           const SizedBox(height: 20),
-          _title(context, 'Found it! 🎉'),
+          _title(context, 'We found your account'),
           const SizedBox(height: 6),
           _muted('Your account uses this email:'),
           const SizedBox(height: 14),
@@ -174,13 +161,13 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
             padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: AppColors.softShadow,
+              borderRadius: BorderRadius.circular(Radii.md),
+              border: Border.all(color: AppColors.border),
             ),
             child: SelectableText(
               _hint ?? '',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: 0.5),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: 0.5),
             ),
           ),
           const SizedBox(height: 10),
@@ -208,7 +195,7 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 12),
-          _bubble(Icons.search_off_rounded, AppColors.warning, AppColors.warningLight),
+          _bubble(PhosphorIconsRegular.magnifyingGlassMinus, AppColors.warning, AppColors.warningLight),
           const SizedBox(height: 20),
           _title(context, 'No account with that number'),
           const SizedBox(height: 6),
@@ -231,16 +218,16 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 12),
-            _bubble(Icons.support_agent_rounded, AppColors.accent, AppColors.accentLight),
+            _bubble(PhosphorIconsRegular.headset, AppColors.primaryText, AppColors.primaryLight),
             const SizedBox(height: 20),
-            _title(context, 'Ask the admin 🙋'),
+            _title(context, 'Ask the admin'),
             const SizedBox(height: 6),
             _muted('Tell us who you are. The PetConnect admin will find your account and call or message you.'),
             const SizedBox(height: 22),
             AppTextField(
               label: 'Your full name',
               hint: 'Name on your account',
-              icon: Icons.person_outline,
+              icon: PhosphorIconsRegular.user,
               controller: _name,
               validator: (v) => Validators.required(v, 'Name'),
             ),
@@ -248,7 +235,7 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
             AppTextField(
               label: 'Phone number to reach you',
               hint: '01XXXXXXXXX',
-              icon: Icons.phone_iphone,
+              icon: PhosphorIconsRegular.deviceMobile,
               controller: _phone,
               keyboardType: TextInputType.phone,
               validator: Validators.phone,
@@ -257,7 +244,7 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
             AppTextField(
               label: 'Anything that helps (optional)',
               hint: 'e.g. I am a groomer in Banani, signed up in March',
-              icon: Icons.notes_rounded,
+              icon: PhosphorIconsRegular.notepad,
               controller: _message,
               textInputAction: TextInputAction.done,
             ),
@@ -271,9 +258,9 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 12),
-          _bubble(Icons.check_circle_rounded, AppColors.mint, AppColors.mintLight),
+          _bubble(PhosphorIconsRegular.checkCircle, AppColors.success, AppColors.successLight),
           const SizedBox(height: 20),
-          _title(context, 'Request sent ✅'),
+          _title(context, 'Request sent'),
           const SizedBox(height: 6),
           _muted('The admin will contact you at ${_phone.text.trim()} to confirm it is you and help you get back in.'),
           const SizedBox(height: 22),

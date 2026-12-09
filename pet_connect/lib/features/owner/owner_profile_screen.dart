@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
@@ -29,7 +30,8 @@ class _OwnerProfileScreenState extends ConsumerState<OwnerProfileScreen> {
     if (file == null || !mounted) return;
     setState(() => _busy = what);
     await runWithSnack(ref, context, () async {
-      final url = await ref.read(storageServiceProvider).uploadMedia(file, folder: what == 'photo' ? 'avatar' : 'cover');
+      final url =
+          await ref.read(storageServiceProvider).uploadMedia(file, folder: what == 'photo' ? 'avatar' : 'cover');
       await ref.read(authServiceProvider).updateProfile(
             photoUrl: what == 'photo' ? url : null,
             coverUrl: what == 'cover' ? url : null,
@@ -58,7 +60,12 @@ class _OwnerProfileScreenState extends ConsumerState<OwnerProfileScreen> {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                CoverBanner(url: user.coverUrl, height: 150, radius: 24, seed: 1),
+                CoverBanner(
+                  url: user.coverUrl,
+                  height: 150,
+                  radius: Radii.lg,
+                  fallback: const ColoredBox(color: AppColors.lavender),
+                ),
                 if (_busy == 'cover')
                   const Positioned.fill(
                     bottom: 50,
@@ -83,6 +90,7 @@ class _OwnerProfileScreenState extends ConsumerState<OwnerProfileScreen> {
                             url: user.photoUrl,
                             name: user.name,
                             size: 92,
+                            color: AppColors.blush,
                             onEdit: () => _busy == null ? _change('photo') : null,
                           ),
                   ),
@@ -92,8 +100,7 @@ class _OwnerProfileScreenState extends ConsumerState<OwnerProfileScreen> {
           ),
           const SizedBox(height: 12),
           Center(
-            child: Text(user.name.isEmpty ? 'Pet owner' : user.name,
-                style: Theme.of(context).textTheme.titleLarge),
+            child: Text(user.name.isEmpty ? 'Pet owner' : user.name, style: Theme.of(context).textTheme.titleLarge),
           ),
           Center(child: Text(user.email, style: const TextStyle(color: AppColors.textMuted))),
           if (user.phone.isNotEmpty)
@@ -109,28 +116,44 @@ class _OwnerProfileScreenState extends ConsumerState<OwnerProfileScreen> {
             ],
           ),
           const SizedBox(height: 20),
-          SettingsTile(icon: Icons.edit_outlined, label: 'Edit profile', onTap: () => showEditProfile(context, user)),
-          SettingsTile(icon: Icons.pets, label: 'My pets', onTap: () => context.push(Routes.myPets)),
-          SettingsTile(
-            icon: Icons.calendar_today_outlined,
-            label: 'My bookings',
-            onTap: () => context.go(Routes.ownerBookings),
+          SettingsGroup(
+            children: [
+              SettingsRow(
+                icon: PhosphorIconsRegular.pencilSimple,
+                label: 'Edit profile',
+                onTap: () => showEditProfile(context, user),
+              ),
+              SettingsRow(
+                icon: PhosphorIconsRegular.pawPrint,
+                label: 'My pets',
+                onTap: () => context.push(Routes.myPets),
+              ),
+              SettingsRow(
+                icon: PhosphorIconsRegular.calendarBlank,
+                label: 'My bookings',
+                onTap: () => context.go(Routes.ownerBookings),
+              ),
+              SettingsRow(
+                icon: PhosphorIconsRegular.bell,
+                label: 'Notifications',
+                trailing: Switch(
+                  value: _notifications,
+                  onChanged: (v) => setState(() => _notifications = v),
+                ),
+              ),
+            ],
           ),
-          SettingsTile(
-            icon: Icons.notifications_none,
-            label: 'Notifications',
-            trailing: Switch(
-              value: _notifications,
-              activeThumbColor: AppColors.primary,
-              onChanged: (v) => setState(() => _notifications = v),
-            ),
-          ),
-          SettingsTile(
-            icon: Icons.logout,
-            label: 'Log out',
-            color: AppColors.danger,
-            trailing: const SizedBox.shrink(),
-            onTap: () => confirmLogout(context, ref),
+          const SizedBox(height: Space.lg),
+          SettingsGroup(
+            children: [
+              SettingsRow(
+                icon: PhosphorIconsRegular.signOut,
+                label: 'Log out',
+                color: AppColors.danger,
+                trailing: const SizedBox.shrink(),
+                onTap: () => confirmLogout(context, ref),
+              ),
+            ],
           ),
         ],
       ),

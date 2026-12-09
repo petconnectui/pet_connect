@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -26,11 +28,11 @@ class Fmt {
   static String weekday(DateTime d) => DateFormat('EEE').format(d);
 
   /// 90 -> "90 min", 240 -> "4 hr"
-  static String duration(int minutes) =>
-      minutes >= 120 && minutes % 60 == 0 ? '${minutes ~/ 60} hr' : '$minutes min';
+  static String duration(int minutes) => minutes >= 120 && minutes % 60 == 0 ? '${minutes ~/ 60} hr' : '$minutes min';
 
-  /// "2.4 km"
-  static String km(double meters) => '${(meters / 1000).toStringAsFixed(1)} km';
+  /// "350 m" or "2.4 km"
+  static String km(double meters) =>
+      meters < 950 ? '${math.max(10, (meters / 10).round() * 10)} m' : '${(meters / 1000).toStringAsFixed(1)} km';
 
   /// "10:30 AM"
   static String hm(DateTime d) => DateFormat('h:mm a').format(d);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/router.dart';
@@ -8,7 +9,7 @@ import '../../app/routes.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/app_text_field.dart';
-import '../../core/widgets/playful.dart';
+import '../../core/widgets/common.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../services/auth_service.dart';
 import '../../services/providers.dart';
@@ -56,7 +57,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       ref.read(routerNotifierProvider).finishRecovery();
       await auth.signOutEverywhere();
       messenger.showSnackBar(const SnackBar(
-        content: Text('Password changed 🎉 Log in with your email and new password.'),
+        content: Text('Password changed. Log in with your email and new password.'),
       ));
       if (mounted) context.go(Routes.login);
     } catch (e) {
@@ -109,16 +110,16 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Set a new password 🔑', style: Theme.of(context).textTheme.headlineSmall),
+                Text('Set a new password', style: Theme.of(context).textTheme.headlineSmall),
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    const Icon(Icons.verified_user_rounded, size: 18, color: AppColors.success),
+                    const Icon(PhosphorIconsRegular.shieldCheck, size: 18, color: AppColors.success),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         email.isEmpty ? 'Reset link verified' : 'Reset link verified for $email',
-                        style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.w700),
+                        style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -127,7 +128,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 AppTextField(
                   label: 'New password',
                   hint: '8+ characters, letters and a number',
-                  icon: Icons.lock_outline,
+                  icon: PhosphorIconsRegular.lock,
                   controller: _password,
                   obscure: !_show,
                   validator: Validators.newPassword,
@@ -136,7 +137,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 AppTextField(
                   label: 'Confirm new password',
                   hint: 'Type it again',
-                  icon: Icons.lock_outline,
+                  icon: PhosphorIconsRegular.lock,
                   controller: _confirm,
                   obscure: !_show,
                   textInputAction: TextInputAction.done,
@@ -152,7 +153,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 ),
                 Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16)),
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(Radii.md), border: Border.all(color: AppColors.border)),
                   child: Column(
                     children: [
                       for (final (ok, label) in checks)
@@ -160,7 +161,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 3),
                           child: Row(
                             children: [
-                              Icon(ok ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+                              Icon(ok ? PhosphorIconsRegular.checkCircle : PhosphorIconsRegular.circle,
                                   size: 18, color: ok ? AppColors.success : AppColors.textMuted),
                               const SizedBox(width: 8),
                               Text(label,
@@ -215,15 +216,8 @@ class _LinkProblem extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Container(
-                  width: 130,
-                  height: 130,
-                  decoration: const BoxDecoration(color: AppColors.warningLight, shape: BoxShape.circle),
-                  child: Icon(noLink ? Icons.mark_email_unread_rounded : Icons.link_off_rounded,
-                      size: 60, color: AppColors.warning),
-                ),
-              ),
+              IconTile(noLink ? PhosphorIconsRegular.envelopeSimple : PhosphorIconsRegular.linkBreak,
+                  fg: AppColors.warning, bg: AppColors.warningLight),
               const SizedBox(height: 20),
               Text(title, style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 8),
@@ -240,7 +234,6 @@ class _LinkProblem extends StatelessWidget {
               Center(
                 child: TextButton(onPressed: () => context.go(Routes.login), child: const Text('Back to log in')),
               ),
-              const Center(child: BobbingPaw(size: 26)),
             ],
           ),
         ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../core/widgets/common.dart';
@@ -39,7 +40,7 @@ class _AccountHelpScreenState extends ConsumerState<AccountHelpScreen> {
               const SizedBox(height: 12),
               if (list.isEmpty)
                 EmptyState(
-                  icon: Icons.support_agent_rounded,
+                  icon: PhosphorIconsRegular.headset,
                   title: _tab == 0 ? 'No open requests' : 'Nothing here yet',
                   message: 'People who forget their email can ask for help from the login screen.',
                 ),
@@ -53,7 +54,7 @@ class _AccountHelpScreenState extends ConsumerState<AccountHelpScreen> {
                         Row(
                           children: [
                             Expanded(
-                              child: Text(r.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                              child: Text(r.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                             ),
                             r.open ? StatusChip.warning('Open') : StatusChip.success('Done'),
                           ],
@@ -75,7 +76,7 @@ class _AccountHelpScreenState extends ConsumerState<AccountHelpScreen> {
                             OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
                               onPressed: () => launchUrl(Uri(scheme: 'tel', path: r.phone.replaceAll(' ', ''))),
-                              icon: const Icon(Icons.call_rounded, size: 18),
+                              icon: const Icon(PhosphorIconsRegular.phone, size: 18),
                               label: const Text('Call'),
                             ),
                             const SizedBox(width: 10),

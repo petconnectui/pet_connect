@@ -11,7 +11,8 @@ dependencies:
     sdk: flutter
   flutter_web_plugins:
     sdk: flutter
-  cupertino_icons: ^1.0.8
+  # Icons: Phosphor (one consistent SVG-style icon set across the app)
+  phosphor_flutter: ^2.1.0
 
   # Backend
   supabase_flutter: ^2.8.0
@@ -29,10 +30,10 @@ dependencies:
   image_picker: ^1.1.2
   file_picker: ^8.1.2
   fl_chart: ^0.69.0
-  google_fonts: ^6.2.1
   intl: ^0.19.0
   url_launcher: ^6.3.0
   shared_preferences: ^2.3.2
+  flutter_svg: ^2.3.4
 
 dev_dependencies:
   flutter_test:
@@ -45,3 +46,29 @@ flutter:
   # Team images: see assets/images/README.md for the file names.
   assets:
     - assets/images/
+    # Flutter does not include sub-folders by itself, so each one is listed.
+    - assets/pet_connector/branding/
+    - assets/pet_connector/illustrations/empty_states/
+    - assets/pet_connector/illustrations/onboarding/
+    - assets/pet_connector/illustrations/status/
+    - assets/pet_connector/photos/people/groomers/
+    - assets/pet_connector/photos/people/owners/
+    - assets/pet_connector/photos/people/veterinarians/
+    - assets/pet_connector/photos/people/walkers/
+    - assets/pet_connector/photos/pets/cats/
+    - assets/pet_connector/photos/pets/dogs/
+    - assets/pet_connector/photos/pets/other/
+    - assets/pet_connector/photos/services/
+
+  # Inter is bundled (no font download at runtime). Licence: assets/fonts/Inter-OFL.txt
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700

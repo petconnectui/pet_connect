@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../core/utils/format.dart';
@@ -63,7 +64,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
             : const Text('Customers'),
         actions: [
           IconButton(
-            icon: Icon(_searching ? Icons.close : Icons.search),
+            icon: Icon(_searching ? PhosphorIconsRegular.x : PhosphorIconsRegular.magnifyingGlass),
             onPressed: () => setState(() {
               _searching = !_searching;
               _search = '';
@@ -101,7 +102,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                 ),
                 Expanded(
                   child: list.isEmpty
-                      ? const EmptyState(icon: Icons.people_outline, title: 'No customers yet')
+                      ? const EmptyState(icon: PhosphorIconsRegular.users, title: 'No customers yet')
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                           itemCount: list.length,
@@ -137,7 +138,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                                             style: const TextStyle(fontSize: 13)),
                                       ),
                                       Text('Spent ${Fmt.tk(c.spent)}',
-                                          style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                                          style: const TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.w600)),
                                     ],
                                   ),
                                 ],

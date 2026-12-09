@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
+import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/playful.dart';
 import '../../models/pet.dart';
 import '../../services/providers.dart';
 import 'pet_form_sheet.dart';
@@ -39,55 +42,72 @@ class MyPetsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('My pets')),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         onPressed: () => showPetForm(context),
-        icon: const Icon(Icons.add),
+        icon: const Icon(PhosphorIconsRegular.plus),
         label: const Text('Add pet'),
       ),
       body: AsyncView(
         value: pets,
+        onRetry: () => ref.invalidate(myPetsProvider),
         builder: (list) => list.isEmpty
             ? const EmptyState(
-                icon: Icons.pets,
+                icon: PhosphorIconsRegular.pawPrint,
                 title: 'No pets yet',
                 message: 'Add your pet so you can book services for them.',
               )
-            : ListView.separated(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-                itemCount: list.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (_, i) {
-                  final p = list[i];
-                  return AppCard(
-                    onTap: () => showPetForm(context, pet: p),
-                    child: Row(
-                      children: [
-                        PhotoTile(url: p.photoUrl, size: 56, seed: p.name.length),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-                              if (p.subtitle.isNotEmpty)
-                                Text(p.subtitle, style: const TextStyle(color: AppColors.textMuted)),
-                              if (p.notes != null)
-                                Text(p.notes!,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline, color: AppColors.danger),
-                          onPressed: () => _delete(context, ref, p),
-                        ),
-                      ],
-                    ),
-                  );
-                },
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(Space.screen, Space.sm, Space.screen, 100),
+                children: [
+                  ColumnsWrap(
+                    minWidth: 300,
+                    children: [
+                      for (final p in list) _PetCard(pet: p, onDelete: () => _delete(context, ref, p)),
+                    ],
+                  ),
+                ],
               ),
+      ),
+    );
+  }
+}
+
+class _PetCard extends StatelessWidget {
+  const _PetCard({required this.pet, required this.onDelete});
+
+  final Pet pet;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = pet;
+    return AppCard(
+      onTap: () => showPetForm(context, pet: p),
+      padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.xs, Space.lg),
+      child: Row(
+        children: [
+          LogoBadge(url: p.photoUrl, name: p.name, size: 64, color: AppColors.blush),
+          const SizedBox(width: Space.lg),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(p.name, style: Theme.of(context).textTheme.titleMedium),
+                if (p.subtitle.isNotEmpty) Text(p.subtitle, style: const TextStyle(color: AppColors.textMuted)),
+                if (p.notes != null && p.notes!.isNotEmpty)
+                  Text(p.notes!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Remove ${p.name}',
+            icon: const Icon(PhosphorIconsRegular.trash, size: 20, color: AppColors.danger),
+            onPressed: onDelete,
+          ),
+        ],
       ),
     );
   }

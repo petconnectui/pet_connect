@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../core/utils/format.dart';
@@ -109,7 +110,7 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
           ),
           const SizedBox(height: 16),
           ClipRRect(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(Radii.lg),
             child: SizedBox(
               height: 300,
               child: Stack(
@@ -129,7 +130,7 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
                         height: 200,
                         decoration: BoxDecoration(
                           border: Border.all(color: Colors.white, width: 3),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(Radii.lg),
                         ),
                       ),
                     ),
@@ -145,7 +146,7 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () => _scanner.toggleTorch(),
-                  icon: const Icon(Icons.flashlight_on_outlined, size: 18),
+                  icon: const Icon(PhosphorIconsRegular.flashlight, size: 18),
                   label: const Text('Flash light'),
                 ),
               ),
@@ -162,7 +163,7 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
               decoration: BoxDecoration(color: AppColors.dangerLight, borderRadius: BorderRadius.circular(14)),
               child: Row(
                 children: [
-                  const Icon(Icons.error_outline, color: AppColors.danger),
+                  const Icon(PhosphorIconsRegular.warningCircle, color: AppColors.danger),
                   const SizedBox(width: 10),
                   Expanded(child: Text(_error!)),
                 ],
@@ -193,7 +194,7 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text('${Fmt.tk(b.price)}  ·  Pay at salon  ·  ${b.time}',
-                      style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                      style: const TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.w600)),
                   if (b.note.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Text('Note: ${b.note}'),

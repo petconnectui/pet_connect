@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../core/utils/format.dart';
@@ -57,7 +58,7 @@ class _VerifyProviderScreenState extends ConsumerState<VerifyProviderScreen> {
       body: AsyncView(
         value: provider,
         builder: (p) {
-          if (p == null) return const EmptyState(icon: Icons.storefront_outlined, title: 'Provider not found');
+          if (p == null) return const EmptyState(icon: PhosphorIconsRegular.storefront, title: 'Provider not found');
           return Column(
             children: [
               Expanded(
@@ -107,7 +108,7 @@ class _VerifyProviderScreenState extends ConsumerState<VerifyProviderScreen> {
                         child: AppCard(
                           child: Row(
                             children: [
-                              const Icon(Icons.description_outlined, color: AppColors.primary),
+                              const Icon(PhosphorIconsRegular.fileText, color: AppColors.primaryText),
                               const SizedBox(width: 12),
                               Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
                               p.documents[key] != null

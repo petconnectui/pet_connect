@@ -22,6 +22,9 @@ class Routes {
   static String providerProfile(String id) => '/owner/provider/$id';
   static const filters = '/owner/filters';
   static const nearbyMap = '/owner/map';
+
+  /// The map, starting on one provider.
+  static String mapOf(String providerId) => '$nearbyMap?provider=$providerId';
   static String chooseService(String providerId) => '/owner/book/$providerId/service';
   static String bookService(String providerId) => '/owner/book/$providerId/schedule';
   static const confirmBooking = '/owner/book/confirm';
@@ -54,8 +57,17 @@ class Routes {
 
   /// Bottom-nav tab paths: open these with context.go, everything else with context.push.
   static const tabPaths = {
-    ownerHome, ownerExplore, ownerBookings, ownerProfile,
-    providerDashboard, providerBookings, providerMessages, providerProfileOwn,
-    adminDashboard, adminUsers, adminProviders, adminSettings,
+    ownerHome,
+    ownerExplore,
+    ownerBookings,
+    ownerProfile,
+    providerDashboard,
+    providerBookings,
+    providerMessages,
+    providerProfileOwn,
+    adminDashboard,
+    adminUsers,
+    adminProviders,
+    adminSettings,
   };
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/router.dart';
@@ -87,20 +88,27 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         title: Text(widget.portal == null ? 'Create account' : 'Create a ${widget.portal!.label} account'),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+        child: Center(
+          child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.xxl),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Join PetConnect and take better care of your pet.',
-                    style: TextStyle(color: AppColors.textMuted)),
-                const SizedBox(height: 18),
+                Text(
+                  widget.portal == LoginPortal.provider
+                      ? 'List your services, take bookings and manage customers in one place.'
+                      : 'Book trusted care and keep every pet\'s details in one place.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
+                ),
+                const SizedBox(height: Space.xl),
                 AppTextField(
                   label: 'Full name',
                   hint: 'Enter your full name',
-                  icon: Icons.person_outline,
+                  icon: PhosphorIconsRegular.user,
                   controller: _name,
                   validator: (v) => Validators.required(v, 'Full name'),
                 ),
@@ -108,7 +116,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 AppTextField(
                   label: 'Email',
                   hint: 'Enter your email',
-                  icon: Icons.mail_outline,
+                  icon: PhosphorIconsRegular.envelopeSimple,
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   validator: Validators.email,
@@ -117,7 +125,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 AppTextField(
                   label: 'Phone',
                   hint: 'Enter your phone number',
-                  icon: Icons.phone_outlined,
+                  icon: PhosphorIconsRegular.phone,
                   controller: _phone,
                   keyboardType: TextInputType.phone,
                   validator: Validators.phone,
@@ -126,7 +134,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 AppTextField(
                   label: 'Password',
                   hint: 'Create a password',
-                  icon: Icons.lock_outline,
+                  icon: PhosphorIconsRegular.lock,
                   controller: _password,
                   obscure: true,
                   validator: Validators.password,
@@ -135,7 +143,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 AppTextField(
                   label: 'Confirm password',
                   hint: 'Confirm your password',
-                  icon: Icons.lock_outline,
+                  icon: PhosphorIconsRegular.lock,
                   controller: _confirm,
                   obscure: true,
                   textInputAction: TextInputAction.done,
@@ -162,7 +170,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     Expanded(child: Divider(color: AppColors.border)),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('or', style: TextStyle(color: AppColors.textMuted)),
+                      child: Text('or', style: TextStyle(color: AppColors.textSubtle, fontSize: 13)),
                     ),
                     Expanded(child: Divider(color: AppColors.border)),
                   ],
@@ -173,7 +181,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text('Already have an account?'),
+                    const Text('Already have an account?', style: TextStyle(color: AppColors.textMuted)),
                     TextButton(
                       onPressed: () => context.pushReplacement(Routes.login),
                       child: const Text('Log in'),
@@ -183,6 +191,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               ],
             ),
           ),
+        ),
+        ),
         ),
       ),
     );

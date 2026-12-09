@@ -1,51 +1,71 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/widgets/app_logo.dart';
+import '../../core/widgets/google_button.dart';
 import '../../core/widgets/playful.dart';
 import '../../core/widgets/primary_button.dart';
-import '../../services/auth_service.dart';
 import '../../services/onboarding_store.dart';
-import '../../services/providers.dart';
 
-/// First-time intro: a welcome page, three feature slides, then
-/// Create account / Log in / Google. Shown once per device.
+/// First-time intro: three short feature pages, then Create account /
+/// Log in / Google. Shown once per device.
 ///
-/// Your own pictures (optional): assets/images/onboarding_1.png ... onboarding_4.png
-class OnboardingScreen extends ConsumerStatefulWidget {
+/// Your own pictures (optional): assets/images/onboarding_1.png ... onboarding_3.png
+class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
   @override
-  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
 class _Slide {
-  const _Slide(this.title, this.text, this.icon, this.color, this.light);
+  const _Slide(this.step, this.title, this.text, this.icon, this.points);
 
+  final String step;
   final String title;
   final String text;
   final IconData icon;
-  final Color color;
-  final Color light;
+  final List<(IconData, String)> points;
 }
 
-class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+class _OnboardingScreenState extends State<OnboardingScreen> {
   final _pages = PageController();
   int _index = 0;
-  bool _googleLoading = false;
 
   static const _slides = [
-    _Slide('Welcome to\nPetConnect', 'Trusted pet care, all in one happy place.', Icons.pets,
-        AppColors.accent, AppColors.accentLight),
-    _Slide('Find trusted care nearby', 'Verified groomers, vets and sitters around you, right on the map.',
-        Icons.location_on_rounded, AppColors.primary, AppColors.primaryLight),
-    _Slide('Book in a few taps', 'Pick a service, a time and your pet. Check in with a QR code.',
-        Icons.event_available_rounded, AppColors.sky, AppColors.skyLight),
-    _Slide('Chat & keep track', 'Message your provider and follow every booking, all in one place.',
-        Icons.chat_bubble_rounded, AppColors.bubblegum, AppColors.bubblegumLight),
+    _Slide(
+      'Discover',
+      'Find trusted care nearby',
+      'Browse verified groomers, vets, trainers and sitters, compare services and see them on the map.',
+      PhosphorIconsRegular.mapPin,
+      [
+        (PhosphorIconsRegular.sealCheck, 'Admin-verified providers'),
+        (PhosphorIconsRegular.star, 'Ratings from real bookings'),
+      ],
+    ),
+    _Slide(
+      'Book',
+      'Book a visit in minutes',
+      'Choose a service, a time and the pet it is for. Check in at the door with a QR code.',
+      PhosphorIconsRegular.calendarCheck,
+      [
+        (PhosphorIconsRegular.clock, 'Live time slots'),
+        (PhosphorIconsRegular.qrCode, 'QR check-in on arrival'),
+      ],
+    ),
+    _Slide(
+      'Stay in touch',
+      'Every booking in one place',
+      'Message your provider, get notified when a booking changes, and keep each pet\'s history together.',
+      PhosphorIconsRegular.chatCircle,
+      [
+        (PhosphorIconsRegular.bell, 'Booking status alerts'),
+        (PhosphorIconsRegular.pawPrint, 'Profiles for each pet'),
+      ],
+    ),
   ];
 
   bool get _last => _index == _slides.length - 1;
@@ -61,120 +81,72 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (mounted) context.go(route);
   }
 
-  Future<void> _google() async {
-    setState(() => _googleLoading = true);
-    try {
-      await OnboardingStore.finish();
-      await ref.read(authServiceProvider).signInWithGoogle();
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(authErrorMessage(e))));
-      }
-    } finally {
-      if (mounted) setState(() => _googleLoading = false);
-    }
-  }
+  void _next() => _pages.nextPage(duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
 
   @override
   Widget build(BuildContext context) {
-    final slide = _slides[_index];
     return Scaffold(
-      body: AnimatedContainer(
-        duration: const Duration(milliseconds: 350),
-        color: slide.light.withValues(alpha: 0.55),
-        child: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
-                child: Row(
-                  children: [
-                    const AppLogo(size: 34, showName: true, nameSize: 18),
-                    const Spacer(),
-                    if (!_last)
-                      TextButton(
-                        onPressed: () => _pages.animateToPage(_slides.length - 1,
-                            duration: const Duration(milliseconds: 400), curve: Curves.easeOutCubic),
-                        child: const Text('Skip'),
-                      ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: PageView.builder(
-                  controller: _pages,
-                  itemCount: _slides.length,
-                  onPageChanged: (i) => setState(() => _index = i),
-                  itemBuilder: (_, i) => _SlideView(slide: _slides[i], number: i + 1, big: i == 0),
-                ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.md, 0),
+              child: Row(
                 children: [
-                  for (var i = 0; i < _slides.length; i++)
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      width: i == _index ? 26 : 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: i == _index ? slide.color : AppColors.border,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
+                  const AppLogo(size: 30, showName: true, nameSize: 17),
+                  const Spacer(),
+                  if (!_last) TextButton(onPressed: () => _go(Routes.welcome), child: const Text('Skip')),
                 ],
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 250),
-                  child: _last
-                      ? Column(
-                          key: const ValueKey('auth'),
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            PrimaryButton(label: 'Create account', onPressed: () => _go(Routes.register)),
-                            const SizedBox(height: 10),
-                            SizedBox(
-                              width: double.infinity,
-                              child: OutlinedButton(
-                                onPressed: _googleLoading ? null : _google,
-                                child: _googleLoading
-                                    ? const SizedBox(
-                                        width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                                    : const Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Text('G',
-                                              style: TextStyle(
-                                                  fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF4285F4))),
-                                          SizedBox(width: 10),
-                                          Text('Continue with Google'),
-                                        ],
-                                      ),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Text('Already have an account?'),
-                                TextButton(onPressed: () => _go(Routes.login), child: const Text('Log in')),
-                              ],
-                            ),
-                          ],
-                        )
-                      : PrimaryButton(
-                          key: const ValueKey('next'),
-                          label: _index == 0 ? "Let's go!" : 'Next',
-                          icon: Icons.arrow_forward_rounded,
-                          onPressed: () => _pages.nextPage(
-                              duration: const Duration(milliseconds: 400), curve: Curves.easeOutCubic),
-                        ),
-                ),
+            ),
+            Expanded(
+              child: PageView.builder(
+                controller: _pages,
+                itemCount: _slides.length,
+                onPageChanged: (i) => setState(() => _index = i),
+                itemBuilder: (_, i) => _SlideView(slide: _slides[i], number: i + 1),
               ),
-            ],
-          ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.xl),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      for (var i = 0; i < _slides.length; i++)
+                        Expanded(
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            margin: EdgeInsets.only(right: i == _slides.length - 1 ? 0 : 6),
+                            height: 3,
+                            decoration: BoxDecoration(
+                              color: i <= _index ? AppColors.primary : AppColors.border,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: Space.xl),
+                  if (_last) ...[
+                    PrimaryButton(label: 'Create account', onPressed: () => _go(Routes.register)),
+                    const SizedBox(height: Space.sm),
+                    const GoogleSignInButton(beforeSignIn: OnboardingStore.finish),
+                    const SizedBox(height: Space.xs),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text('Already have an account?', style: TextStyle(color: AppColors.textMuted)),
+                        TextButton(onPressed: () => _go(Routes.login), child: const Text('Log in')),
+                      ],
+                    ),
+                  ] else
+                    PrimaryButton(label: 'Continue', icon: PhosphorIconsRegular.arrowRight, onPressed: _next),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -182,63 +154,85 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 }
 
 class _SlideView extends StatelessWidget {
-  const _SlideView({required this.slide, required this.number, required this.big});
+  const _SlideView({required this.slide, required this.number});
 
   final _Slide slide;
   final int number;
-  final bool big;
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
     final art = Container(
-      decoration: BoxDecoration(color: slide.light, shape: BoxShape.circle),
-      child: Stack(
-        alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(Radii.xl),
+        border: Border.all(color: AppColors.border),
+      ),
+      padding: const EdgeInsets.all(Space.xl),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Positioned.fill(child: ClipOval(child: PawPattern(color: slide.color, opacity: 0.14, count: 10))),
           Container(
-            width: 150,
-            height: 150,
-            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: AppColors.softShadow),
-            child: big
-                ? const Center(child: AppLogo(size: 96))
-                : Icon(slide.icon, size: 72, color: slide.color),
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(Radii.lg)),
+            child: Icon(slide.icon, size: 30, color: AppColors.primaryText),
           ),
-          const Positioned(top: 30, right: 40, child: BobbingPaw(size: 34, color: AppColors.sunny)),
+          const SizedBox(height: Space.xl),
+          for (final p in slide.points)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.sm),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.md),
+                decoration: BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: BorderRadius.circular(Radii.md),
+                ),
+                child: Row(
+                  children: [
+                    Icon(p.$1, size: 18, color: AppColors.primaryText),
+                    const SizedBox(width: Space.md),
+                    Expanded(child: Text(p.$2, style: text.bodyMedium?.copyWith(color: AppColors.text))),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 28),
-      child: Column(
-        children: [
-          const SizedBox(height: 12),
-          Expanded(
-            child: PopIn(
-              child: Center(
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: AppAsset('onboarding_$number.png', fallback: art),
-                ),
-              ),
-            ),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final roomy = box.maxHeight >= 440;
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.xl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: Space.lg),
+              if (roomy)
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 380, maxHeight: 340),
+                      child: AppAsset('onboarding_$number.png', fallback: art),
+                    ),
+                  ),
+                )
+              else
+                const Spacer(),
+              const SizedBox(height: Space.xl),
+              Text(slide.step.toUpperCase(),
+                  style: text.labelSmall?.copyWith(color: AppColors.primaryText, letterSpacing: 0.8)),
+              const SizedBox(height: Space.sm),
+              Text(slide.title, style: text.headlineMedium?.copyWith(color: AppColors.text)),
+              const SizedBox(height: Space.sm),
+              Text(slide.text, style: text.bodyLarge?.copyWith(color: AppColors.textMuted, height: 1.5)),
+              const SizedBox(height: Space.md),
+            ],
           ),
-          const SizedBox(height: 20),
-          Text(
-            slide.title,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(height: 1.15, color: AppColors.text),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            slide.text,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 15, height: 1.4),
-          ),
-          const SizedBox(height: 12),
-        ],
-      ),
+        );
+      },
     );
   }
 }

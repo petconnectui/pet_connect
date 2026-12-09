@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/location_widgets.dart';
 import '../../core/widgets/provider_card.dart';
 import '../../models/provider_profile.dart';
+import '../../services/providers.dart';
 import 'owner_state.dart';
 
 /// Screen 07: Find pet care (Explore tab).
@@ -40,8 +44,15 @@ class _FindProvidersScreenState extends ConsumerState<FindProvidersScreen> {
   Widget build(BuildContext context) {
     final filter = ref.watch(providerFilterProvider);
     final results = ref.watch(filteredProvidersProvider);
-    final me = ref.watch(myLocationProvider).valueOrNull;
+    final location = ref.watch(myLocationProvider);
+    final me = location.valueOrNull;
     final notifier = ref.read(providerFilterProvider.notifier);
+    final count = results.valueOrNull?.length;
+
+    // Home can change the filter while this tab is open: keep the field in step.
+    ref.listen(providerFilterProvider, (_, next) {
+      if (next.search != _search.text) setState(() => _search.text = next.search);
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -52,9 +63,9 @@ class _FindProvidersScreenState extends ConsumerState<FindProvidersScreen> {
             tooltip: 'Filters',
             icon: Badge(
               isLabelVisible: !filter.isDefault,
-              backgroundColor: AppColors.accent,
-              smallSize: 8,
-              child: const Icon(Icons.tune),
+              backgroundColor: AppColors.primary,
+              smallSize: 9,
+              child: const Icon(PhosphorIconsRegular.slidersHorizontal),
             ),
             onPressed: () => context.push(Routes.filters),
           ),
@@ -69,12 +80,13 @@ class _FindProvidersScreenState extends ConsumerState<FindProvidersScreen> {
               onChanged: (v) => notifier.state = filter.copyWith(search: v),
               decoration: InputDecoration(
                 hintText: 'Search services or providers',
-                prefixIcon: const Icon(Icons.search, size: 20),
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                prefixIcon: const Icon(PhosphorIconsRegular.magnifyingGlass, size: 20),
+                contentPadding: const EdgeInsets.symmetric(vertical: 15),
                 suffixIcon: _search.text.isEmpty
                     ? null
                     : IconButton(
-                        icon: const Icon(Icons.close, size: 18),
+                        tooltip: 'Clear search',
+                        icon: const Icon(PhosphorIconsRegular.x, size: 18),
                         onPressed: () {
                           _search.clear();
                           notifier.state = filter.copyWith(search: '');
@@ -84,45 +96,76 @@ class _FindProvidersScreenState extends ConsumerState<FindProvidersScreen> {
             ),
           ),
           SizedBox(
-            height: 38,
-            child: ListView(
+            width: double.infinity,
+            child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              children: [
-                for (final (label, value) in _chips)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: PillChip(
-                      label: label,
-                      selected: filter.category == value,
-                      onTap: () => notifier.state = filter.copyWith(category: () => value),
+              padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+              child: Row(
+                children: [
+                  for (final (label, value) in _chips)
+                    Padding(
+                      padding: const EdgeInsets.only(right: Space.sm),
+                      child: PillChip(
+                        label: label,
+                        selected: filter.category == value,
+                        onTap: () => notifier.state = filter.copyWith(category: () => value),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+            padding: const EdgeInsets.fromLTRB(Space.screen, Space.md, Space.md, Space.sm),
             child: Row(
               children: [
-                const Expanded(
-                  child: Text('Available providers',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        count == null ? 'Providers' : '$count ${count == 1 ? 'provider' : 'providers'}',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      if (me != null)
+                        const Text('Nearest first', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                    ],
+                  ),
                 ),
                 TextButton.icon(
                   onPressed: () => context.push(Routes.nearbyMap),
-                  icon: const Icon(Icons.map_outlined, size: 18),
+                  icon: const Icon(PhosphorIconsRegular.mapTrifold, size: 18),
                   label: const Text('Map view'),
                 ),
               ],
             ),
           ),
+          if (me == null && !location.isLoading)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, Space.md),
+              child: AppCard(
+                onTap: () => requestLocation(context, ref),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: const Row(
+                  children: [
+                    Icon(PhosphorIconsRegular.crosshair, size: 20, color: AppColors.primaryText),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Text('Use my location to see the nearest first',
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    ),
+                    Icon(PhosphorIconsRegular.caretRight, size: 18, color: AppColors.textMuted),
+                  ],
+                ),
+              ),
+            ),
           Expanded(
             child: AsyncView(
               value: results,
+              onRetry: () => ref.invalidate(verifiedProvidersProvider),
               builder: (list) => list.isEmpty
                   ? EmptyState(
-                      icon: Icons.search_off,
+                      icon: PhosphorIconsRegular.magnifyingGlassMinus,
                       title: 'No providers found',
                       message: 'Try another search or clear the filters.',
                       action: OutlinedButton(
@@ -133,15 +176,29 @@ class _FindProvidersScreenState extends ConsumerState<FindProvidersScreen> {
                         child: const Text('Clear filters'),
                       ),
                     )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                      itemCount: list.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (_, i) => ProviderCard(
-                        provider: list[i],
-                        distanceMeters: distanceTo(me, list[i]),
-                        onView: () => context.push(Routes.providerProfile(list[i].id)),
-                      ),
+                  : LayoutBuilder(
+                      builder: (context, box) {
+                        // Two cards per row on tablets and desktops.
+                        final cols = box.maxWidth < 680 ? 1 : 2;
+                        return ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, Space.xl),
+                          itemCount: (list.length / cols).ceil(),
+                          separatorBuilder: (_, __) => const SizedBox(height: Space.lg),
+                          itemBuilder: (_, row) => Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (var c = 0; c < cols; c++) ...[
+                                if (c > 0) const SizedBox(width: Space.lg),
+                                Expanded(
+                                  child: row * cols + c < list.length
+                                      ? _card(context, list[row * cols + c], me)
+                                      : const SizedBox(),
+                                ),
+                              ],
+                            ],
+                          ),
+                        );
+                      },
                     ),
             ),
           ),
@@ -149,4 +206,10 @@ class _FindProvidersScreenState extends ConsumerState<FindProvidersScreen> {
       ),
     );
   }
+
+  Widget _card(BuildContext context, ProviderProfile p, Position? me) => ProviderCard(
+        provider: p,
+        distanceMeters: distanceTo(me, p),
+        onView: () => context.push(Routes.providerProfile(p.id)),
+      );
 }

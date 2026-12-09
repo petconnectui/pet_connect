@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
@@ -42,7 +43,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                     isLabelVisible: pending.isNotEmpty,
                     backgroundColor: AppColors.accent,
                     smallSize: 8,
-                    child: const Icon(Icons.notifications_none),
+                    child: const Icon(PhosphorIconsRegular.bell),
                   ),
                 ),
               ],
@@ -55,7 +56,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                 onTap: () => context.push(Routes.adminHelp),
                 child: Row(
                   children: [
-                    const Icon(Icons.support_agent_rounded, color: AppColors.accent),
+                    const Icon(PhosphorIconsRegular.headset, color: AppColors.accent),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -63,7 +64,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
-                    const Icon(Icons.chevron_right, color: AppColors.accent),
+                    const Icon(PhosphorIconsRegular.caretRight, color: AppColors.accent),
                   ],
                 ),
               ),
@@ -77,15 +78,15 @@ class AdminDashboardScreen extends ConsumerWidget {
               crossAxisSpacing: 12,
               childAspectRatio: 1.45,
               children: [
-                StatTile(icon: Icons.people_outline, value: '${users.length}', label: 'Total users'),
-                StatTile(icon: Icons.verified_user_outlined, value: '${list.length}', label: 'Providers'),
+                StatTile(icon: PhosphorIconsRegular.users, value: '${users.length}', label: 'Total users'),
+                StatTile(icon: PhosphorIconsRegular.shieldCheck, value: '${list.length}', label: 'Providers'),
                 StatTile(
-                  icon: Icons.hourglass_top,
+                  icon: PhosphorIconsRegular.hourglassHigh,
                   value: '${pending.length}',
                   label: 'Pending review',
-                  color: AppColors.accent,
+                  color: AppColors.warning,
                 ),
-                StatTile(icon: Icons.calendar_today_outlined, value: '$todayCount', label: 'Bookings today'),
+                StatTile(icon: PhosphorIconsRegular.calendarBlank, value: '$todayCount', label: 'Bookings today'),
               ],
             ),
             SectionHeader(

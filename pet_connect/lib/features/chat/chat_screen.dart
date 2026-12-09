@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../core/utils/format.dart';
@@ -84,7 +85,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         actions: [
           if (phone != null && phone.isNotEmpty)
             IconButton(
-              icon: const Icon(Icons.phone_outlined),
+              icon: const Icon(PhosphorIconsRegular.phone),
               onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone.replaceAll(' ', ''))),
             ),
         ],
@@ -116,7 +117,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             child: AsyncView(
               value: messages,
               builder: (list) => list.isEmpty
-                  ? const EmptyState(icon: Icons.waving_hand_outlined, title: 'Say hello!')
+                  ? const EmptyState(icon: PhosphorIconsRegular.handWaving, title: 'Say hello!')
                   : ListView.builder(
                       controller: _scroll,
                       padding: const EdgeInsets.all(16),
@@ -162,11 +163,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         hintText: 'Type a message',
                         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(Radii.lg),
                           borderSide: const BorderSide(color: AppColors.border),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(Radii.lg),
                           borderSide: const BorderSide(color: AppColors.border),
                         ),
                       ),
@@ -177,7 +178,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     color: AppColors.primary,
                     shape: const CircleBorder(),
                     child: IconButton(
-                      icon: const Icon(Icons.send, color: Colors.white),
+                      icon: const Icon(PhosphorIconsRegular.paperPlaneRight, color: AppColors.onPrimary),
                       onPressed: _send,
                     ),
                   ),
@@ -209,8 +210,8 @@ class _Bubble extends StatelessWidget {
           color: mine ? AppColors.primary : AppColors.surface,
           border: mine ? null : Border.all(color: AppColors.border),
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
+            topLeft: const Radius.circular(Radii.lg),
+            topRight: const Radius.circular(Radii.lg),
             bottomLeft: Radius.circular(mine ? 16 : 4),
             bottomRight: Radius.circular(mine ? 4 : 16),
           ),
@@ -218,10 +219,10 @@ class _Bubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(message.text, style: TextStyle(color: mine ? Colors.white : AppColors.text)),
+            Text(message.text, style: TextStyle(color: mine ? AppColors.onPrimary : AppColors.text)),
             if (message.sentAt != null)
               Text(Fmt.hm(message.sentAt!),
-                  style: TextStyle(fontSize: 10, color: mine ? Colors.white70 : AppColors.textMuted)),
+                  style: TextStyle(fontSize: 10, color: mine ? AppColors.onPrimary : AppColors.textMuted)),
           ],
         ),
       ),

@@ -69,7 +69,7 @@ class _GoogleG extends StatelessWidget {
       shaderCallback: (r) => const SweepGradient(
         colors: [Color(0xFFEA4335), Color(0xFFFBBC05), Color(0xFF34A853), Color(0xFF4285F4), Color(0xFFEA4335)],
       ).createShader(r),
-      child: const Text('G', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white)),
+      child: const Text('G', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
     );
   }
 }

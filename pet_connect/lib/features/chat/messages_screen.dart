@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
@@ -30,7 +31,8 @@ class MessagesScreen extends ConsumerWidget {
           value: ref.watch(_providerChatsProvider(p.id)),
           builder: (chats) => chats.isEmpty
               ? const EmptyState(
-                  icon: Icons.chat_bubble_outline,
+                  icon: PhosphorIconsRegular.chatCircle,
+                  illustration: AppArt.noMessages,
                   title: 'No messages yet',
                   message: 'When a pet owner messages you, it shows up here.',
                 )

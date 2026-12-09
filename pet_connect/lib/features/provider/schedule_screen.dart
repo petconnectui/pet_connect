@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../core/utils/format.dart';
@@ -106,7 +107,6 @@ class _ScheduleBodyState extends ConsumerState<_ScheduleBody> {
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Available for booking', style: TextStyle(fontWeight: FontWeight.w600)),
                   value: _available,
-                  activeThumbColor: AppColors.primary,
                   onChanged: (v) => setState(() => _available = v),
                 ),
               ),
@@ -164,9 +164,9 @@ class _ScheduleBodyState extends ConsumerState<_ScheduleBody> {
                 onTap: _addSlot,
                 child: const Row(
                   children: [
-                    Icon(Icons.add, color: AppColors.primary),
+                    Icon(PhosphorIconsRegular.plus, color: AppColors.text),
                     SizedBox(width: 8),
-                    Text('Add custom slot', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                    Text('Add custom slot', style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -241,7 +241,7 @@ class _SlotTile extends StatelessWidget {
             ),
           ),
           if (onDelete != null)
-            GestureDetector(onTap: onDelete, child: const Icon(Icons.close, size: 16, color: AppColors.textMuted)),
+            GestureDetector(onTap: onDelete, child: const Icon(PhosphorIconsRegular.x, size: 16, color: AppColors.textMuted)),
         ],
       ),
     );

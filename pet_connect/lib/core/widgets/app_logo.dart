@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../app/colors.dart';
 import 'playful.dart';
 
-/// The PetConnect pin-with-paw logo. Set [showName] for the "PetConnect" wordmark.
+/// PetConnect mark: the paw mark inside a soft rounded square.
+/// Set [showName] for the wordmark. Put your own logo at assets/images/app_logo.png.
 class AppLogo extends StatelessWidget {
-  const AppLogo({super.key, this.size = 48, this.showName = false, this.nameSize = 20});
+  const AppLogo({super.key, this.size = 48, this.showName = false, this.nameSize = 20, this.light = false, this.onTint = false});
 
   final double size;
   final bool showName;
   final double nameSize;
+
+  /// White wordmark for dark backgrounds.
+  final bool light;
+
+  /// White tile behind the mark, for lavender or orange backgrounds.
+  final bool onTint;
 
   @override
   Widget build(BuildContext context) {
@@ -17,36 +25,15 @@ class AppLogo extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppColors.primaryLight,
-        borderRadius: BorderRadius.circular(size * 0.28),
+        color: light || onTint ? Colors.white : const Color(0xFFFFE6D8),
+        borderRadius: BorderRadius.circular(size * 0.26),
       ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Icon(Icons.location_on, size: size * 0.68, color: AppColors.primary),
-          Positioned(
-            top: size * 0.24,
-            child: Icon(Icons.pets, size: size * 0.22, color: Colors.white),
-          ),
-          Positioned(
-            top: size * 0.12,
-            right: size * 0.14,
-            child: Container(
-              width: size * 0.13,
-              height: size * 0.13,
-              decoration: const BoxDecoration(
-                color: AppColors.accent,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        ],
-      ),
+      padding: EdgeInsets.all(size * 0.14),
+      child: SvgPicture.asset('assets/pet_connector/branding/pet_connector_mark.svg', excludeFromSemantics: true),
     );
 
-    // Your own logo: put it at assets/images/app_logo.png (square PNG).
     final tile = ClipRRect(
-      borderRadius: BorderRadius.circular(size * 0.28),
+      borderRadius: BorderRadius.circular(size * 0.26),
       child: AppAsset('app_logo.png', width: size, height: size, fit: BoxFit.cover, fallback: drawn),
     );
 
@@ -55,13 +42,16 @@ class AppLogo extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         tile,
-        const SizedBox(width: 8),
+        SizedBox(width: size * 0.28),
         Text(
           'PetConnect',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontSize: nameSize,
-                color: AppColors.text,
-              ),
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: nameSize,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.4,
+            color: light ? Colors.white : AppColors.text,
+          ),
         ),
       ],
     );

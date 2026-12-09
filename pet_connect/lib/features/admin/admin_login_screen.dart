@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../core/utils/validators.dart';
@@ -91,7 +92,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                 AppTextField(
                   label: 'Admin email',
                   hint: 'admin@petconnect.com',
-                  icon: Icons.mail_outline,
+                  icon: PhosphorIconsRegular.envelopeSimple,
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   validator: Validators.email,
@@ -100,7 +101,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                 AppTextField(
                   label: 'Password',
                   hint: 'Enter your password',
-                  icon: Icons.lock_outline,
+                  icon: PhosphorIconsRegular.lock,
                   controller: _password,
                   obscure: true,
                   textInputAction: TextInputAction.done,

@@ -10,7 +10,7 @@ class InitialAvatar extends StatelessWidget {
   final double size;
   final Color? color;
 
-  static const _palette = [AppColors.accent, AppColors.primary, Color(0xFF3B4A8C)];
+  static const _palette = [AppColors.lavender, Color(0xFFFFD9C4), AppColors.blush];
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,7 @@ class InitialAvatar extends StatelessWidget {
       backgroundColor: bg,
       child: Text(
         letter,
-        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: size * 0.4),
+        style: TextStyle(color: AppColors.on(bg), fontWeight: FontWeight.w600, fontSize: size * 0.4),
       ),
     );
   }

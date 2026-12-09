@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
+import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/location_widgets.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import 'owner_state.dart';
@@ -22,47 +25,46 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
   late ProviderFilter _f = ref.read(providerFilterProvider);
 
   static const _types = [
-    (ProviderCategory.grooming, 'Grooming', Icons.content_cut),
-    (ProviderCategory.vet, 'Vet', Icons.verified_user_outlined),
-    (ProviderCategory.sitting, 'Sitting', Icons.pets),
+    (ProviderCategory.grooming, 'Grooming', PhosphorIconsRegular.scissors),
+    (ProviderCategory.vet, 'Vet', PhosphorIconsRegular.firstAidKit),
+    (ProviderCategory.sitting, 'Sitting', PhosphorIconsRegular.house),
+    (ProviderCategory.daycare, 'Daycare', PhosphorIconsRegular.sun),
   ];
   static const _ratings = [(0.0, 'Any'), (3.5, '3.5+'), (4.0, '4.0+'), (4.5, '4.5+')];
 
   @override
   Widget build(BuildContext context) {
     final all = ref.watch(verifiedProvidersProvider).valueOrNull ?? const [];
-    final me = ref.watch(myLocationProvider).valueOrNull;
+    final location = ref.watch(myLocationProvider);
+    final me = location.valueOrNull;
     final count = _f.apply(all, me).length;
+
+    final heading = Theme.of(context).textTheme.titleMedium;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Filters')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text('Service type', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 12),
-          Row(
+          Text('Service type', style: heading),
+          const SizedBox(height: Space.md),
+          ColumnsWrap(
+            minWidth: 130,
+            maxColumns: 4,
             children: [
-              for (final (value, label, icon) in _types) ...[
-                Expanded(
-                  child: _TypeCard(
-                    label: label,
-                    icon: icon,
-                    selected: _f.category == value,
-                    onTap: () => setState(() =>
-                        _f = _f.copyWith(category: () => _f.category == value ? null : value)),
-                  ),
+              for (final (value, label, icon) in _types)
+                _TypeCard(
+                  label: label,
+                  icon: icon,
+                  selected: _f.category == value,
+                  onTap: () => setState(() => _f = _f.copyWith(category: () => _f.category == value ? null : value)),
                 ),
-                if (value != ProviderCategory.sitting) const SizedBox(width: 10),
-              ],
             ],
           ),
           const SizedBox(height: 24),
           Row(
             children: [
-              const Expanded(
-                child: Text('Distance', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              ),
+              Expanded(child: Text('Distance', style: heading)),
               Text(_f.maxKm >= 25 ? 'Any distance' : 'Within ${_f.maxKm.round()} km',
                   style: const TextStyle(color: AppColors.textMuted)),
             ],
@@ -72,17 +74,29 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
             min: 1,
             max: 25,
             divisions: 24,
-            activeColor: AppColors.primary,
-            onChanged: (v) => setState(() => _f = _f.copyWith(maxKm: v)),
+            label: _f.maxKm >= 25 ? 'Any' : '${_f.maxKm.round()} km',
+            // Without a location there is nothing to measure from.
+            onChanged: me == null ? null : (v) => setState(() => _f = _f.copyWith(maxKm: v)),
           ),
           if (me == null)
-            const Text('Turn on location to filter by distance.',
-                style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text('Turn on location to filter by distance.',
+                      style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                ),
+                TextButton(
+                  onPressed: location.isLoading ? null : () => requestLocation(context, ref),
+                  child: Text(location.isLoading ? 'Checking...' : 'Turn on'),
+                ),
+              ],
+            ),
           const SizedBox(height: 20),
-          const Text('Minimum rating', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          Text('Minimum rating', style: heading),
           const SizedBox(height: 12),
           Wrap(
-            spacing: 8,
+            spacing: Space.sm,
+            runSpacing: Space.sm,
             children: [
               for (final (value, label) in _ratings)
                 PillChip(
@@ -93,13 +107,15 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
             ],
           ),
           const SizedBox(height: 20),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Available today', style: TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: const Text('Show only providers open now'),
-            value: _f.availableToday,
-            activeThumbColor: AppColors.primary,
-            onChanged: (v) => setState(() => _f = _f.copyWith(availableToday: v)),
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.xs),
+              title: const Text('Taking bookings', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+              subtitle: const Text('Hide providers who have paused bookings'),
+              value: _f.availableToday,
+              onChanged: (v) => setState(() => _f = _f.copyWith(availableToday: v)),
+            ),
           ),
         ],
       ),
@@ -111,7 +127,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => setState(() => _f = ProviderFilter(search: _f.search)),
-                  child: const Text('Clear'),
+                  child: const FitLabel('Clear'),
                 ),
               ),
               const SizedBox(width: 12),
@@ -122,7 +138,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                     ref.read(providerFilterProvider.notifier).state = _f;
                     context.pop();
                   },
-                  child: Text('Show $count results'),
+                  child: FitLabel('Show $count ${count == 1 ? 'result' : 'results'}'),
                 ),
               ),
             ],
@@ -143,17 +159,24 @@ class _TypeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? Colors.white : AppColors.primary;
-    return AppCard(
+    final fg = selected ? AppColors.onPrimary : AppColors.primaryText;
+    return ChoiceTile(
+      selected: selected,
       onTap: onTap,
-      color: selected ? AppColors.primary : AppColors.surface,
-      borderColor: selected ? AppColors.primary : AppColors.border,
-      padding: const EdgeInsets.symmetric(vertical: 18),
-      child: Column(
+      semanticLabel: label,
+      padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.lg),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: fg),
-          const SizedBox(height: 8),
-          Text(label, style: TextStyle(color: selected ? Colors.white : AppColors.text, fontWeight: FontWeight.w600)),
+          Icon(icon, color: fg, size: 22),
+          const SizedBox(width: Space.sm),
+          Flexible(
+            child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    color: selected ? AppColors.onPrimary : AppColors.text, fontSize: 15, fontWeight: FontWeight.w600)),
+          ),
         ],
       ),
     );

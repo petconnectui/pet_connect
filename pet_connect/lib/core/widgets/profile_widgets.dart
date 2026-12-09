@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../models/app_user.dart';
@@ -31,18 +32,73 @@ class SettingsTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: [
-            Icon(icon, color: color ?? AppColors.primary, size: 22),
+            Icon(icon, color: color ?? AppColors.primaryText, size: 22),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(label,
-                  style: TextStyle(fontWeight: FontWeight.w600, color: color ?? AppColors.text)),
+              child: Text(label, style: TextStyle(fontWeight: FontWeight.w600, color: color ?? AppColors.text)),
             ),
-            trailing ?? const Icon(Icons.chevron_right, color: AppColors.textMuted),
+            trailing ?? const Icon(PhosphorIconsRegular.caretRight, color: AppColors.textMuted),
           ],
         ),
       ),
     );
   }
+}
+
+/// One card holding several [SettingsRow]s, split by hairlines.
+class SettingsGroup extends StatelessWidget {
+  const SettingsGroup({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+        padding: EdgeInsets.zero,
+        child: Column(
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) const Divider(height: 1),
+              children[i],
+            ],
+          ],
+        ),
+      );
+}
+
+/// Row inside a [SettingsGroup].
+class SettingsRow extends StatelessWidget {
+  const SettingsRow({super.key, required this.icon, required this.label, this.onTap, this.trailing, this.color});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 60),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
+            child: Row(
+              children: [
+                Icon(icon, color: color ?? AppColors.primaryText, size: 22),
+                const SizedBox(width: Space.lg),
+                Expanded(
+                  child: Text(label,
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: color ?? AppColors.text)),
+                ),
+                if (trailing != null)
+                  trailing!
+                else if (onTap != null)
+                  const Icon(PhosphorIconsRegular.caretRight, size: 16, color: AppColors.textSubtle),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 /// Round avatar: photo if set, otherwise the first letter.
@@ -57,7 +113,7 @@ class UserAvatar extends StatelessWidget {
     if (user.photoUrl != null && user.photoUrl!.isNotEmpty) {
       return CircleAvatar(radius: size / 2, backgroundImage: NetworkImage(user.photoUrl!));
     }
-    return InitialAvatar(name: user.name, size: size, color: AppColors.primary);
+    return InitialAvatar(name: user.name, size: size, color: AppColors.lavender);
   }
 }
 
@@ -66,7 +122,6 @@ Future<void> showEditProfile(BuildContext context, AppUser user) => showModalBot
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => _EditProfileSheet(user: user),
     );
 
@@ -96,13 +151,13 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
       child: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Edit profile', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text('Edit profile', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 16),
             GestureDetector(
               onTap: () async {
@@ -121,8 +176,8 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                           bottom: 0,
                           child: CircleAvatar(
                             radius: 13,
-                            backgroundColor: AppColors.accent,
-                            child: Icon(Icons.camera_alt, size: 13, color: Colors.white),
+                            backgroundColor: AppColors.primary,
+                            child: Icon(PhosphorIconsRegular.camera, size: 13, color: AppColors.onPrimary),
                           ),
                         ),
                       ],

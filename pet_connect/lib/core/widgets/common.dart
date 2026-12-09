@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../services/auth_service.dart';
@@ -7,69 +9,80 @@ import 'playful.dart';
 
 /// Shows loading / error / data for a Riverpod AsyncValue.
 class AsyncView<T> extends StatelessWidget {
-  const AsyncView({super.key, required this.value, required this.builder});
+  const AsyncView({super.key, required this.value, required this.builder, this.loading, this.onRetry});
 
   final AsyncValue<T> value;
   final Widget Function(T data) builder;
 
+  /// Placeholder while loading (default: a small spinner).
+  final Widget? loading;
+
+  /// Adds a "Try again" button to the error state.
+  final VoidCallback? onRetry;
+
   @override
   Widget build(BuildContext context) => value.when(
         data: builder,
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => loading ?? const LoadingView(),
         error: (e, _) => EmptyState(
-          icon: Icons.cloud_off,
+          icon: PhosphorIconsRegular.cloudSlash,
+          illustration: AppArt.error,
           title: 'Could not load',
           message: authErrorMessage(e),
+          action: onRetry == null ? null : OutlinedButton(onPressed: onRetry, child: const Text('Try again')),
         ),
       );
 }
 
-/// Friendly message for empty lists and errors.
+/// Illustrations for empty and status screens.
+class AppArt {
+  AppArt._();
+  static const _dir = 'assets/pet_connector/illustrations';
+  static const noBookings = '$_dir/empty_states/no_bookings.svg';
+  static const noMessages = '$_dir/empty_states/no_messages.svg';
+  static const error = '$_dir/status/error_state.svg';
+  static const bookingSuccess = '$_dir/status/booking_success.svg';
+}
+
+/// Empty lists, errors and "nothing here yet" states.
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.title, this.message, this.action});
+  const EmptyState({super.key, required this.icon, required this.title, this.message, this.action, this.illustration});
 
   final IconData icon;
   final String title;
   final String? message;
   final Widget? action;
 
+  /// One of [AppArt]; without it the [icon] is shown.
+  final String? illustration;
+
   @override
   Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              height: 130,
-              child: AppAsset(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppAsset(
                 'empty.png',
-                fallback: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Container(
-                      width: 104,
-                      height: 104,
-                      decoration: const BoxDecoration(color: AppColors.accentLight, shape: BoxShape.circle),
-                      child: Icon(icon, color: AppColors.accent, size: 44),
-                    ),
-                    const Positioned(top: 0, right: 0, child: BobbingPaw(size: 26, color: AppColors.sunny)),
-                  ],
-                ),
+                height: 120,
+                fallback: illustration != null
+                    ? SvgPicture.asset(illustration!, height: 132, excludeFromSemantics: true)
+                    : IconTile(icon, size: 64),
               ),
-            ),
-            const SizedBox(height: 14),
-            Text(title,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 18)),
-            if (message != null) ...[
-              const SizedBox(height: 6),
-              Text(message!,
-                  textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted)),
+              const SizedBox(height: Space.lg),
+              Text(title, textAlign: TextAlign.center, style: t.titleMedium),
+              if (message != null) ...[
+                const SizedBox(height: Space.xs),
+                Text(message!, textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: AppColors.textMuted)),
+              ],
+              if (action != null) ...[const SizedBox(height: Space.lg), action!],
             ],
-            if (action != null) ...[const SizedBox(height: 16), action!],
-          ],
+          ),
         ),
       ),
     );
@@ -87,18 +100,19 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 20, bottom: 10),
+      padding: const EdgeInsets.only(top: Space.xl, bottom: Space.md),
       child: Row(
         children: [
-          Expanded(
-            child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 18)),
-          ),
+          Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
           if (action != null)
-            GestureDetector(
-              onTap: onAction,
-              child: Text(action!,
-                  style: const TextStyle(
-                      color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 13)),
+            TextButton(
+              onPressed: onAction,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(action!),
             ),
         ],
       ),
@@ -106,9 +120,15 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
-/// White rounded card with a light border.
+/// Surface card: white, soft shadow, 20px radius. Tappable when [onTap] is set.
 class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(14), this.onTap, this.color, this.borderColor});
+  const AppCard(
+      {super.key,
+      required this.child,
+      this.padding = const EdgeInsets.all(16),
+      this.onTap,
+      this.color,
+      this.borderColor});
 
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -118,26 +138,30 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = DecoratedBox(
+    final filled = color != null && color != AppColors.surface;
+    return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: AppColors.softShadow,
+        borderRadius: BorderRadius.circular(Radii.lg),
+        boxShadow: filled ? null : AppColors.softShadow,
       ),
       child: Material(
         color: color ?? AppColors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(Radii.lg),
           side: BorderSide(color: borderColor ?? AppColors.border),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
+        child: InkWell(
+          onTap: onTap,
+          hoverColor: AppColors.surfaceMuted.withValues(alpha: 0.6),
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
-    return card;
   }
 }
 
-/// Small rounded tile with a big number: "12 Upcoming".
+/// Metric tile: label, big number, optional icon.
 class StatTile extends StatelessWidget {
   const StatTile({super.key, required this.value, required this.label, this.icon, this.color});
 
@@ -148,23 +172,36 @@ class StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
     return AppCard(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+      padding: const EdgeInsets.all(14),
       child: Column(
-        crossAxisAlignment: icon == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[Icon(icon, size: 20, color: color ?? AppColors.primary), const SizedBox(height: 8)],
+          Row(
+            children: [
+              Expanded(
+                child: Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.labelMedium?.copyWith(color: AppColors.textMuted)),
+              ),
+              if (icon != null) Icon(icon, size: 16, color: color ?? AppColors.textSubtle),
+            ],
+          ),
+          const SizedBox(height: Space.sm),
           Text(value,
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: color ?? AppColors.text)),
-          const SizedBox(height: 2),
-          Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.headlineSmall?.copyWith(fontSize: 22, color: color ?? AppColors.text, letterSpacing: -0.4)),
         ],
       ),
     );
   }
 }
 
-/// Pill-shaped choice chip used for tabs and filters.
+/// Filter / segment chip.
 class PillChip extends StatelessWidget {
   const PillChip({super.key, required this.label, required this.selected, required this.onTap});
 
@@ -174,22 +211,21 @@ class PillChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: selected ? AppColors.primary : AppColors.border),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: selected ? Colors.white : AppColors.text,
+    return Material(
+      color: selected ? AppColors.text : AppColors.surface,
+      shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.text : AppColors.borderStrong)),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: selected ? Colors.white : AppColors.text,
+            ),
           ),
         ),
       ),
@@ -207,53 +243,62 @@ class PillTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (var i = 0; i < labels.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: PillChip(label: labels[i], selected: i == index, onTap: () => onChanged(i)),
-            ),
-        ],
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (var i = 0; i < labels.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: PillChip(label: labels[i], selected: i == index, onTap: () => onChanged(i)),
+              ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Square photo, or a coloured paw tile when there is no photo.
+/// Square photo, or a neutral icon tile when there is no photo.
 class PhotoTile extends StatelessWidget {
-  const PhotoTile({super.key, this.url, this.size = 64, this.seed = 0, this.icon = Icons.pets});
+  const PhotoTile({super.key, this.url, this.size = 64, this.seed = 0, this.icon = PhosphorIconsRegular.pawPrint});
 
   final String? url;
   final double size;
   final int seed;
   final IconData icon;
 
-  static const _bgs = [Color(0xFFDCEFEA), Color(0xFFFCE7DA), Color(0xFFE1E5F7), Color(0xFFF3E6F5)];
-  static const _fgs = [AppColors.primary, AppColors.accent, Color(0xFF3B4A8C), Color(0xFF8A4C9A)];
-
   @override
   Widget build(BuildContext context) {
-    final i = seed.abs() % _bgs.length;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(size * 0.22),
+      borderRadius: BorderRadius.circular(size * 0.24),
       child: SizedBox(
         width: size,
         height: size,
         child: url != null && url!.isNotEmpty
-            ? Image.network(url!, fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => _fallback(i))
-            : _fallback(i),
+            ? Image.network(url!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _fallback())
+            : _fallback(),
       ),
     );
   }
 
-  Widget _fallback(int i) => ColoredBox(
-        color: _bgs[i],
-        child: Icon(icon, color: _fgs[i], size: size * 0.5),
+  Widget _fallback() => ColoredBox(
+        color: AppColors.primaryLight,
+        child: Icon(icon, color: AppColors.primaryText, size: size * 0.42),
       );
+}
+
+/// One-line button text that shrinks on narrow phones instead of breaking mid-word.
+class FitLabel extends StatelessWidget {
+  const FitLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, softWrap: false));
 }
 
 /// Bottom bar with a total on the left and a button on the right.
@@ -274,16 +319,28 @@ class TotalBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(caption, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
-              Text(total, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-            ],
+          Expanded(
+            flex: 2,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                // Shrinks rather than cuts off: the price must always be readable.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(total,
+                      maxLines: 1,
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
+                ),
+              ],
+            ),
           ),
           const SizedBox(width: 16),
-          Expanded(child: button),
+          Expanded(flex: 3, child: button),
         ],
       ),
     );
@@ -338,14 +395,14 @@ class StepProgress extends StatelessWidget {
           borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
             value: step / of,
-            minHeight: 5,
-            backgroundColor: AppColors.border,
+            minHeight: 6,
+            backgroundColor: AppColors.surfaceMuted,
             color: AppColors.primary,
           ),
         ),
         const SizedBox(height: 8),
         Text('Step $step of $of  ·  $label',
-            style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textMuted)),
       ],
     );
   }
@@ -363,4 +420,61 @@ Future<bool> runWithSnack(WidgetRef ref, BuildContext context, Future<void> Func
     messenger.showSnackBar(SnackBar(content: Text(authErrorMessage(e))));
     return false;
   }
+}
+
+/// Quiet centred spinner for loading screens and lists.
+class LoadingView extends StatelessWidget {
+  const LoadingView({super.key, this.label});
+
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)),
+          if (label != null) ...[
+            const SizedBox(height: Space.md),
+            Text(label!, style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Small uppercase label above groups of content ("ACCOUNT", "TODAY").
+class Eyebrow extends StatelessWidget {
+  const Eyebrow(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text.toUpperCase(),
+        style:
+            const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.8, color: AppColors.textSubtle),
+      );
+}
+
+/// Square icon tile used at the top of single-purpose screens
+/// (reset password, email sent, link expired). [fg] sets the tone.
+class IconTile extends StatelessWidget {
+  const IconTile(this.icon,
+      {super.key, this.fg = AppColors.primaryText, this.bg = AppColors.primaryLight, this.size = 56});
+
+  final IconData icon;
+  final Color fg;
+  final Color bg;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Radii.lg)),
+        child: Icon(icon, size: size * 0.46, color: fg),
+      );
 }

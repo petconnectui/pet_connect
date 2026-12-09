@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
@@ -83,15 +84,15 @@ class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
                 crossAxisSpacing: 10,
                 childAspectRatio: 1.8,
                 children: [
-                  StatTile(value: '${inRange.length}', label: 'Total', icon: Icons.receipt_long_outlined),
+                  StatTile(value: '${inRange.length}', label: 'Total', icon: PhosphorIconsRegular.receipt),
                   StatTile(
                     value: '${count(BookingStatus.completed)}',
                     label: 'Completed',
-                    icon: Icons.check_circle_outline,
+                    icon: PhosphorIconsRegular.checkCircle,
                     color: AppColors.success,
                   ),
-                  StatTile(value: '$pending', label: 'Pending', icon: Icons.hourglass_top, color: AppColors.accent),
-                  StatTile(value: '$cancelled', label: 'Cancelled', icon: Icons.cancel_outlined, color: AppColors.danger),
+                  StatTile(value: '$pending', label: 'Pending', icon: PhosphorIconsRegular.hourglassHigh, color: AppColors.warning),
+                  StatTile(value: '$cancelled', label: 'Cancelled', icon: PhosphorIconsRegular.xCircle, color: AppColors.danger),
                 ],
               ),
               const SizedBox(height: 10),
@@ -159,21 +160,20 @@ class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
               ),
               const SectionHeader(title: 'Settings'),
               SettingsTile(
-                icon: Icons.support_agent_rounded,
+                icon: PhosphorIconsRegular.headset,
                 label: 'Account help requests',
                 onTap: () => context.push(Routes.adminHelp),
               ),
               SettingsTile(
-                icon: Icons.notifications_none,
+                icon: PhosphorIconsRegular.bell,
                 label: 'Notifications',
                 trailing: Switch(
                   value: _notifications,
-                  activeThumbColor: AppColors.primary,
                   onChanged: (v) => setState(() => _notifications = v),
                 ),
               ),
               SettingsTile(
-                icon: Icons.lock_outline,
+                icon: PhosphorIconsRegular.lock,
                 label: 'Account & security',
                 onTap: () async {
                   if (user == null) return;
@@ -186,7 +186,7 @@ class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
                 },
               ),
               SettingsTile(
-                icon: Icons.logout,
+                icon: PhosphorIconsRegular.signOut,
                 label: 'Log out',
                 color: AppColors.danger,
                 onTap: () => confirmLogout(context, ref),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
@@ -55,7 +56,7 @@ class _ProvidersManagementScreenState extends ConsumerState<ProvidersManagementS
                   const SizedBox(width: 10),
                   Expanded(child: StatTile(value: '$verified', label: 'Verified')),
                   const SizedBox(width: 10),
-                  Expanded(child: StatTile(value: '$pending', label: 'Pending', color: AppColors.accent)),
+                  Expanded(child: StatTile(value: '$pending', label: 'Pending', color: AppColors.warning)),
                 ],
               ),
               const SizedBox(height: 14),
@@ -65,7 +66,7 @@ class _ProvidersManagementScreenState extends ConsumerState<ProvidersManagementS
                 onChanged: (i) => setState(() => _tab = i),
               ),
               const SizedBox(height: 12),
-              if (list.isEmpty) const EmptyState(icon: Icons.storefront_outlined, title: 'No providers'),
+              if (list.isEmpty) const EmptyState(icon: PhosphorIconsRegular.storefront, title: 'No providers'),
               for (final p in list)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -93,7 +94,7 @@ class _ProvidersManagementScreenState extends ConsumerState<ProvidersManagementS
                                   GestureDetector(
                                     onTap: () => context.push(Routes.verifyProvider(p.id)),
                                     child: const Text('View details',
-                                        style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 13)),
+                                        style: TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.w600, fontSize: 13)),
                                   ),
                                   const SizedBox(width: 16),
                                   GestureDetector(
