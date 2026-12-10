@@ -15,7 +15,7 @@ This is NOT a greenfield rebuild. Do not replace the project or initialize a new
 Update the UI of the existing app in this folder. Preserve its working Supabase backend, authentication, routing, state management, booking logic, provider data, role permissions, messaging and admin functions.
 Do not create a second app, second Supabase project, replacement database or duplicate backend.
 Do not rewrite working business logic just to change appearance.
-Do not run supabase/schema.sql blindly: inspect it first. It contains DROP TABLE statements and can destroy data. Never execute destructive SQL or reset production data as part of a UI redesign.
+Do not run supabase/schema.sql blindly: inspect it first. It contains DROP TABLE statements and can destroy data. Never execute destructive SQL or reset production data as part of UI work.
 Do not expose service-role credentials or commit secrets.
 
 ## Reference-image rule
