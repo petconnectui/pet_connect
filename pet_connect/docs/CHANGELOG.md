@@ -1,4 +1,4 @@
-# Redesign changelog
+# Changelog
 
 ## Map and location (2026-12-10)
 
@@ -40,7 +40,7 @@ Still not saved (needs a decision): favourites and the notification switch.
 ## Phases 0 to 2 (2026-12-10)
 
 Not changed: `supabase/`, `lib/services/`, `lib/models/`, `lib/app/router.dart`.
-A full copy from before the redesign is in `../_backup/`.
+A full copy from before the UI update is in `../_backup/`.
 
 ### Phase 0: assets
 - `pubspec.yaml`: added `flutter_svg`; listed each `assets/pet_connector` sub-folder (before, only its README was bundled).

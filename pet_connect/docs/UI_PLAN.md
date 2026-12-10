@@ -1,4 +1,4 @@
-# PetConnect UI/UX redesign
+# PetConnect UI/UX plan
 
 ## 1. Audit (before)
 

@@ -1,10 +1,10 @@
-# PET CONNECTOR — EXISTING FLUTTER PROJECT UI REDESIGN
+# PET CONNECTOR — EXISTING FLUTTER PROJECT UI
 
 You are working inside the supplied existing Pet Connector Flutter project folder.
 This is NOT a greenfield rebuild. Do not replace the project or initialize a new app.
 
 ## First inspect the project
-- Read README.md, docs/REDESIGN_PLAN.md, docs/TEST_REPORT.md and TEAM_WORKFLOW.md.
+- Read README.md, docs/UI_PLAN.md, docs/TEST_REPORT.md and TEAM_WORKFLOW.md.
 - Inspect pubspec.yaml, lib/app, lib/features, lib/core, lib/services, lib/models and supabase/schema.sql.
 - The current frontend is Flutter/Dart, uses Riverpod, go_router, Phosphor icons and Supabase.
 - The current app already has owner, provider and admin routes and real feature screens.
@@ -12,7 +12,7 @@ This is NOT a greenfield rebuild. Do not replace the project or initialize a new
 - Identify current screens and actual route names before editing.
 
 ## Non-negotiable scope
-Redesign the existing app in this folder. Preserve its working Supabase backend, authentication, routing, state management, booking logic, provider data, role permissions, messaging and admin functions.
+Update the UI of the existing app in this folder. Preserve its working Supabase backend, authentication, routing, state management, booking logic, provider data, role permissions, messaging and admin functions.
 Do not create a second app, second Supabase project, replacement database or duplicate backend.
 Do not rewrite working business logic just to change appearance.
 Do not run supabase/schema.sql blindly: inspect it first. It contains DROP TABLE statements and can destroy data. Never execute destructive SQL or reset production data as part of a UI redesign.
@@ -65,8 +65,8 @@ The code may contain additional screens such as My Pets, profile, forgot-passwor
 ## Implementation approach
 1. Create a backup/branch before edits.
 2. Audit and map every existing route to its screen and data provider.
-3. Establish shared Flutter theme tokens and reusable components before individual screen redesign.
-4. Redesign owner screens, then provider screens, then admin screens.
+3. Establish shared Flutter theme tokens and reusable components before individual screens.
+4. Update owner screens, then provider screens, then admin screens.
 5. Keep the existing Riverpod providers, Supabase calls, models, validators and route names wherever possible.
 6. Use actual loading, empty, error and populated states. Do not replace live data with hardcoded demo content.
 7. Ensure all controls have real actions and all navigation works.
