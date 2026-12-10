@@ -154,8 +154,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             children: [
               const TextSpan(text: 'If an account exists for '),
               TextSpan(
-                  text: _email.text.trim(),
-                  style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.w600)),
+                  text: _email.text.trim(), style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.w600)),
               const TextSpan(text: ", we've sent a password reset link to it."),
             ],
           ),

@@ -203,9 +203,7 @@ class _PortalLoginFormState extends ConsumerState<_PortalLoginForm> {
       messenger.showSnackBar(SnackBar(
         content: Text(e.toString()),
         duration: const Duration(seconds: 6),
-        action: other == null
-            ? null
-            : SnackBarAction(label: 'Switch', onPressed: () => widget.onSwitch(other)),
+        action: other == null ? null : SnackBarAction(label: 'Switch', onPressed: () => widget.onSwitch(other)),
       ));
     } on AuthException catch (e) {
       if (e.message.toLowerCase().contains('invalid login')) {
@@ -309,17 +307,19 @@ class _PortalLoginFormState extends ConsumerState<_PortalLoginForm> {
             const SizedBox(height: 18),
             GoogleSignInButton(portal: widget.portal),
             const SizedBox(height: 20),
-            Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(_isOwner ? "Don't have an account?" : 'New service provider?',
-                    style: const TextStyle(color: AppColors.textMuted)),
-                TextButton(
-                  onPressed: () => context.push(Routes.register, extra: widget.portal),
-                  child: Text(_isOwner ? 'Create account' : 'Create a $label account'),
-                ),
-              ],
+            Center(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(_isOwner ? "Don't have an account?" : 'New service provider?',
+                      style: const TextStyle(color: AppColors.textMuted)),
+                  TextButton(
+                    onPressed: () => context.push(Routes.register, extra: widget.portal),
+                    child: Text(_isOwner ? 'Create account' : 'Create a $label account'),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -355,12 +355,16 @@ class _RoleToggle extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: selected ? AppColors.border : Colors.transparent),
               ),
-              child: Text(
-                p.label,
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                  color: selected ? AppColors.text : AppColors.textMuted,
+              padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  p.label,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                    color: selected ? AppColors.text : AppColors.textMuted,
+                  ),
                 ),
               ),
             ),

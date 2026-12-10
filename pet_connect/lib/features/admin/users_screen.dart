@@ -59,10 +59,12 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final myId = ref.watch(appUserProvider).valueOrNull?.id;
     return Scaffold(
       appBar: AppBar(title: const Text('Users'), automaticallyImplyLeading: false),
       body: AsyncView(
         value: ref.watch(allUsersProvider),
+        onRetry: () => ref.invalidate(allUsersProvider),
         builder: (all) {
           var list = switch (_tab) {
             1 => all.where((u) => u.role == UserRole.owner).toList(),
@@ -97,7 +99,10 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
               ),
               Expanded(
                 child: list.isEmpty
-                    ? const EmptyState(icon: PhosphorIconsRegular.users, title: 'No users')
+                    ? const EmptyState(
+                        icon: PhosphorIconsRegular.users,
+                        title: 'No users found',
+                        message: 'Try another search or tab.')
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                         itemCount: list.length,
@@ -105,7 +110,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                         itemBuilder: (_, i) {
                           final u = list[i];
                           return AppCard(
-                            onTap: () => _manage(u),
+                            onTap: u.id == myId ? null : () => _manage(u), // admins cannot block themselves
                             child: Row(
                               children: [
                                 InitialAvatar(name: u.name.isEmpty ? u.email : u.name),
@@ -116,15 +121,24 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                                     children: [
                                       Text(u.name.isEmpty ? u.email : u.name,
                                           style: const TextStyle(fontWeight: FontWeight.w700)),
+                                      if (u.name.isNotEmpty && u.email.isNotEmpty)
+                                        Text(u.email,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
                                       Text(
                                         '${_roleLabel(u.role)}${u.createdAt != null ? ' · joined ${Fmt.shortDate(u.createdAt!.toLocal())}' : ''}',
-                                        style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                                        style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
                                       ),
                                     ],
                                   ),
                                 ),
                                 u.isBlocked ? StatusChip.danger('Blocked') : StatusChip.success('Active'),
-                                const Icon(PhosphorIconsRegular.caretRight, color: AppColors.textMuted),
+                                if (u.id != myId) ...[
+                                  const SizedBox(width: Space.xs),
+                                  Icon(u.isBlocked ? PhosphorIconsRegular.lockOpen : PhosphorIconsRegular.prohibit,
+                                      size: 18, color: AppColors.textMuted),
+                                ],
                               ],
                             ),
                           );

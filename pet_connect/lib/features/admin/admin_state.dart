@@ -54,6 +54,5 @@ final helpRequestsProvider = StreamProvider.autoDispose<List<HelpRequest>>(
       .map((rows) => rows.map(HelpRequest.fromMap).toList()),
 );
 
-Future<void> setHelpRequestDone(String id, bool done) => Supabase.instance.client
-    .from('account_help_requests')
-    .update({'status': done ? 'done' : 'open'}).eq('id', id);
+Future<void> setHelpRequestDone(String id, bool done) =>
+    Supabase.instance.client.from('account_help_requests').update({'status': done ? 'done' : 'open'}).eq('id', id);

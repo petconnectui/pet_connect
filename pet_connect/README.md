@@ -5,10 +5,14 @@ Trusted pet care, all in one place. University project built with Flutter and Su
 | Role | What they can do |
 | --- | --- |
 | **Pet owner** | Find verified providers on a list or map, get directions, book and reschedule visits, chat, check in with a QR code, leave reviews |
-| **Service provider** | Register a business, set its map location, manage services, hours and requests, scan check-in codes, see customers and earnings |
+| **Service provider** | Register a business, set its map location, manage services, hours and requests, scan check-in codes, see customers and earnings, message owners |
 | **Admin** | Verify providers, block users, suspend businesses, answer account help requests, see reports |
 
 ![Finding and booking care](docs/screenshots/find_and_book.png)
+
+![Provider dashboard, bookings, schedule and business page](docs/screenshots/provider.png)
+
+![Admin overview, providers, review and reports](docs/screenshots/admin.png)
 
 ## Quick start
 

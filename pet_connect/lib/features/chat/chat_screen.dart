@@ -64,9 +64,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         : (chat == null ? null : ref.watch(providerBookingsProvider(chat.providerId)).valueOrNull);
     final pinned = chat == null
         ? null
-        : bookings
-            ?.where((b) => b.providerId == chat.providerId && b.ownerId == chat.ownerId)
-            .firstOrNull;
+        : bookings?.where((b) => b.providerId == chat.providerId && b.ownerId == chat.ownerId).firstOrNull;
 
     ref.listen(_messagesProvider(chatId), (_, __) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -85,6 +83,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         actions: [
           if (phone != null && phone.isNotEmpty)
             IconButton(
+              tooltip: 'Call $title',
               icon: const Icon(PhosphorIconsRegular.phone),
               onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone.replaceAll(' ', ''))),
             ),
@@ -116,8 +115,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           Expanded(
             child: AsyncView(
               value: messages,
+              onRetry: () => ref.invalidate(_messagesProvider(chatId)),
               builder: (list) => list.isEmpty
-                  ? const EmptyState(icon: PhosphorIconsRegular.handWaving, title: 'Say hello!')
+                  ? EmptyState(
+                      icon: PhosphorIconsRegular.handWaving,
+                      illustration: AppArt.noMessages,
+                      title: 'Start the conversation',
+                      message: chat == null ? null : 'Send $title a message about a visit or a question.',
+                    )
                   : ListView.builder(
                       controller: _scroll,
                       padding: const EdgeInsets.all(16),
@@ -178,8 +183,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     color: AppColors.primary,
                     shape: const CircleBorder(),
                     child: IconButton(
+                      tooltip: 'Send',
                       icon: const Icon(PhosphorIconsRegular.paperPlaneRight, color: AppColors.onPrimary),
-                      onPressed: _send,
+                      onPressed: _sending ? null : _send,
                     ),
                   ),
                 ],
@@ -203,7 +209,7 @@ class _Bubble extends StatelessWidget {
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.72),
+        constraints: BoxConstraints(maxWidth: (MediaQuery.sizeOf(context).width * 0.75).clamp(0, 480)),
         margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
@@ -222,7 +228,7 @@ class _Bubble extends StatelessWidget {
             Text(message.text, style: TextStyle(color: mine ? AppColors.onPrimary : AppColors.text)),
             if (message.sentAt != null)
               Text(Fmt.hm(message.sentAt!),
-                  style: TextStyle(fontSize: 10, color: mine ? AppColors.onPrimary : AppColors.textMuted)),
+                  style: TextStyle(fontSize: 11, color: mine ? AppColors.onPrimary : AppColors.textMuted)),
           ],
         ),
       ),

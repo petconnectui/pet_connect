@@ -11,7 +11,8 @@ flutter test
 | `login_screen_test.dart` | Owner and provider login, wrong-tab handling, lock countdown |
 | `booking_alerts_test.dart` | In-app booking notifications |
 | `owner_home_test.dart` | Home with data, without data and on errors |
-| `owner_flow_test.dart` | Profile to booking request, filters, chat, rescheduling |
+| `owner_flow_test.dart` | Profile to booking request, filters, chat, rescheduling, taken slots, favourites |
+| `provider_admin_test.dart` | Provider bookings and services, admin approvals, users and error states |
 | `location_test.dart` | Map, distance order, directions, setting a business location |
 | `widget_test.dart` | Form validation, models and formatting |
 

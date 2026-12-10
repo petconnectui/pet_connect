@@ -6,7 +6,9 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
+import '../../core/utils/device_prefs.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/profile_widgets.dart';
 import '../../models/booking.dart';
@@ -25,7 +27,6 @@ class ReportsSettingsScreen extends ConsumerStatefulWidget {
 
 class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
   int _range = 2; // Today, This week, This month
-  bool _notifications = true;
 
   bool _inRange(Booking b) {
     final now = DateTime.now();
@@ -46,14 +47,13 @@ class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
       appBar: AppBar(title: const Text('Reports'), automaticallyImplyLeading: false),
       body: AsyncView(
         value: all,
+        onRetry: () => ref.invalidate(allBookingsProvider),
         builder: (bookings) {
           final inRange = bookings.where(_inRange).toList();
           int count(BookingStatus s) => inRange.where((b) => b.status == s).length;
           final pending = count(BookingStatus.pending) + count(BookingStatus.accepted) + count(BookingStatus.checkedIn);
           final cancelled = count(BookingStatus.cancelled) + count(BookingStatus.declined);
-          final revenue = inRange
-              .where((b) => b.status == BookingStatus.completed)
-              .fold<int>(0, (s, b) => s + b.price);
+          final revenue = inRange.where((b) => b.status == BookingStatus.completed).fold<int>(0, (s, b) => s + b.price);
 
           // Bookings per month, last 6 months.
           final now = DateTime.now();
@@ -65,7 +65,7 @@ class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
                 return c.year == m.year && c.month == m.month;
               }).length,
           ];
-          final maxY = (perMonth.fold<int>(0, (a, b) => a > b ? a : b) + 1).toDouble();
+          final maxY = (perMonth.fold<int>(0, (a, b) => a > b ? a : b) * 1.2 + 1);
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -76,30 +76,35 @@ class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
                 onChanged: (i) => setState(() => _range = i),
               ),
               const SizedBox(height: 14),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                childAspectRatio: 1.8,
+              ColumnsWrap(
+                minWidth: 140,
+                maxColumns: 4,
                 children: [
-                  StatTile(value: '${inRange.length}', label: 'Total', icon: PhosphorIconsRegular.receipt),
+                  StatTile(value: '${inRange.length}', label: 'Bookings', icon: PhosphorIconsRegular.receipt),
                   StatTile(
                     value: '${count(BookingStatus.completed)}',
                     label: 'Completed',
                     icon: PhosphorIconsRegular.checkCircle,
                     color: AppColors.success,
                   ),
-                  StatTile(value: '$pending', label: 'Pending', icon: PhosphorIconsRegular.hourglassHigh, color: AppColors.warning),
-                  StatTile(value: '$cancelled', label: 'Cancelled', icon: PhosphorIconsRegular.xCircle, color: AppColors.danger),
+                  StatTile(
+                      value: '$pending',
+                      label: 'In progress',
+                      icon: PhosphorIconsRegular.hourglassHigh,
+                      color: AppColors.warning),
+                  StatTile(
+                      value: '$cancelled',
+                      label: 'Cancelled',
+                      icon: PhosphorIconsRegular.xCircle,
+                      color: AppColors.danger),
                 ],
               ),
               const SizedBox(height: 10),
               AppCard(
                 child: Row(
                   children: [
-                    const Expanded(child: Text('Completed value', style: TextStyle(color: AppColors.textMuted))),
+                    const Expanded(
+                        child: Text('Value of completed bookings', style: TextStyle(color: AppColors.textMuted))),
                     Text(Fmt.tk(revenue), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                   ],
                 ),
@@ -110,7 +115,7 @@ class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Monthly bookings', style: TextStyle(fontWeight: FontWeight.w700)),
+                    const Text('Bookings per month', style: TextStyle(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 16),
                     SizedBox(
                       height: 170,
@@ -136,10 +141,24 @@ class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
                               ),
                             ),
                           ),
+                          // Each bar shows its number on top.
+                          barTouchData: BarTouchData(
+                            enabled: false,
+                            touchTooltipData: BarTouchTooltipData(
+                              getTooltipColor: (_) => Colors.transparent,
+                              tooltipPadding: EdgeInsets.zero,
+                              tooltipMargin: 4,
+                              getTooltipItem: (_, __, rod, ___) => BarTooltipItem(
+                                '${rod.toY.round()}',
+                                const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMuted),
+                              ),
+                            ),
+                          ),
                           barGroups: [
                             for (var i = 0; i < months.length; i++)
                               BarChartGroupData(
                                 x: i,
+                                showingTooltipIndicators: const [0],
                                 barRods: [
                                   BarChartRodData(
                                     toY: perMonth[i].toDouble(),
@@ -159,38 +178,41 @@ class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
                 ),
               ),
               const SectionHeader(title: 'Settings'),
-              SettingsTile(
-                icon: PhosphorIconsRegular.headset,
-                label: 'Account help requests',
-                onTap: () => context.push(Routes.adminHelp),
-              ),
-              SettingsTile(
-                icon: PhosphorIconsRegular.bell,
-                label: 'Notifications',
-                trailing: Switch(
-                  value: _notifications,
-                  onChanged: (v) => setState(() => _notifications = v),
+              SettingsGroup(children: [
+                SettingsRow(
+                  icon: PhosphorIconsRegular.headset,
+                  label: 'Account help requests',
+                  onTap: () => context.push(Routes.adminHelp),
                 ),
-              ),
-              SettingsTile(
-                icon: PhosphorIconsRegular.lock,
-                label: 'Account & security',
-                onTap: () async {
-                  if (user == null) return;
-                  await runWithSnack(
-                    ref,
-                    context,
-                    () => ref.read(authServiceProvider).sendPasswordReset(user.email),
-                    success: 'Password reset email sent to ${user.email}',
-                  );
-                },
-              ),
-              SettingsTile(
-                icon: PhosphorIconsRegular.signOut,
-                label: 'Log out',
-                color: AppColors.danger,
-                onTap: () => confirmLogout(context, ref),
-              ),
+                SettingsRow(
+                  icon: PhosphorIconsRegular.bell,
+                  label: 'Notifications',
+                  trailing: Switch(
+                    value: ref.watch(alertsEnabledProvider),
+                    onChanged: (v) => ref.read(alertsEnabledProvider.notifier).set(v),
+                  ),
+                ),
+                SettingsRow(
+                  icon: PhosphorIconsRegular.lock,
+                  label: 'Change password by email',
+                  onTap: () async {
+                    if (user == null) return;
+                    await runWithSnack(
+                      ref,
+                      context,
+                      () => ref.read(authServiceProvider).sendPasswordReset(user.email),
+                      success: 'Password reset email sent to ${user.email}',
+                    );
+                  },
+                ),
+                SettingsRow(
+                  icon: PhosphorIconsRegular.signOut,
+                  label: 'Log out',
+                  color: AppColors.danger,
+                  trailing: const SizedBox.shrink(),
+                  onTap: () => confirmLogout(context, ref),
+                ),
+              ]),
             ],
           );
         },

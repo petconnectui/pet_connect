@@ -27,6 +27,7 @@ class _AccountHelpScreenState extends ConsumerState<AccountHelpScreen> {
       appBar: AppBar(title: const Text('Account help')),
       body: AsyncView(
         value: ref.watch(helpRequestsProvider),
+        onRetry: () => ref.invalidate(helpRequestsProvider),
         builder: (all) {
           final list = all.where((r) => _tab == 0 ? r.open : !r.open).toList();
           return ListView(
@@ -68,13 +69,13 @@ class _AccountHelpScreenState extends ConsumerState<AccountHelpScreen> {
                         if (r.createdAt != null) ...[
                           const SizedBox(height: 6),
                           Text(DateFormat('d MMM, h:mm a').format(r.createdAt!.toLocal()),
-                              style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                              style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
                         ],
                         const SizedBox(height: 10),
                         Row(
                           children: [
                             OutlinedButton.icon(
-                              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
+                              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
                               onPressed: () => launchUrl(Uri(scheme: 'tel', path: r.phone.replaceAll(' ', ''))),
                               icon: const Icon(PhosphorIconsRegular.phone, size: 18),
                               label: const Text('Call'),
@@ -82,7 +83,7 @@ class _AccountHelpScreenState extends ConsumerState<AccountHelpScreen> {
                             const SizedBox(width: 10),
                             Expanded(
                               child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(minimumSize: const Size(0, 40)),
+                                style: ElevatedButton.styleFrom(minimumSize: const Size(0, 44)),
                                 onPressed: () => runWithSnack(
                                   ref,
                                   context,
@@ -102,7 +103,7 @@ class _AccountHelpScreenState extends ConsumerState<AccountHelpScreen> {
               const Text(
                 'Tip: find the person in the Users tab by name, check it is really them on the phone, '
                 'then tell them their email. They can use "Forgot password?" after that.',
-                style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                style: TextStyle(fontSize: 13, color: AppColors.textMuted),
               ),
             ],
           );

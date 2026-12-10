@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../../core/utils/device_prefs.dart';
 import '../../models/pet.dart';
 import '../../models/pet_service.dart';
 import '../../models/provider_profile.dart';
@@ -79,6 +80,7 @@ class ProviderFilter {
     this.maxKm = 25,
     this.minRating = 0,
     this.availableToday = false,
+    this.favouritesOnly = false,
     this.search = '',
   });
 
@@ -86,6 +88,7 @@ class ProviderFilter {
   final double maxKm;
   final double minRating;
   final bool availableToday;
+  final bool favouritesOnly;
   final String search;
 
   ProviderFilter copyWith({
@@ -93,6 +96,7 @@ class ProviderFilter {
     double? maxKm,
     double? minRating,
     bool? availableToday,
+    bool? favouritesOnly,
     String? search,
   }) =>
       ProviderFilter(
@@ -100,6 +104,7 @@ class ProviderFilter {
         maxKm: maxKm ?? this.maxKm,
         minRating: minRating ?? this.minRating,
         availableToday: availableToday ?? this.availableToday,
+        favouritesOnly: favouritesOnly ?? this.favouritesOnly,
         search: search ?? this.search,
       );
 
@@ -130,8 +135,12 @@ final providerFilterProvider = StateProvider<ProviderFilter>((ref) => const Prov
 final filteredProvidersProvider = Provider.autoDispose<AsyncValue<List<ProviderProfile>>>((ref) {
   final providers = ref.watch(verifiedProvidersProvider);
   final filter = ref.watch(providerFilterProvider);
+  final favourites = filter.favouritesOnly ? ref.watch(favouritesProvider) : null;
   final me = ref.watch(myLocationProvider).valueOrNull;
-  return providers.whenData((list) => nearestFirst(filter.apply(list, me), me));
+  return providers.whenData((list) {
+    final shown = filter.apply(list, me);
+    return nearestFirst(favourites == null ? shown : shown.where((p) => favourites.contains(p.id)).toList(), me);
+  });
 });
 
 // ------------------------------------------------------------------ booking draft (11 -> 14)

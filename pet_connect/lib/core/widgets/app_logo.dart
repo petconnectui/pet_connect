@@ -7,7 +7,8 @@ import 'playful.dart';
 /// PetConnect mark: the paw mark inside a soft rounded square.
 /// Set [showName] for the wordmark. Put your own logo at assets/images/app_logo.png.
 class AppLogo extends StatelessWidget {
-  const AppLogo({super.key, this.size = 48, this.showName = false, this.nameSize = 20, this.light = false, this.onTint = false});
+  const AppLogo(
+      {super.key, this.size = 48, this.showName = false, this.nameSize = 20, this.light = false, this.onTint = false});
 
   final double size;
   final bool showName;

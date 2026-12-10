@@ -38,16 +38,21 @@ class _BrandingEditorState extends ConsumerState<_BrandingEditor> {
     await runWithSnack(ref, context, () async {
       final url = await ref.read(storageServiceProvider).uploadMedia(file, folder: 'brand');
       final db = ref.read(databaseServiceProvider);
-      await db.updateProvider(p.id, switch (what) {
-        'logo' => {'logo_url': url},
-        'cover' => {'cover_url': url},
-        _ => {'gallery': [...p.gallery, url]},
-      });
-    }, success: switch (what) {
-      'logo' => 'Logo updated',
-      'cover' => 'Cover updated',
-      _ => 'Photo added',
-    });
+      await db.updateProvider(
+          p.id,
+          switch (what) {
+            'logo' => {'logo_url': url},
+            'cover' => {'cover_url': url},
+            _ => {
+                'gallery': [...p.gallery, url]
+              },
+          });
+    },
+        success: switch (what) {
+          'logo' => 'Logo updated',
+          'cover' => 'Cover updated',
+          _ => 'Photo added',
+        });
     if (mounted) setState(() => _busy = null);
   }
 

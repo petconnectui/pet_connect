@@ -5,9 +5,11 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
+import '../../app/routes.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
-import '../../core/widgets/initial_avatar.dart';
+import '../../core/widgets/location_widgets.dart';
+import '../../core/widgets/playful.dart';
 import '../../core/widgets/status_chip.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
@@ -37,16 +39,28 @@ class _VerifyProviderScreenState extends ConsumerState<VerifyProviderScreen> {
   }
 
   Future<void> _set(ProviderProfile p, VerificationStatus status) async {
+    if (status == VerificationStatus.suspended) {
+      final sure = await confirmAction(
+        context,
+        title: p.isVerified ? 'Suspend ${p.businessName}?' : 'Reject ${p.businessName}?',
+        message: 'Owners will not find this business. You can reactivate it later from Providers.',
+        action: p.isVerified ? 'Suspend' : 'Reject',
+      );
+      if (!sure || !mounted) return;
+    }
     setState(() => _busy = true);
     final ok = await runWithSnack(
       ref,
       context,
       () => ref.read(databaseServiceProvider).setProviderVerification(p.id, status),
-      success: status == VerificationStatus.verified ? '${p.businessName} approved' : '${p.businessName} rejected',
+      success: status == VerificationStatus.verified
+          ? '${p.businessName} approved'
+          : '${p.businessName} ${p.isVerified ? 'suspended' : 'rejected'}',
     );
     if (!mounted) return;
     setState(() => _busy = false);
-    if (ok) context.pop();
+    // Opened from a link there is no page to go back to.
+    if (ok) context.canPop() ? context.pop() : context.go(Routes.adminProviders);
   }
 
   @override
@@ -57,6 +71,7 @@ class _VerifyProviderScreenState extends ConsumerState<VerifyProviderScreen> {
       appBar: AppBar(title: const Text('Verify provider')),
       body: AsyncView(
         value: provider,
+        onRetry: () => ref.invalidate(providerByIdProvider(widget.id ?? '')),
         builder: (p) {
           if (p == null) return const EmptyState(icon: PhosphorIconsRegular.storefront, title: 'Provider not found');
           return Column(
@@ -68,7 +83,11 @@ class _VerifyProviderScreenState extends ConsumerState<VerifyProviderScreen> {
                     AppCard(
                       child: Row(
                         children: [
-                          InitialAvatar(name: p.businessName, color: AppColors.primary, size: 46),
+                          LogoBadge(
+                              url: p.avatarUrl,
+                              name: p.businessName,
+                              size: 52,
+                              color: AppColors.category(p.category).fg),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -76,7 +95,7 @@ class _VerifyProviderScreenState extends ConsumerState<VerifyProviderScreen> {
                               children: [
                                 Text(p.businessName, style: const TextStyle(fontWeight: FontWeight.w700)),
                                 Text('Owner: ${p.ownerName}',
-                                    style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                                    style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
                               ],
                             ),
                           ),
@@ -101,6 +120,13 @@ class _VerifyProviderScreenState extends ConsumerState<VerifyProviderScreen> {
                         ],
                       ),
                     ),
+                    if (p.hasLocation) ...[
+                      const SectionHeader(title: 'Map location'),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(Radii.lg),
+                        child: MapPreview(point: p.point, category: p.category),
+                      ),
+                    ],
                     const SectionHeader(title: 'Documents'),
                     for (final (key, label) in _docs)
                       Padding(
@@ -114,12 +140,15 @@ class _VerifyProviderScreenState extends ConsumerState<VerifyProviderScreen> {
                               p.documents[key] != null
                                   ? TextButton(onPressed: () => _open(p.documents[key]!), child: const Text('View'))
                                   : const Text('Not uploaded',
-                                      style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                                      style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
                             ],
                           ),
                         ),
                       ),
                     const SectionHeader(title: 'Checklist'),
+                    if (!p.isVerified)
+                      const Text('Tick all three to approve this provider.',
+                          style: TextStyle(color: AppColors.textMuted)),
                     for (var i = 0; i < _checkLabels.length; i++)
                       CheckboxListTile(
                         contentPadding: EdgeInsets.zero,
@@ -139,8 +168,10 @@ class _VerifyProviderScreenState extends ConsumerState<VerifyProviderScreen> {
                       Expanded(
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
-                          onPressed: _busy ? null : () => _set(p, VerificationStatus.suspended),
-                          child: const Text('Reject'),
+                          onPressed: _busy || p.verified == VerificationStatus.suspended
+                              ? null
+                              : () => _set(p, VerificationStatus.suspended),
+                          child: FitLabel(p.isVerified ? 'Suspend' : 'Reject'),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -150,7 +181,7 @@ class _VerifyProviderScreenState extends ConsumerState<VerifyProviderScreen> {
                           onPressed: _busy || _checks.contains(false) || p.isVerified
                               ? null
                               : () => _set(p, VerificationStatus.verified),
-                          child: Text(p.isVerified ? 'Already verified' : 'Approve provider'),
+                          child: FitLabel(p.isVerified ? 'Already verified' : 'Approve provider'),
                         ),
                       ),
                     ],

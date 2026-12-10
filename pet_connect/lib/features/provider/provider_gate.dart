@@ -20,6 +20,7 @@ class ProviderGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return AsyncView(
       value: ref.watch(myProviderProvider),
+      onRetry: () => ref.invalidate(myProviderProvider),
       builder: (p) => p != null
           ? builder(p)
           : EmptyState(

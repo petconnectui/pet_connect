@@ -15,11 +15,15 @@ class AppPhotos {
   static const goldenRetriever = '$_dir/pets/dogs/golden_retriever.webp';
   static const tabbyCat = '$_dir/pets/cats/tabby_cat.webp';
 
+  static const groomer = '$_dir/people/groomers/dog_groomer.webp';
+  static const vetWithCat = '$_dir/people/veterinarians/vet_with_cat.webp';
+  static const walker = '$_dir/people/walkers/dog_walker_park.webp';
+
   static String category(String c) => switch (c) {
         ProviderCategory.vet => '$_dir/people/veterinarians/vet_with_labrador.webp',
         ProviderCategory.sitting => '$_dir/services/feeding_dog.webp',
         ProviderCategory.daycare => '$_dir/people/owners/owner_playing_with_beagle.webp',
-        _ => '$_dir/people/groomers/dog_groomer.webp',
+        _ => groomer,
       };
 }
 

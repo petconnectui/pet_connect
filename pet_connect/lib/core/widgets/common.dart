@@ -191,10 +191,13 @@ class StatTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Space.sm),
-          Text(value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: t.headlineSmall?.copyWith(fontSize: 22, color: color ?? AppColors.text, letterSpacing: -0.4)),
+          // Shrinks rather than cuts off: "1..." would be a wrong number.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(value,
+                maxLines: 1,
+                style: t.headlineSmall?.copyWith(fontSize: 22, color: color ?? AppColors.text, letterSpacing: -0.4)),
+          ),
         ],
       ),
     );
@@ -203,11 +206,12 @@ class StatTile extends StatelessWidget {
 
 /// Filter / segment chip.
 class PillChip extends StatelessWidget {
-  const PillChip({super.key, required this.label, required this.selected, required this.onTap});
+  const PillChip({super.key, required this.label, required this.selected, required this.onTap, this.icon});
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -219,13 +223,24 @@ class PillChip extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: selected ? Colors.white : AppColors.text,
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 15, color: selected ? Colors.white : AppColors.text),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: selected ? Colors.white : AppColors.text,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -420,6 +435,32 @@ Future<bool> runWithSnack(WidgetRef ref, BuildContext context, Future<void> Func
     messenger.showSnackBar(SnackBar(content: Text(authErrorMessage(e))));
     return false;
   }
+}
+
+/// Asks before something that is hard to undo. Returns true when the user agrees.
+Future<bool> confirmAction(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String action,
+  bool danger = true,
+}) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+        TextButton(
+          style: danger ? TextButton.styleFrom(foregroundColor: AppColors.danger) : null,
+          onPressed: () => Navigator.pop(c, true),
+          child: Text(action),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
 }
 
 /// Quiet centred spinner for loading screens and lists.

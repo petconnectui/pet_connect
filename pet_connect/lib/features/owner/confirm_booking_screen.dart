@@ -11,6 +11,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../models/booking.dart';
 import '../../services/providers.dart';
+import 'book_service_screen.dart' show slotTaken, slotTakenMessage;
 import 'owner_state.dart';
 
 /// Screen 13: Confirm booking (review step).
@@ -32,6 +33,14 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
     if (!d.readyForReview || user == null) return;
     setState(() => _saving = true);
     await runWithSnack(ref, context, () async {
+      if (await slotTaken(ref, d.provider!.id, d.date!, d.time!)) {
+        // Back to the time step, with that time now greyed out.
+        ref.read(bookingDraftProvider.notifier).state = d.copyWith(time: () => null);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(slotTakenMessage(d.time!))));
+        context.pop();
+        return;
+      }
       final booking = await ref.read(databaseServiceProvider).createBooking(Booking(
             ownerName: user.name,
             providerId: d.provider!.id,
@@ -117,8 +126,8 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                 Divider(height: 1),
                 _NoteRow(
                   icon: PhosphorIconsRegular.shieldCheck,
-                  title: 'Free cancellation',
-                  body: 'Up to 4 hours before your visit.',
+                  title: 'Plans can change',
+                  body: 'Reschedule or cancel from My bookings before check-in.',
                 ),
               ],
             ),

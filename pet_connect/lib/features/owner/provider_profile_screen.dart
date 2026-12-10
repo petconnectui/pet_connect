@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
+import '../../core/utils/device_prefs.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
@@ -31,7 +32,6 @@ class ProviderProfileScreen extends ConsumerStatefulWidget {
 
 class _ProviderProfileScreenState extends ConsumerState<ProviderProfileScreen> {
   PetService? _selected;
-  bool _favourite = false;
   bool _openingChat = false;
 
   Future<void> _chat(ProviderProfile p) async {
@@ -56,6 +56,7 @@ class _ProviderProfileScreenState extends ConsumerState<ProviderProfileScreen> {
     final provider = ref.watch(providerByIdProvider(id));
     final services = ref.watch(activeServicesProvider(id));
     final me = ref.watch(myLocationProvider).valueOrNull;
+    final favourite = ref.watch(favouritesProvider).contains(id);
 
     return Scaffold(
       body: AsyncView(
@@ -100,10 +101,10 @@ class _ProviderProfileScreenState extends ConsumerState<ProviderProfileScreen> {
                         iconTheme: const IconThemeData(color: AppColors.text, size: 22),
                         actions: [
                           IconButton(
-                            tooltip: _favourite ? 'Remove favourite' : 'Favourite',
-                            onPressed: () => setState(() => _favourite = !_favourite),
-                            icon: Icon(_favourite ? PhosphorIconsFill.heart : PhosphorIconsRegular.heart,
-                                color: _favourite ? AppColors.danger : AppColors.text),
+                            tooltip: favourite ? 'Remove favourite' : 'Favourite',
+                            onPressed: () => ref.read(favouritesProvider.notifier).toggle(id),
+                            icon: Icon(favourite ? PhosphorIconsFill.heart : PhosphorIconsRegular.heart,
+                                color: favourite ? AppColors.danger : AppColors.text),
                           ),
                           const SizedBox(width: Space.sm),
                         ],

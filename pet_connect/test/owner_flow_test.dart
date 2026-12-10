@@ -10,6 +10,7 @@ import 'package:pet_connect/features/owner/booking_success_screen.dart';
 import 'package:pet_connect/features/owner/choose_service_screen.dart';
 import 'package:pet_connect/features/owner/confirm_booking_screen.dart';
 import 'package:pet_connect/features/owner/filters_screen.dart';
+import 'package:pet_connect/features/owner/find_providers_screen.dart';
 import 'package:pet_connect/features/owner/my_bookings_screen.dart';
 import 'package:pet_connect/features/owner/owner_state.dart';
 import 'package:pet_connect/features/owner/provider_profile_screen.dart';
@@ -21,6 +22,7 @@ import 'package:pet_connect/models/pet_service.dart';
 import 'package:pet_connect/models/provider_profile.dart';
 import 'package:pet_connect/services/database_service.dart';
 import 'package:pet_connect/services/providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _salon = ProviderProfile(
     id: 'p1', userId: 'x', businessName: 'Test Salon', ownerName: 'X', category: 'grooming', phone: '+880 1700');
@@ -49,6 +51,8 @@ Booking _booking(BookingStatus status, {DateTime? date}) => Booking(
 class _FakeDb extends DatabaseService {
   _FakeDb(this.status);
 
+  String bookedTime = '12:00 PM';
+
   final BookingStatus status;
   Booking? created;
   String? chatWith;
@@ -68,7 +72,7 @@ class _FakeDb extends DatabaseService {
   Stream<Booking?> watchBooking(String id) => Stream.value(_booking(status));
   @override
   Future<List<Map<String, dynamic>>> fetchSlots(String providerId, DateTime date) async => [
-        {'time': '12:00 PM', 'status': 'booked'}
+        {'time': bookedTime, 'status': 'booked'}
       ];
   @override
   Future<Booking> createBooking(Booking b) async {
@@ -92,6 +96,8 @@ class _FakeDb extends DatabaseService {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   late ProviderContainer container;
   late _FakeDb db;
 
@@ -114,6 +120,7 @@ void main() {
     GoRoute page(String path, Widget child) => GoRoute(path: path, builder: (_, __) => child);
     final router = GoRouter(initialLocation: start, routes: [
       page('/blank', const Scaffold()),
+      page(Routes.ownerExplore, const FindProvidersScreen()),
       page(Routes.filters, const FiltersScreen()),
       page(Routes.ownerBookings, const MyBookingsScreen()),
       page(Routes.confirmBooking, const ConfirmBookingScreen()),
@@ -205,5 +212,50 @@ void main() {
     await tap(tester, find.text('03:00 PM'));
     await tap(tester, find.text('Save new time'));
     expect(db.rescheduledTo, (tomorrow, '03:00 PM'));
+  });
+
+  testWidgets('a time taken by someone else meanwhile is not booked twice', (tester) async {
+    await pump(tester, Routes.providerProfile('p1'));
+    await tap(tester, find.text('Book service'));
+    await tap(tester, find.text('Continue'));
+    final tomorrow = Fmt.day(DateTime.now()).add(const Duration(days: 1));
+    await tap(tester, find.bySemanticsLabel(Fmt.date(tomorrow)));
+    await tap(tester, find.text('10:30 AM'));
+    await tap(tester, find.text('Review booking'));
+
+    db.bookedTime = '10:30 AM';
+    await tap(tester, find.text('Send booking request'));
+    expect(db.created, isNull);
+    expect(find.textContaining('10:30 AM was just booked'), findsOneWidget);
+    expect(find.text('Step 2 of 3  ·  Date, time and pet'), findsOneWidget);
+    expect(container.read(bookingDraftProvider).time, isNull);
+  });
+
+  testWidgets('rescheduling to a time that was just taken changes nothing', (tester) async {
+    await pump(tester, Routes.ownerBookings);
+    await tap(tester, find.text('Reschedule'));
+    await tap(tester, find.text(Fmt.shortDate(Fmt.day(DateTime.now()).add(const Duration(days: 1)))));
+    await tap(tester, find.text('03:00 PM'));
+    db.bookedTime = '03:00 PM';
+    await tap(tester, find.text('Save new time'));
+    expect(db.rescheduledTo, isNull);
+    expect(find.text('Save new time'), findsOneWidget);
+  });
+
+  testWidgets('favourites are kept on the device and filter Explore', (tester) async {
+    await pump(tester, Routes.providerProfile('p1'));
+    await tap(tester, find.byTooltip('Favourite'));
+    expect(find.byTooltip('Remove favourite'), findsOneWidget);
+    expect((await SharedPreferences.getInstance()).getStringList('favourites_u'), ['p1']);
+
+    // Open the app again: the heart is still there.
+    await pump(tester, Routes.providerProfile('p1'));
+    expect(find.byTooltip('Remove favourite'), findsOneWidget);
+
+    await pump(tester, Routes.ownerExplore);
+    expect(find.text('2 providers'), findsOneWidget);
+    await tap(tester, find.text('Favourites'));
+    expect(find.text('1 provider'), findsOneWidget);
+    expect(find.text('Test Daycare'), findsNothing);
   });
 }

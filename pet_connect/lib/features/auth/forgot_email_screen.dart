@@ -105,11 +105,9 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
         child: IconTile(icon, fg: fg, bg: bg),
       );
 
-  Widget _title(BuildContext context, String text) =>
-      Text(text, style: Theme.of(context).textTheme.headlineSmall);
+  Widget _title(BuildContext context, String text) => Text(text, style: Theme.of(context).textTheme.headlineSmall);
 
-  Widget _muted(String text) =>
-      Text(text, style: const TextStyle(color: AppColors.textMuted, height: 1.4));
+  Widget _muted(String text) => Text(text, style: const TextStyle(color: AppColors.textMuted, height: 1.4));
 
   Widget _phoneView(BuildContext context) => Form(
         key: _phoneKey,

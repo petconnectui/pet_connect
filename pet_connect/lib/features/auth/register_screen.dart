@@ -90,109 +90,109 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
-          child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.xxl),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.portal == LoginPortal.provider
-                      ? 'List your services, take bookings and manage customers in one place.'
-                      : 'Book trusted care and keep every pet\'s details in one place.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
-                ),
-                const SizedBox(height: Space.xl),
-                AppTextField(
-                  label: 'Full name',
-                  hint: 'Enter your full name',
-                  icon: PhosphorIconsRegular.user,
-                  controller: _name,
-                  validator: (v) => Validators.required(v, 'Full name'),
-                ),
-                const SizedBox(height: 14),
-                AppTextField(
-                  label: 'Email',
-                  hint: 'Enter your email',
-                  icon: PhosphorIconsRegular.envelopeSimple,
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: Validators.email,
-                ),
-                const SizedBox(height: 14),
-                AppTextField(
-                  label: 'Phone',
-                  hint: 'Enter your phone number',
-                  icon: PhosphorIconsRegular.phone,
-                  controller: _phone,
-                  keyboardType: TextInputType.phone,
-                  validator: Validators.phone,
-                ),
-                const SizedBox(height: 14),
-                AppTextField(
-                  label: 'Password',
-                  hint: 'Create a password',
-                  icon: PhosphorIconsRegular.lock,
-                  controller: _password,
-                  obscure: true,
-                  validator: Validators.password,
-                ),
-                const SizedBox(height: 14),
-                AppTextField(
-                  label: 'Confirm password',
-                  hint: 'Confirm your password',
-                  icon: PhosphorIconsRegular.lock,
-                  controller: _confirm,
-                  obscure: true,
-                  textInputAction: TextInputAction.done,
-                  validator: (v) => v != _password.text ? 'Passwords do not match' : null,
-                ),
-                const SizedBox(height: 10),
-                Row(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.xxl),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Checkbox(
+                    Text(
+                      widget.portal == LoginPortal.provider
+                          ? 'List your services, take bookings and manage customers in one place.'
+                          : 'Book trusted care and keep every pet\'s details in one place.',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
+                    ),
+                    const SizedBox(height: Space.xl),
+                    AppTextField(
+                      label: 'Full name',
+                      hint: 'Enter your full name',
+                      icon: PhosphorIconsRegular.user,
+                      controller: _name,
+                      validator: (v) => Validators.required(v, 'Full name'),
+                    ),
+                    const SizedBox(height: 14),
+                    AppTextField(
+                      label: 'Email',
+                      hint: 'Enter your email',
+                      icon: PhosphorIconsRegular.envelopeSimple,
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      validator: Validators.email,
+                    ),
+                    const SizedBox(height: 14),
+                    AppTextField(
+                      label: 'Phone',
+                      hint: 'Enter your phone number',
+                      icon: PhosphorIconsRegular.phone,
+                      controller: _phone,
+                      keyboardType: TextInputType.phone,
+                      validator: Validators.phone,
+                    ),
+                    const SizedBox(height: 14),
+                    AppTextField(
+                      label: 'Password',
+                      hint: 'Create a password',
+                      icon: PhosphorIconsRegular.lock,
+                      controller: _password,
+                      obscure: true,
+                      validator: Validators.password,
+                    ),
+                    const SizedBox(height: 14),
+                    AppTextField(
+                      label: 'Confirm password',
+                      hint: 'Confirm your password',
+                      icon: PhosphorIconsRegular.lock,
+                      controller: _confirm,
+                      obscure: true,
+                      textInputAction: TextInputAction.done,
+                      validator: (v) => v != _password.text ? 'Passwords do not match' : null,
+                    ),
+                    const SizedBox(height: 10),
+                    CheckboxListTile(
                       value: _agreed,
                       onChanged: (v) => setState(() => _agreed = v ?? false),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      contentPadding: EdgeInsets.zero,
+                      horizontalTitleGap: Space.xs,
+                      dense: true,
+                      title: const Text('I agree to the Terms and Privacy Policy', style: TextStyle(fontSize: 14)),
                     ),
-                    const Expanded(
-                      child: Text('I agree to the Terms and Privacy Policy',
-                          style: TextStyle(fontSize: 13)),
+                    const SizedBox(height: 10),
+                    PrimaryButton(label: 'Create account', loading: _loading, onPressed: _submit),
+                    const SizedBox(height: 16),
+                    const Row(
+                      children: [
+                        Expanded(child: Divider(color: AppColors.border)),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: Text('or', style: TextStyle(color: AppColors.textSubtle, fontSize: 13)),
+                        ),
+                        Expanded(child: Divider(color: AppColors.border)),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    GoogleSignInButton(label: 'Sign up with Google', portal: widget.portal),
+                    const SizedBox(height: 12),
+                    Center(
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const Text('Already have an account?', style: TextStyle(color: AppColors.textMuted)),
+                          TextButton(
+                            onPressed: () => context.pushReplacement(Routes.login),
+                            child: const Text('Log in'),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                PrimaryButton(label: 'Create account', loading: _loading, onPressed: _submit),
-                const SizedBox(height: 16),
-                const Row(
-                  children: [
-                    Expanded(child: Divider(color: AppColors.border)),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('or', style: TextStyle(color: AppColors.textSubtle, fontSize: 13)),
-                    ),
-                    Expanded(child: Divider(color: AppColors.border)),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                GoogleSignInButton(label: 'Sign up with Google', portal: widget.portal),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text('Already have an account?', style: TextStyle(color: AppColors.textMuted)),
-                    TextButton(
-                      onPressed: () => context.pushReplacement(Routes.login),
-                      child: const Text('Log in'),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-        ),
         ),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../models/booking.dart';
@@ -62,15 +63,14 @@ class _ScheduleBodyState extends ConsumerState<_ScheduleBody> {
   Future<void> _addSlot() async {
     final t = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 12, minute: 0));
     if (t == null || !mounted) return;
-    await runWithSnack(ref, context,
-        () => ref.read(databaseServiceProvider).addSlot(widget.provider.id, _day, Fmt.fromTimeOfDay(t)),
+    await runWithSnack(
+        ref, context, () => ref.read(databaseServiceProvider).addSlot(widget.provider.id, _day, Fmt.fromTimeOfDay(t)),
         success: 'Slot added');
   }
 
   Future<void> _save() async {
     if ((Fmt.parseTime(_close) ?? 0) <= (Fmt.parseTime(_open) ?? 0)) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('End time must be after start time')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('End time must be after start time')));
       return;
     }
     setState(() => _saving = true);
@@ -89,9 +89,13 @@ class _ScheduleBodyState extends ConsumerState<_ScheduleBody> {
 
   @override
   Widget build(BuildContext context) {
-    final slots = ref.watch(_slotsProvider(widget.provider.id)).valueOrNull ?? const [];
+    final slotData = ref.watch(_slotsProvider(widget.provider.id));
+    final slots = slotData.valueOrNull ?? const [];
     final dayKey = Booking.dateOnly(_day);
-    final daySlots = {for (final s in slots) if (s['date'] == dayKey) s['time'] as String: s};
+    final daySlots = {
+      for (final s in slots)
+        if (s['date'] == dayKey) s['time'] as String: s
+    };
     final times = {...Fmt.slotTimes(_open, _close), ...daySlots.keys}.toList()
       ..sort((a, b) => (Fmt.parseTime(a) ?? 0).compareTo(Fmt.parseTime(b) ?? 0));
 
@@ -119,10 +123,9 @@ class _ScheduleBodyState extends ConsumerState<_ScheduleBody> {
                 ],
               ),
               SectionHeader(title: 'Time slots  ·  ${Fmt.shortDate(_day)}'),
-              SizedBox(
-                height: 40,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
                   children: [
                     for (final d in _days)
                       Padding(
@@ -137,13 +140,26 @@ class _ScheduleBodyState extends ConsumerState<_ScheduleBody> {
                 ),
               ),
               const SizedBox(height: 12),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                childAspectRatio: 2.6,
+              if (slotData.hasError)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Space.md),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child:
+                            Text('Could not check which times are booked.', style: TextStyle(color: AppColors.danger)),
+                      ),
+                      TextButton(
+                        onPressed: () => ref.invalidate(_slotsProvider(widget.provider.id)),
+                        child: const Text('Try again'),
+                      ),
+                    ],
+                  ),
+                ),
+              ColumnsWrap(
+                minWidth: 130,
+                maxColumns: 4,
+                spacing: Space.sm,
                 children: [
                   for (final t in times)
                     _SlotTile(
@@ -158,21 +174,16 @@ class _ScheduleBodyState extends ConsumerState<_ScheduleBody> {
                 ],
               ),
               const SizedBox(height: 12),
-              AppCard(
-                color: AppColors.lavender,
-                borderColor: AppColors.lavender,
-                onTap: _addSlot,
-                child: const Row(
-                  children: [
-                    Icon(PhosphorIconsRegular.plus, color: AppColors.text),
-                    SizedBox(width: 8),
-                    Text('Add custom slot', style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w600)),
-                  ],
-                ),
+              PrimaryButton(
+                label: 'Add a time',
+                icon: PhosphorIconsRegular.plus,
+                secondary: true,
+                onPressed: _addSlot,
               ),
               const SizedBox(height: 8),
-              const Text('Slots are made every 90 minutes inside your working hours.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+              const Text(
+                  'Times are made every 90 minutes inside your working hours. Times you add are saved right away.',
+                  style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
             ],
           ),
         ),
@@ -219,7 +230,8 @@ class _SlotTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.only(left: 14),
+      constraints: const BoxConstraints(minHeight: 60),
       decoration: BoxDecoration(
         color: booked ? AppColors.accentLight : AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -229,19 +241,23 @@ class _SlotTile extends StatelessWidget {
         children: [
           Expanded(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(time, style: const TextStyle(fontWeight: FontWeight.w700)),
                 Text(
-                  booked ? 'Booked' : (custom ? 'Custom · available' : 'Available'),
-                  style: TextStyle(fontSize: 11, color: booked ? AppColors.accent : AppColors.success),
+                  booked ? 'Booked' : (custom ? 'Added by you' : 'Available'),
+                  style: TextStyle(fontSize: 12, color: booked ? AppColors.accent : AppColors.success),
                 ),
               ],
             ),
           ),
           if (onDelete != null)
-            GestureDetector(onTap: onDelete, child: const Icon(PhosphorIconsRegular.x, size: 16, color: AppColors.textMuted)),
+            IconButton(
+              tooltip: 'Remove $time',
+              onPressed: onDelete,
+              icon: const Icon(PhosphorIconsRegular.x, size: 16, color: AppColors.textMuted),
+            ),
         ],
       ),
     );

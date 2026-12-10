@@ -11,6 +11,7 @@ import '../../app/routes.dart';
 import '../../models/app_user.dart';
 import '../../models/booking.dart';
 import '../../services/providers.dart';
+import '../utils/device_prefs.dart';
 import '../utils/format.dart';
 
 /// One pop-up message about a booking.
@@ -73,7 +74,10 @@ List<BookingAlert> bookingAlertsFor({
           color: AppColors.danger,
           route: route,
         ));
-      } else if (old != null && old.status == b.status && (old.date != b.date || old.time != b.time)) {
+      } else if (old != null &&
+          // A moved booking goes back to pending, also when it was already accepted.
+          (old.status == b.status || b.status == BookingStatus.pending) &&
+          (old.date != b.date || old.time != b.time)) {
         out.add(BookingAlert(
           bookingId: b.id,
           title: 'Booking rescheduled',
@@ -166,7 +170,7 @@ class _BookingAlertsState extends ConsumerState<BookingAlerts> {
   void _onBookings(List<Booking> list, {required bool asProvider}) {
     final alerts = bookingAlertsFor(before: _seen, now: list, asProvider: asProvider);
     _seen = {for (final b in list) b.id: b};
-    if (alerts.isEmpty) return;
+    if (alerts.isEmpty || !ref.read(alertsEnabledProvider)) return;
     _queue.addAll(alerts);
     // Show after this frame (this can be called while the widget is building).
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -215,6 +219,8 @@ class _BookingAlertsState extends ConsumerState<BookingAlerts> {
         _seed(ref.read(providerBookingsProvider(providerId)).valueOrNull);
       }
     }
+
+    ref.watch(alertsEnabledProvider); // loads the saved choice before the first alert
 
     final a = _current;
     return Stack(
@@ -313,7 +319,8 @@ class _AlertCard extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
                             child: Text('+$more more',
-                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSubtle)),
+                                style: const TextStyle(
+                                    fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSubtle)),
                           ),
                       ],
                     ),

@@ -5,11 +5,14 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
+import '../../core/utils/device_prefs.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/playful.dart';
 import '../../core/widgets/profile_widgets.dart';
 import '../../models/booking.dart';
 import '../../services/providers.dart';
+
+import 'owner_state.dart';
 
 /// Owner profile tab.
 class OwnerProfileScreen extends ConsumerStatefulWidget {
@@ -22,7 +25,6 @@ class OwnerProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _OwnerProfileScreenState extends ConsumerState<OwnerProfileScreen> {
-  bool _notifications = true;
   String? _busy; // 'photo' | 'cover'
 
   Future<void> _change(String what) async {
@@ -134,11 +136,19 @@ class _OwnerProfileScreenState extends ConsumerState<OwnerProfileScreen> {
                 onTap: () => context.go(Routes.ownerBookings),
               ),
               SettingsRow(
+                icon: PhosphorIconsRegular.heart,
+                label: 'Favourites',
+                onTap: () {
+                  ref.read(providerFilterProvider.notifier).state = const ProviderFilter(favouritesOnly: true);
+                  context.go(Routes.ownerExplore);
+                },
+              ),
+              SettingsRow(
                 icon: PhosphorIconsRegular.bell,
                 label: 'Notifications',
                 trailing: Switch(
-                  value: _notifications,
-                  onChanged: (v) => setState(() => _notifications = v),
+                  value: ref.watch(alertsEnabledProvider),
+                  onChanged: (v) => ref.read(alertsEnabledProvider.notifier).set(v),
                 ),
               ),
             ],

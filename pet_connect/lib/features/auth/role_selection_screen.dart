@@ -4,6 +4,8 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../core/widgets/app_logo.dart';
+import '../../core/widgets/app_photos.dart';
+import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../models/app_user.dart';
 import '../../services/auth_service.dart';
@@ -47,51 +49,51 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
         title: const AppLogo(size: 30, showName: true, nameSize: 17),
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.lg),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('How will you use PetConnect?',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              const Text('Choose your account type', style: TextStyle(color: AppColors.textMuted)),
-              const SizedBox(height: 20),
+              Text('How will you use PetConnect?', style: Theme.of(context).textTheme.headlineMedium),
+              const SizedBox(height: Space.xs),
+              const Text('This sets up your home screen and tools.', style: TextStyle(color: AppColors.textMuted)),
+              const SizedBox(height: Space.xl),
               _RoleCard(
-                icon: PhosphorIconsRegular.pawPrint,
-                title: 'Pet Owner',
+                photo: AppPhotos.goldenRetriever,
+                title: 'Pet owner',
                 subtitle: 'Find and book trusted pet care',
                 bullets: const [
-                  'Book verified sitters, groomers and vets',
-                  'Track health records and vaccines',
-                  'Get live updates on your pet',
+                  'Book verified groomers, vets and sitters',
+                  'Keep a profile for each pet',
+                  'Get an alert when a booking changes',
                 ],
                 selected: isOwner,
                 onTap: () => setState(() => _role = UserRole.owner),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: Space.lg),
               _RoleCard(
-                icon: PhosphorIconsRegular.scissors,
-                title: 'Service Provider',
+                photo: AppPhotos.groomer,
+                title: 'Service provider',
                 subtitle: 'Offer your pet care services',
                 bullets: const [
-                  'List grooming, daycare and clinic services',
-                  'Manage bookings and client profiles',
-                  'Get paid securely',
+                  'List your services, prices and hours',
+                  'Accept bookings and check pets in by QR code',
+                  'Message owners and see your customers',
                 ],
                 selected: !isOwner,
                 onTap: () => setState(() => _role = UserRole.provider),
               ),
-              const Spacer(),
-              PrimaryButton(
-                label: isOwner ? 'Continue as Pet Owner' : 'Continue as Service Provider',
-                loading: _loading,
-                onPressed: _continue,
-              ),
-              const SizedBox(height: 10),
-              const Text('You can add another role later in Settings.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.lg),
+          child: PrimaryButton(
+            label: isOwner ? 'Continue as pet owner' : 'Continue as service provider',
+            loading: _loading,
+            onPressed: _continue,
           ),
         ),
       ),
@@ -101,7 +103,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
 
 class _RoleCard extends StatelessWidget {
   const _RoleCard({
-    required this.icon,
+    required this.photo,
     required this.title,
     required this.subtitle,
     required this.bullets,
@@ -109,7 +111,7 @@ class _RoleCard extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final String photo;
   final String title;
   final String subtitle;
   final List<String> bullets;
@@ -118,66 +120,59 @@ class _RoleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(Radii.lg),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primaryLight : AppColors.surface,
-          borderRadius: BorderRadius.circular(Radii.lg),
-          border: Border.all(
-            color: selected ? AppColors.primary : AppColors.border,
-            width: selected ? 1.6 : 1,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Radii.lg),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primaryLight : AppColors.surface,
+            borderRadius: BorderRadius.circular(Radii.lg),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.border,
+              width: selected ? 1.6 : 1,
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.border),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(Radii.md),
+                    child: SizedBox(width: 64, height: 64, child: StockPhoto(photo)),
                   ),
-                  child: Icon(icon, color: AppColors.primaryText, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                        Text(subtitle, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                      ],
+                    ),
+                  ),
+                  RadioMark(selected: selected),
+                ],
+              ),
+              const SizedBox(height: 12),
+              for (final b in bullets)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(
                     children: [
-                      Text(title,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                      Text(subtitle,
-                          style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                      const Icon(PhosphorIconsRegular.check, size: 16, color: AppColors.primaryText),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(b, style: const TextStyle(fontSize: 14))),
                     ],
                   ),
                 ),
-                Icon(
-                  selected ? PhosphorIconsRegular.radioButton : PhosphorIconsRegular.circle,
-                  color: selected ? AppColors.primary : AppColors.border,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            for (final b in bullets)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Row(
-                  children: [
-                    const Icon(PhosphorIconsRegular.check, size: 16, color: AppColors.primaryText),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(b, style: const TextStyle(fontSize: 13))),
-                  ],
-                ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -7,6 +7,7 @@ import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/playful.dart';
+import '../../core/widgets/responsive.dart';
 import '../../core/widgets/status_chip.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
@@ -32,12 +33,28 @@ class _ProvidersManagementScreenState extends ConsumerState<ProvidersManagementS
         VerificationStatus.suspended => StatusChip.danger('Suspended'),
       };
 
+  Future<void> _set(ProviderProfile p, VerificationStatus status, String success) =>
+      runWithSnack(ref, context, () => ref.read(databaseServiceProvider).setProviderVerification(p.id, status),
+          success: success);
+
+  Future<void> _suspend(ProviderProfile p) async {
+    final ok = await confirmAction(
+      context,
+      title: 'Suspend ${p.businessName}?',
+      message: 'Owners will no longer find this business. You can reactivate it later.',
+      action: 'Suspend',
+    );
+    if (ok && mounted) await _set(p, VerificationStatus.suspended, '${p.businessName} suspended');
+  }
+
   @override
   Widget build(BuildContext context) {
+    final large = hasLargeText(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Providers'), automaticallyImplyLeading: false),
       body: AsyncView(
         value: ref.watch(allProvidersProvider),
+        onRetry: () => ref.invalidate(allProvidersProvider),
         builder: (all) {
           final verified = all.where((p) => p.verified == VerificationStatus.verified).length;
           final pending = all.where((p) => p.verified == VerificationStatus.pending).length;
@@ -66,75 +83,69 @@ class _ProvidersManagementScreenState extends ConsumerState<ProvidersManagementS
                 onChanged: (i) => setState(() => _tab = i),
               ),
               const SizedBox(height: 12),
-              if (list.isEmpty) const EmptyState(icon: PhosphorIconsRegular.storefront, title: 'No providers'),
+              if (list.isEmpty)
+                const EmptyState(
+                    icon: PhosphorIconsRegular.storefront, title: 'No providers here', message: 'Try another tab.'),
               for (final p in list)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: AppCard(
-                    child: Row(
+                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xs),
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        LogoBadge(url: p.avatarUrl, name: p.businessName, size: 56, color: AppColors.category(p.category).fg),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(p.businessName, style: const TextStyle(fontWeight: FontWeight.w700)),
-                              Text(
-                                '${ProviderCategory.label(p.category)} · ${p.address}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
-                              ),
-                              const SizedBox(height: 4),
-                              Wrap(
-                                runSpacing: 6,
+                        Row(
+                          children: [
+                            LogoBadge(
+                                url: p.avatarUrl,
+                                name: p.businessName,
+                                size: 56,
+                                color: AppColors.category(p.category).fg),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  GestureDetector(
-                                    onTap: () => context.push(Routes.verifyProvider(p.id)),
-                                    child: const Text('View details',
-                                        style: TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.w600, fontSize: 13)),
+                                  Text(p.businessName, style: const TextStyle(fontWeight: FontWeight.w700)),
+                                  Text(
+                                    '${ProviderCategory.label(p.category)} · ${p.address}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
                                   ),
-                                  const SizedBox(width: 16),
-                                  GestureDetector(
-                                    onTap: () => showBrandingEditor(context, p),
-                                    child: const Text('Images',
-                                        style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w600, fontSize: 13)),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  if (p.verified == VerificationStatus.verified)
-                                    GestureDetector(
-                                      onTap: () => runWithSnack(
-                                        ref,
-                                        context,
-                                        () => ref
-                                            .read(databaseServiceProvider)
-                                            .setProviderVerification(p.id, VerificationStatus.suspended),
-                                        success: '${p.businessName} suspended',
-                                      ),
-                                      child: const Text('Suspend',
-                                          style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600, fontSize: 13)),
-                                    ),
-                                  if (p.verified == VerificationStatus.suspended)
-                                    GestureDetector(
-                                      onTap: () => runWithSnack(
-                                        ref,
-                                        context,
-                                        () => ref
-                                            .read(databaseServiceProvider)
-                                            .setProviderVerification(p.id, VerificationStatus.verified),
-                                        success: '${p.businessName} reactivated',
-                                      ),
-                                      child: const Text('Reactivate',
-                                          style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w600, fontSize: 13)),
-                                    ),
+                                  if (large) ...[const SizedBox(height: Space.sm), _chip(p.verified)],
                                 ],
                               ),
+                            ),
+                            if (!large) ...[const SizedBox(width: Space.sm), _chip(p.verified)],
+                          ],
+                        ),
+                        const SizedBox(height: Space.sm),
+                        Transform.translate(
+                          offset: const Offset(-Space.md, 0), // lines the first link up with the logo
+                          child: Wrap(
+                            children: [
+                              TextButton(
+                                onPressed: () => context.push(Routes.verifyProvider(p.id)),
+                                child: Text(p.verified == VerificationStatus.pending ? 'Review' : 'Details'),
+                              ),
+                              TextButton(onPressed: () => showBrandingEditor(context, p), child: const Text('Photos')),
+                              if (p.verified == VerificationStatus.verified)
+                                TextButton(
+                                  style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+                                  onPressed: () => _suspend(p),
+                                  child: const Text('Suspend'),
+                                ),
+                              if (p.verified == VerificationStatus.suspended)
+                                TextButton(
+                                  style: TextButton.styleFrom(foregroundColor: AppColors.success),
+                                  onPressed: () =>
+                                      _set(p, VerificationStatus.verified, '${p.businessName} reactivated'),
+                                  child: const Text('Reactivate'),
+                                ),
                             ],
                           ),
                         ),
-                        _chip(p.verified),
                       ],
                     ),
                   ),

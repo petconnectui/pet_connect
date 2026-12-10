@@ -29,6 +29,7 @@ class MessagesScreen extends ConsumerWidget {
       body: ProviderGate(
         builder: (p) => AsyncView(
           value: ref.watch(_providerChatsProvider(p.id)),
+          onRetry: () => ref.invalidate(_providerChatsProvider(p.id)),
           builder: (chats) => chats.isEmpty
               ? const EmptyState(
                   icon: PhosphorIconsRegular.chatCircle,
@@ -37,7 +38,7 @@ class MessagesScreen extends ConsumerWidget {
                   message: 'When a pet owner messages you, it shows up here.',
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.fromLTRB(Space.screen, Space.sm, Space.screen, Space.xl),
                   itemCount: chats.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (_, i) {

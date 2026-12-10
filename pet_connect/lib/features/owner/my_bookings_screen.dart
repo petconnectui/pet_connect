@@ -502,15 +502,23 @@ class _RescheduleSheetState extends ConsumerState<_RescheduleSheet> {
                   ? null
                   : () async {
                       final nav = Navigator.of(context);
+                      final messenger = ScaffoldMessenger.of(context);
+                      final day = _day, time = _time!;
                       setState(() => _saving = true);
-                      final ok = await runWithSnack(
-                        ref,
-                        context,
-                        () => ref.read(databaseServiceProvider).rescheduleBooking(b, _day, _time!),
-                        success: 'Rescheduled. Waiting for the provider to confirm.',
-                      );
+                      var taken = false;
+                      final ok = await runWithSnack(ref, context, () async {
+                        taken = await slotTaken(ref, b.providerId, day, time);
+                        if (!taken) await ref.read(databaseServiceProvider).rescheduleBooking(b, day, time);
+                      });
+                      if (ok) {
+                        messenger.showSnackBar(SnackBar(
+                          content: Text(
+                              taken ? slotTakenMessage(time) : 'Rescheduled. Waiting for the provider to confirm.'),
+                        ));
+                      }
+                      if (taken && mounted) setState(() => _time = null);
                       if (mounted) setState(() => _saving = false);
-                      if (ok) nav.pop();
+                      if (ok && !taken) nav.pop();
                     },
             ),
           ],

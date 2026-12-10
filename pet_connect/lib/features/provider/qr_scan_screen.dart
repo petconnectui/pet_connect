@@ -106,7 +106,7 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
         padding: const EdgeInsets.all(20),
         children: [
           const Center(
-            child: Text("Scan the customer's QR to check in.", style: TextStyle(color: AppColors.textMuted)),
+            child: Text("Point the camera at the owner's check-in code.", style: TextStyle(color: AppColors.textMuted)),
           ),
           const SizedBox(height: 16),
           ClipRRect(
@@ -118,6 +118,9 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
                 children: [
                   MobileScanner(
                     controller: _scanner,
+                    errorBuilder: (_, error, __) => _CameraOff(
+                      denied: error.errorCode == MobileScannerErrorCode.permissionDenied,
+                    ),
                     onDetect: (capture) {
                       final value = capture.barcodes.firstOrNull?.rawValue;
                       if (value != null) _lookup(value);
@@ -147,12 +150,12 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () => _scanner.toggleTorch(),
                   icon: const Icon(PhosphorIconsRegular.flashlight, size: 18),
-                  label: const Text('Flash light'),
+                  label: const FitLabel('Flashlight'),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: OutlinedButton(onPressed: _enterCode, child: const Text('Enter code')),
+                child: OutlinedButton(onPressed: _enterCode, child: const FitLabel('Enter code')),
               ),
             ],
           ),
@@ -193,7 +196,7 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Text('${Fmt.tk(b.price)}  ·  Pay at salon  ·  ${b.time}',
+                  Text('${b.time}  ·  ${Fmt.tk(b.price)}  ·  Pay at salon',
                       style: const TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.w600)),
                   if (b.note.isNotEmpty) ...[
                     const SizedBox(height: 6),
@@ -212,4 +215,28 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
       ),
     );
   }
+}
+
+/// Shown in place of the camera when it cannot be used. "Enter code" still works.
+class _CameraOff extends StatelessWidget {
+  const _CameraOff({required this.denied});
+
+  final bool denied;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+        color: AppColors.surfaceMuted,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(Space.xl),
+            child: Text(
+              denied
+                  ? 'Allow camera access in your device settings to scan, or enter the booking code below.'
+                  : 'The camera is not available here. Enter the booking code below.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            ),
+          ),
+        ),
+      );
 }

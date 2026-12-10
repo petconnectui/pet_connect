@@ -24,6 +24,16 @@ final bookedTimesProvider = FutureProvider.autoDispose.family<Set<String>, (Stri
   };
 });
 
+/// Reads the slot again just before booking, so a time another owner took meanwhile is not booked twice.
+Future<bool> slotTaken(WidgetRef ref, String providerId, DateTime day, String time) async {
+  final rows = await ref.read(databaseServiceProvider).fetchSlots(providerId, day);
+  final taken = rows.any((r) => r['time'] == time && r['status'] == 'booked');
+  if (taken) ref.invalidate(bookedTimesProvider((providerId, day)));
+  return taken;
+}
+
+String slotTakenMessage(String time) => '$time was just booked by someone else. Please pick another time.';
+
 /// Extra times the provider added on the Schedule screen for that day.
 final customTimesProvider = FutureProvider.autoDispose.family<List<String>, (String, DateTime)>((ref, key) async {
   final rows = await ref.watch(databaseServiceProvider).fetchSlots(key.$1, key.$2);

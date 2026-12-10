@@ -51,7 +51,7 @@ class _GoogleSignInButtonState extends ConsumerState<GoogleSignInButton> {
                 children: [
                   const _GoogleG(),
                   const SizedBox(width: 10),
-                  Text(widget.label),
+                  Flexible(child: Text(widget.label, maxLines: 1, overflow: TextOverflow.ellipsis)),
                 ],
               ),
       ),

@@ -5,6 +5,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/widgets/app_logo.dart';
+import '../../core/widgets/app_photos.dart';
 import '../../core/widgets/google_button.dart';
 import '../../core/widgets/playful.dart';
 import '../../core/widgets/primary_button.dart';
@@ -22,12 +23,12 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _Slide {
-  const _Slide(this.step, this.title, this.text, this.icon, this.points);
+  const _Slide(this.step, this.title, this.text, this.photo, this.points);
 
   final String step;
   final String title;
   final String text;
-  final IconData icon;
+  final String photo;
   final List<(IconData, String)> points;
 }
 
@@ -39,8 +40,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _Slide(
       'Discover',
       'Find trusted care nearby',
-      'Browse verified groomers, vets, trainers and sitters, compare services and see them on the map.',
-      PhosphorIconsRegular.mapPin,
+      'Browse verified groomers, vets and sitters, compare services and see them on the map.',
+      AppPhotos.groomer,
       [
         (PhosphorIconsRegular.sealCheck, 'Admin-verified providers'),
         (PhosphorIconsRegular.star, 'Ratings from real bookings'),
@@ -50,9 +51,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       'Book',
       'Book a visit in minutes',
       'Choose a service, a time and the pet it is for. Check in at the door with a QR code.',
-      PhosphorIconsRegular.calendarCheck,
+      AppPhotos.vetWithCat,
       [
-        (PhosphorIconsRegular.clock, 'Live time slots'),
+        (PhosphorIconsRegular.clock, 'Only free time slots'),
         (PhosphorIconsRegular.qrCode, 'QR check-in on arrival'),
       ],
     ),
@@ -60,7 +61,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       'Stay in touch',
       'Every booking in one place',
       'Message your provider, get notified when a booking changes, and keep each pet\'s history together.',
-      PhosphorIconsRegular.chatCircle,
+      AppPhotos.walker,
       [
         (PhosphorIconsRegular.bell, 'Booking status alerts'),
         (PhosphorIconsRegular.pawPrint, 'Profiles for each pet'),
@@ -134,8 +135,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     const SizedBox(height: Space.sm),
                     const GoogleSignInButton(beforeSignIn: OnboardingStore.finish),
                     const SizedBox(height: Space.xs),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         const Text('Already have an account?', style: TextStyle(color: AppColors.textMuted)),
                         TextButton(onPressed: () => _go(Routes.login), child: const Text('Log in')),
@@ -162,65 +164,61 @@ class _SlideView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final art = Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(Radii.xl),
-        border: Border.all(color: AppColors.border),
-      ),
-      padding: const EdgeInsets.all(Space.xl),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+    final art = ClipRRect(
+      borderRadius: BorderRadius.circular(Radii.xl),
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(Radii.lg)),
-            child: Icon(slide.icon, size: 30, color: AppColors.primaryText),
-          ),
-          const SizedBox(height: Space.xl),
-          for (final p in slide.points)
-            Padding(
-              padding: const EdgeInsets.only(bottom: Space.sm),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.md),
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.circular(Radii.md),
-                ),
-                child: Row(
-                  children: [
-                    Icon(p.$1, size: 18, color: AppColors.primaryText),
-                    const SizedBox(width: Space.md),
-                    Expanded(child: Text(p.$2, style: text.bodyMedium?.copyWith(color: AppColors.text))),
-                  ],
-                ),
+          StockPhoto(slide.photo),
+          Positioned(
+            left: Space.md,
+            right: Space.md,
+            bottom: Space.md,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(Radii.lg),
+              ),
+              child: Column(
+                children: [
+                  for (final p in slide.points)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: Space.sm),
+                      child: Row(
+                        children: [
+                          Icon(p.$1, size: 18, color: AppColors.primaryText),
+                          const SizedBox(width: Space.md),
+                          Expanded(child: Text(p.$2, style: text.bodyMedium?.copyWith(color: AppColors.text))),
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ),
+          ),
         ],
       ),
     );
 
     return LayoutBuilder(
       builder: (context, box) {
-        final roomy = box.maxHeight >= 440;
-        return Padding(
+        // The photo takes what the text leaves over; without room it is dropped and the page scrolls.
+        final photo = box.maxHeight - MediaQuery.textScalerOf(context).scale(180) - 50;
+        return SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: Space.xl),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: Space.lg),
-              if (roomy)
-                Expanded(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 380, maxHeight: 340),
-                      child: AppAsset('onboarding_$number.png', fallback: art),
-                    ),
+              if (photo >= 170)
+                Center(
+                  child: SizedBox(
+                    width: 420,
+                    height: photo.clamp(170, 400),
+                    child: AppAsset('onboarding_$number.png', fallback: art),
                   ),
-                )
-              else
-                const Spacer(),
+                ),
               const SizedBox(height: Space.xl),
               Text(slide.step.toUpperCase(),
                   style: text.labelSmall?.copyWith(color: AppColors.primaryText, letterSpacing: 0.8)),

@@ -86,6 +86,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         databaseServiceProvider.overrideWithValue(db),
+        appUserProvider.overrideWith((ref) => Stream.value(null)),
         locationProvider.overrideWith((ref) async => location ?? LocationResult.found(_me)),
       ],
       child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),

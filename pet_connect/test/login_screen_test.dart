@@ -58,7 +58,8 @@ Future<FakeAuth> pumpLogin(WidgetTester tester) async {
     initialLocation: '/login',
     routes: [
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
-      GoRoute(path: '/register', builder: (_, s) => Scaffold(body: Text('REGISTER ${(s.extra as LoginPortal?)?.value}'))),
+      GoRoute(
+          path: '/register', builder: (_, s) => Scaffold(body: Text('REGISTER ${(s.extra as LoginPortal?)?.value}'))),
       GoRoute(path: '/forgot-password', builder: (_, __) => const Scaffold(body: Text('FORGOT PASSWORD PAGE'))),
       GoRoute(path: '/forgot-email', builder: (_, __) => const Scaffold(body: Text('FORGOT EMAIL PAGE'))),
     ],

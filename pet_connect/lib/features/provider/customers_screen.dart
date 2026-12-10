@@ -58,12 +58,14 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
         title: _searching
             ? TextField(
                 autofocus: true,
-                decoration: const InputDecoration(hintText: 'Search customers', border: InputBorder.none, filled: false),
+                decoration:
+                    const InputDecoration(hintText: 'Search customers', border: InputBorder.none, filled: false),
                 onChanged: (v) => setState(() => _search = v.toLowerCase()),
               )
             : const Text('Customers'),
         actions: [
           IconButton(
+            tooltip: _searching ? 'Close search' : 'Search customers',
             icon: Icon(_searching ? PhosphorIconsRegular.x : PhosphorIconsRegular.magnifyingGlass),
             onPressed: () => setState(() {
               _searching = !_searching;
@@ -75,6 +77,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
       body: ProviderGate(
         builder: (p) => AsyncView(
           value: ref.watch(providerBookingsProvider(p.id)),
+          onRetry: () => ref.invalidate(providerBookingsProvider(p.id)),
           builder: (bookings) {
             final all = _group(bookings);
             final monthAgo = DateTime.now().subtract(const Duration(days: 30));
@@ -102,7 +105,15 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                 ),
                 Expanded(
                   child: list.isEmpty
-                      ? const EmptyState(icon: PhosphorIconsRegular.users, title: 'No customers yet')
+                      ? EmptyState(
+                          icon: PhosphorIconsRegular.users,
+                          title: all.isEmpty ? 'No customers yet' : 'No customers here',
+                          message: all.isEmpty
+                              ? 'People who book with you show up here.'
+                              : _tab == 1 && _search.isEmpty
+                                  ? 'Regulars have three or more completed visits.'
+                                  : 'Try another search or tab.',
+                        )
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                           itemCount: list.length,
@@ -134,11 +145,11 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: Text('${c.sessions} ${c.sessions == 1 ? 'session' : 'sessions'}',
+                                        child: Text('${c.sessions} completed ${c.sessions == 1 ? 'visit' : 'visits'}',
                                             style: const TextStyle(fontSize: 13)),
                                       ),
-                                      Text('Spent ${Fmt.tk(c.spent)}',
-                                          style: const TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.w600)),
+                                      Text('${Fmt.tk(c.spent)} spent',
+                                          style: const TextStyle(fontWeight: FontWeight.w600)),
                                     ],
                                   ),
                                 ],

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
+import '../../core/utils/device_prefs.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/common.dart';
@@ -27,19 +28,18 @@ class ProviderOwnProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProviderOwnProfileScreenState extends ConsumerState<ProviderOwnProfileScreen> {
-  bool _notifications = true;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile'), automaticallyImplyLeading: false),
+      appBar: AppBar(title: const Text('Business'), automaticallyImplyLeading: false),
       body: ProviderGate(
         builder: (p) {
           final bookings = ref.watch(providerBookingsProvider(p.id)).valueOrNull ?? const <Booking>[];
           final completed = bookings.where((b) => b.status == BookingStatus.completed).length;
-          final answered = bookings.where((b) => b.status != BookingStatus.pending && b.status != BookingStatus.cancelled);
+          final answered =
+              bookings.where((b) => b.status != BookingStatus.pending && b.status != BookingStatus.cancelled);
           final accepted = answered.where((b) => b.status != BookingStatus.declined).length;
-          final response = answered.isEmpty ? 100 : (accepted * 100 / answered.length).round();
+          final response = answered.isEmpty ? '–' : '${(accepted * 100 / answered.length).round()}%';
 
           return ListView(
             padding: const EdgeInsets.all(20),
@@ -49,7 +49,7 @@ class _ProviderOwnProfileScreenState extends ConsumerState<ProviderOwnProfileScr
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    CoverBanner(url: p.bannerUrl, height: 160, radius: 24, seed: p.businessName.length),
+                    CoverBanner(url: p.bannerUrl, height: 160, radius: Radii.lg, category: p.category),
                     Positioned(
                       top: 12,
                       right: 12,
@@ -78,9 +78,7 @@ class _ProviderOwnProfileScreenState extends ConsumerState<ProviderOwnProfileScr
               ),
               const SizedBox(height: 12),
               Center(
-                child: Text(p.businessName,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleLarge),
+                child: Text(p.businessName, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
               ),
               Center(
                 child: Text(
@@ -89,7 +87,8 @@ class _ProviderOwnProfileScreenState extends ConsumerState<ProviderOwnProfileScr
                     VerificationStatus.pending => 'Waiting for verification',
                     VerificationStatus.suspended => 'Suspended',
                   },
-                  style: TextStyle(color: p.isVerified ? AppColors.primaryText : AppColors.warning, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                      color: p.isVerified ? AppColors.success : AppColors.warning, fontWeight: FontWeight.w700),
                 ),
               ),
               if (p.gallery.isNotEmpty) ...[
@@ -101,9 +100,9 @@ class _ProviderOwnProfileScreenState extends ConsumerState<ProviderOwnProfileScr
                 children: [
                   Expanded(child: StatTile(value: '$completed', label: 'Completed')),
                   const SizedBox(width: 10),
-                  Expanded(child: StatTile(value: '$response%', label: 'Response')),
+                  Expanded(child: StatTile(value: response, label: 'Accepted')),
                   const SizedBox(width: 10),
-                  Expanded(child: StatTile(value: p.rating.toStringAsFixed(1), label: 'Rating')),
+                  Expanded(child: StatTile(value: p.rating > 0 ? p.rating.toStringAsFixed(1) : '–', label: 'Rating')),
                 ],
               ),
               const SectionHeader(title: 'Business information'),
@@ -154,21 +153,23 @@ class _ProviderOwnProfileScreenState extends ConsumerState<ProviderOwnProfileScr
               const SizedBox(height: 16),
               PrimaryButton(label: 'Edit business profile', secondary: true, onPressed: () => _edit(p)),
               const SizedBox(height: 16),
-              SettingsTile(
-                icon: PhosphorIconsRegular.bell,
-                label: 'Notifications',
-                trailing: Switch(
-                  value: _notifications,
-                  onChanged: (v) => setState(() => _notifications = v),
+              SettingsGroup(children: [
+                SettingsRow(
+                  icon: PhosphorIconsRegular.bell,
+                  label: 'Notifications',
+                  trailing: Switch(
+                    value: ref.watch(alertsEnabledProvider),
+                    onChanged: (v) => ref.read(alertsEnabledProvider.notifier).set(v),
+                  ),
                 ),
-              ),
-              SettingsTile(
-                icon: PhosphorIconsRegular.signOut,
-                label: 'Log out',
-                color: AppColors.danger,
-                trailing: const SizedBox.shrink(),
-                onTap: () => confirmLogout(context, ref),
-              ),
+                SettingsRow(
+                  icon: PhosphorIconsRegular.signOut,
+                  label: 'Log out',
+                  color: AppColors.danger,
+                  trailing: const SizedBox.shrink(),
+                  onTap: () => confirmLogout(context, ref),
+                ),
+              ]),
             ],
           );
         },
@@ -182,9 +183,7 @@ class _ProviderOwnProfileScreenState extends ConsumerState<ProviderOwnProfileScr
     await runWithSnack(
       ref,
       context,
-      () => ref
-          .read(databaseServiceProvider)
-          .updateProvider(p.id, {'lat': point.latitude, 'lng': point.longitude}),
+      () => ref.read(databaseServiceProvider).updateProvider(p.id, {'lat': point.latitude, 'lng': point.longitude}),
       success: 'Location saved',
     );
   }
@@ -256,21 +255,36 @@ class _EditBusinessSheetState extends ConsumerState<_EditBusinessSheet> {
             children: [
               const Text('Edit business profile', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 16),
-              AppTextField(label: 'Business name', hint: '', controller: _name,
+              AppTextField(
+                  label: 'Business name',
+                  hint: '',
+                  controller: _name,
                   validator: (v) => Validators.required(v, 'Business name')),
               const SizedBox(height: 12),
-              AppTextField(label: 'Phone', hint: '', controller: _phone,
-                  keyboardType: TextInputType.phone, validator: Validators.phone),
+              AppTextField(
+                  label: 'Phone',
+                  hint: '',
+                  controller: _phone,
+                  keyboardType: TextInputType.phone,
+                  validator: Validators.phone),
               const SizedBox(height: 12),
-              AppTextField(label: 'Email', hint: '', controller: _email,
-                  keyboardType: TextInputType.emailAddress, validator: Validators.email),
+              AppTextField(
+                  label: 'Email',
+                  hint: '',
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  validator: Validators.email),
               const SizedBox(height: 12),
               AppTextField(label: 'Address', hint: '', controller: _address),
               const SizedBox(height: 12),
               AppTextField(label: 'Description', hint: '', controller: _description),
               const SizedBox(height: 12),
-              AppTextField(label: 'Starting price (Tk)', hint: '', controller: _price,
-                  keyboardType: TextInputType.number, textInputAction: TextInputAction.done),
+              AppTextField(
+                  label: 'Starting price (Tk)',
+                  hint: '',
+                  controller: _price,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done),
               const SizedBox(height: 20),
               PrimaryButton(
                 label: 'Save',

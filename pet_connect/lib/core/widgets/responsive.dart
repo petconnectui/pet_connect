@@ -16,6 +16,9 @@ class Breakpoints {
   static bool isDesktop(BuildContext c) => MediaQuery.sizeOf(c).width >= desktop;
 }
 
+/// The user chose large text: cards then stack what normally sits side by side.
+bool hasLargeText(BuildContext context) => MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
 /// Keeps a full-screen page at a readable width on tablets and desktops:
 /// the page sits in a centred column with hairline edges.
 class ResponsiveFrame extends StatelessWidget {

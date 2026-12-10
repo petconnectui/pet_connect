@@ -594,10 +594,13 @@ class _CategoryTile extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(ProviderCategory.label(category),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                    // Shrinks on narrow phones with large text: the word must stay whole.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(ProviderCategory.label(category),
+                          maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                    ),
                   ),
                   Icon(PhosphorIconsRegular.arrowRight, size: 16, color: tint.fg),
                 ],

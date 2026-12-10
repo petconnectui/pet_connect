@@ -102,6 +102,15 @@ class _FindProvidersScreenState extends ConsumerState<FindProvidersScreen> {
               padding: const EdgeInsets.symmetric(horizontal: Space.screen),
               child: Row(
                 children: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: Space.sm),
+                    child: PillChip(
+                      label: 'Favourites',
+                      icon: PhosphorIconsRegular.heart,
+                      selected: filter.favouritesOnly,
+                      onTap: () => notifier.state = filter.copyWith(favouritesOnly: !filter.favouritesOnly),
+                    ),
+                  ),
                   for (final (label, value) in _chips)
                     Padding(
                       padding: const EdgeInsets.only(right: Space.sm),
@@ -165,9 +174,13 @@ class _FindProvidersScreenState extends ConsumerState<FindProvidersScreen> {
               onRetry: () => ref.invalidate(verifiedProvidersProvider),
               builder: (list) => list.isEmpty
                   ? EmptyState(
-                      icon: PhosphorIconsRegular.magnifyingGlassMinus,
-                      title: 'No providers found',
-                      message: 'Try another search or clear the filters.',
+                      icon: filter.favouritesOnly
+                          ? PhosphorIconsRegular.heart
+                          : PhosphorIconsRegular.magnifyingGlassMinus,
+                      title: filter.favouritesOnly ? 'No favourites here' : 'No providers found',
+                      message: filter.favouritesOnly
+                          ? 'Tap the heart on a provider to keep them in this list.'
+                          : 'Try another search or clear the filters.',
                       action: OutlinedButton(
                         onPressed: () {
                           _search.clear();

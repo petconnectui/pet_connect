@@ -39,6 +39,14 @@ void main() {
     expect(a.last.message, contains('Saief booked Bath & Brush for Max'));
   });
 
+  test('provider: an accepted booking that is moved', () {
+    final before = m([b('1', BookingStatus.accepted)]);
+    final now = [b('1', BookingStatus.pending, time: '2:00 PM')];
+    final a = bookingAlertsFor(before: before, now: now, asProvider: true);
+    expect(a.single.title, 'Booking rescheduled');
+    expect(a.single.message, contains('2:00 PM'));
+  });
+
   test('provider: own actions (accept / complete) make no pop-up', () {
     final before = m([b('1', BookingStatus.pending)]);
     expect(bookingAlertsFor(before: before, now: [b('1', BookingStatus.accepted)], asProvider: true), isEmpty);
@@ -58,8 +66,8 @@ void main() {
       b('4', BookingStatus.completed),
     ];
     final a = bookingAlertsFor(before: before, now: now, asProvider: false);
-    expect(a.map((x) => x.title).toList(),
-        ['Booking confirmed', 'Booking declined', 'Checked in', 'Service completed']);
+    expect(
+        a.map((x) => x.title).toList(), ['Booking confirmed', 'Booking declined', 'Checked in', 'Service completed']);
     expect(a[1].route, Routes.ownerExplore);
     expect(a[0].message, contains('Happy Paws confirmed Bath & Brush'));
   });

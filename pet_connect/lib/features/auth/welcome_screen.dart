@@ -5,8 +5,10 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/widgets/app_logo.dart';
+import '../../core/widgets/app_photos.dart';
 import '../../core/widgets/playful.dart';
 import '../../core/widgets/primary_button.dart';
+import '../../models/provider_profile.dart';
 
 /// Screen 02. Entry point for people who have already seen the intro.
 class WelcomeScreen extends StatelessWidget {
@@ -19,36 +21,37 @@ class WelcomeScreen extends StatelessWidget {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, c) {
-            final roomy = c.maxHeight >= 620;
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+            // What is left for the photos once the text and buttons have their room.
+            final photos = c.maxHeight - MediaQuery.textScalerOf(context).scale(196) - 250;
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Align(alignment: Alignment.centerLeft, child: AppLogo(size: 32, showName: true, nameSize: 18)),
-                  const SizedBox(height: 24),
                   // Your own picture: assets/images/welcome.png
-                  if (roomy)
-                    Expanded(
+                  if (photos >= 130) ...[
+                    const SizedBox(height: Space.xl),
+                    SizedBox(
+                      height: photos.clamp(130, 420),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(Radii.xl),
-                        child: const AppAsset('welcome.png', fit: BoxFit.cover, fallback: _Showcase()),
+                        child: const AppAsset('welcome.png', fit: BoxFit.cover, fallback: _PhotoWall()),
                       ),
-                    )
-                  else
-                    const Spacer(),
-                  const SizedBox(height: 28),
+                    ),
+                  ],
+                  const SizedBox(height: Space.xl),
                   Text('Trusted pet care,\nall in one place.', style: t.headlineLarge),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: Space.sm),
                   Text(
                     'Book verified groomers, vets and sitters near you, and keep every visit in one place.',
                     style: t.bodyLarge?.copyWith(color: AppColors.textMuted),
                   ),
-                  const SizedBox(height: 24),
-                  PrimaryButton(label: 'Log in', onPressed: () => context.push(Routes.login)),
-                  const SizedBox(height: 10),
-                  PrimaryButton(label: 'Create an account', secondary: true, onPressed: () => context.push(Routes.register)),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: Space.xl),
+                  PrimaryButton(label: 'Create an account', onPressed: () => context.push(Routes.register)),
+                  const SizedBox(height: Space.md),
+                  PrimaryButton(label: 'Log in', secondary: true, onPressed: () => context.push(Routes.login)),
+                  const SizedBox(height: Space.xs),
                   Center(
                     child: TextButton.icon(
                       onPressed: () => context.push(Routes.adminLogin),
@@ -67,63 +70,68 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-/// Product preview used until a welcome image is added: three service rows
-/// in a quiet card, so the first screen explains what the app does.
-class _Showcase extends StatelessWidget {
-  const _Showcase();
+/// Four labelled photos, one per kind of care, used until a welcome image is added.
+class _PhotoWall extends StatelessWidget {
+  const _PhotoWall();
 
   @override
   Widget build(BuildContext context) {
-    const rows = [
-      (PhosphorIconsRegular.scissors, 'Grooming', 'Bath, trim and nails'),
-      (PhosphorIconsRegular.firstAidKit, 'Vet visits', 'Check-ups and vaccines'),
-      (PhosphorIconsRegular.house, 'Sitting & daycare', 'Care while you are away'),
-    ];
-    return Container(
-      color: AppColors.primaryLight,
-      padding: const EdgeInsets.all(20),
-      alignment: Alignment.center,
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 380),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(Radii.lg),
-          border: Border.all(color: AppColors.border),
-          boxShadow: AppColors.floatingShadow,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0) const Divider(height: 1, indent: 64),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(Radii.md)),
-                      child: Icon(rows[i].$1, size: 18, color: AppColors.primaryText),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(rows[i].$2, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                          Text(rows[i].$3, style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-                        ],
-                      ),
-                    ),
-                    const Icon(PhosphorIconsRegular.caretRight, size: 16, color: AppColors.textSubtle),
-                  ],
-                ),
-              ),
+    Widget tile(String category, int flex) => Expanded(flex: flex, child: _PhotoLabel(category: category));
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: Column(
+            children: [
+              tile(ProviderCategory.grooming, 6),
+              const SizedBox(height: Space.sm),
+              tile(ProviderCategory.sitting, 5),
             ],
-          ],
+          ),
         ),
-      ),
+        const SizedBox(width: Space.sm),
+        Expanded(
+          child: Column(
+            children: [
+              tile(ProviderCategory.daycare, 5),
+              const SizedBox(height: Space.sm),
+              tile(ProviderCategory.vet, 6),
+            ],
+          ),
+        ),
+      ],
     );
   }
+}
+
+class _PhotoLabel extends StatelessWidget {
+  const _PhotoLabel({required this.category});
+
+  final String category;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(Radii.md),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            StockPhoto(AppPhotos.category(category)),
+            Positioned(
+              left: Space.sm,
+              bottom: Space.sm,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(Radii.pill),
+                ),
+                child: Text(
+                  ProviderCategory.label(category),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
 }

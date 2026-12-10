@@ -90,8 +90,7 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
     if (file == null || file.bytes == null) return;
     if (file.size > 10 * 1024 * 1024) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('File is too big. Maximum 10 MB.')));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('File is too big. Maximum 10 MB.')));
       }
       return;
     }
@@ -106,8 +105,7 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
     }
     final missing = _docTypes.where((d) => d.$3 && !_docs.containsKey(d.$1)).map((d) => d.$2);
     if (missing.isNotEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Please upload: ${missing.join(', ')}')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Please upload: ${missing.join(', ')}')));
       return;
     }
     setState(() => _saving = true);
@@ -130,7 +128,7 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
             lng: _lng ?? 0,
             documents: paths,
           ));
-    }, success: 'Submitted! An admin will review it within 24 hours.');
+    }, success: 'Submitted. You can take bookings once an admin approves it.');
     if (!mounted) return;
     setState(() => _saving = false);
     if (ok) context.go(Routes.providerDashboard);
@@ -220,6 +218,7 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
+          runSpacing: 8,
           children: [
             for (final c in ProviderCategory.all)
               PillChip(
@@ -248,8 +247,7 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
   List<Widget> _locationStep() => [
         const Text('Where is your business?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
-        const Text(
-            'Pet owners use this to find you on the map, see how far you are and get directions.',
+        const Text('Pet owners use this to find you on the map, see how far you are and get directions.',
             style: TextStyle(color: AppColors.textMuted)),
         const SizedBox(height: 20),
         if (_lat != null) ...[
@@ -335,7 +333,7 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
               Icon(PhosphorIconsRegular.shieldCheck, size: 18, color: AppColors.primaryText),
               SizedBox(width: 8),
               Expanded(
-                child: Text('Reviewed within 24 hours after you submit',
+                child: Text('An admin checks these before owners can book you',
                     style: TextStyle(color: AppColors.primaryText, fontSize: 13)),
               ),
             ],

@@ -7,6 +7,7 @@ import '../../core/utils/format.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/location_widgets.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../models/pet_service.dart';
 import '../../models/provider_profile.dart';
@@ -30,7 +31,8 @@ class ManageServicesScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(right: 12),
               child: ElevatedButton(
-                style: ElevatedButton.styleFrom(minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 14)),
+                style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 14)),
                 onPressed: () => _edit(context, provider),
                 child: const Text('Add new'),
               ),
@@ -40,9 +42,10 @@ class ManageServicesScreen extends ConsumerWidget {
       body: ProviderGate(
         builder: (p) => AsyncView(
           value: ref.watch(allServicesProvider(p.id)),
+          onRetry: () => ref.invalidate(allServicesProvider(p.id)),
           builder: (list) => list.isEmpty
               ? EmptyState(
-                  icon: PhosphorIconsRegular.scissors,
+                  icon: MapPin.icon(p.category),
                   title: 'No services yet',
                   message: 'Add what you offer, with price and duration.',
                   action: ElevatedButton(onPressed: () => _edit(context, p), child: const Text('Add service')),
@@ -61,8 +64,8 @@ class ManageServicesScreen extends ConsumerWidget {
                             width: 44,
                             height: 44,
                             decoration: BoxDecoration(
-                                color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
-                            child: const Icon(PhosphorIconsRegular.scissors, color: AppColors.primaryText, size: 20),
+                                color: AppColors.category(p.category).bg, borderRadius: BorderRadius.circular(12)),
+                            child: Icon(MapPin.icon(p.category), color: AppColors.category(p.category).fg, size: 20),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -70,15 +73,19 @@ class ManageServicesScreen extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(s.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                                Text('${Fmt.duration(s.durationMin)} · ${Fmt.tk(s.price)}',
-                                    style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                                Text(
+                                    '${Fmt.duration(s.durationMin)} · ${Fmt.tk(s.price)}${s.active ? '' : ' · Hidden'}',
+                                    style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
                               ],
                             ),
                           ),
-                          Switch(
-                            value: s.active,
-                            onChanged: (v) => runWithSnack(
-                                ref, context, () => ref.read(databaseServiceProvider).saveService(s.copyWith(active: v))),
+                          Semantics(
+                            label: 'Show ${s.name} to owners',
+                            child: Switch(
+                              value: s.active,
+                              onChanged: (v) => runWithSnack(ref, context,
+                                  () => ref.read(databaseServiceProvider).saveService(s.copyWith(active: v))),
+                            ),
                           ),
                         ],
                       ),
@@ -151,6 +158,13 @@ class _ServiceSheetState extends ConsumerState<_ServiceSheet> {
 
   Future<void> _delete() async {
     final nav = Navigator.of(context);
+    final sure = await confirmAction(
+      context,
+      title: 'Delete ${widget.service!.name}?',
+      message: 'Owners can no longer book it. To hide it for a while, switch it off instead.',
+      action: 'Delete',
+    );
+    if (!sure || !mounted) return;
     final ok = await runWithSnack(
         ref, context, () => ref.read(databaseServiceProvider).deleteService(widget.service!.id),
         success: 'Service deleted');
@@ -163,65 +177,68 @@ class _ServiceSheetState extends ConsumerState<_ServiceSheet> {
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
       child: Form(
         key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(widget.service == null ? 'Add service' : 'Edit service',
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                ),
-                if (widget.service != null)
-                  IconButton(
-                    icon: const Icon(PhosphorIconsRegular.trash, color: AppColors.danger),
-                    onPressed: _delete,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(widget.service == null ? 'Add service' : 'Edit service',
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                   ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            AppTextField(
-              label: 'Service name',
-              hint: 'e.g. Full grooming',
-              controller: _name,
-              validator: (v) => Validators.required(v, 'Service name'),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: AppTextField(
-                    label: 'Price (Tk)',
-                    hint: '1500',
-                    controller: _price,
-                    keyboardType: TextInputType.number,
-                    validator: _number,
+                  if (widget.service != null)
+                    IconButton(
+                      tooltip: 'Delete service',
+                      icon: const Icon(PhosphorIconsRegular.trash, color: AppColors.danger),
+                      onPressed: _delete,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              AppTextField(
+                label: 'Service name',
+                hint: 'e.g. Full grooming',
+                controller: _name,
+                validator: (v) => Validators.required(v, 'Service name'),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: AppTextField(
+                      label: 'Price (Tk)',
+                      hint: '1500',
+                      controller: _price,
+                      keyboardType: TextInputType.number,
+                      validator: _number,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: AppTextField(
-                    label: 'Duration (min)',
-                    hint: '90',
-                    controller: _duration,
-                    keyboardType: TextInputType.number,
-                    validator: _number,
-                    textInputAction: TextInputAction.done,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AppTextField(
+                      label: 'Duration (min)',
+                      hint: '90',
+                      controller: _duration,
+                      keyboardType: TextInputType.number,
+                      validator: _number,
+                      textInputAction: TextInputAction.done,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _popular,
-              onChanged: (v) => setState(() => _popular = v ?? false),
-              title: const Text('Mark as "Most popular"'),
-              controlAffinity: ListTileControlAffinity.leading,
-            ),
-            const SizedBox(height: 8),
-            PrimaryButton(label: 'Save service', loading: _saving, onPressed: _save),
-          ],
+                ],
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _popular,
+                onChanged: (v) => setState(() => _popular = v ?? false),
+                title: const Text('Mark as "Most popular"'),
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+              const SizedBox(height: 8),
+              PrimaryButton(label: 'Save service', loading: _saving, onPressed: _save),
+            ],
+          ),
         ),
       ),
     );

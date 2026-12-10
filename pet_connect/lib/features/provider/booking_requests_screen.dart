@@ -6,14 +6,16 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/initial_avatar.dart';
+import '../../core/widgets/responsive.dart';
 import '../../core/widgets/status_chip.dart';
 import '../../models/booking.dart';
 import '../../services/providers.dart';
 import 'provider_gate.dart';
 
-/// Screen 18: Booking requests (Pending / Accepted / Completed).
+/// Screen 18: Booking requests (Pending / Accepted / Completed / Closed).
 class BookingRequestsScreen extends ConsumerStatefulWidget {
   const BookingRequestsScreen({super.key, this.id});
 
@@ -30,7 +32,7 @@ class _BookingRequestsScreenState extends ConsumerState<BookingRequestsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Booking requests'),
+        title: const Text('Bookings'),
         automaticallyImplyLeading: false,
         actions: [
           IconButton(
@@ -43,6 +45,7 @@ class _BookingRequestsScreenState extends ConsumerState<BookingRequestsScreen> {
       body: ProviderGate(
         builder: (p) => AsyncView(
           value: ref.watch(providerBookingsProvider(p.id)),
+          onRetry: () => ref.invalidate(providerBookingsProvider(p.id)),
           builder: (all) {
             final pending = all.where((b) => b.status == BookingStatus.pending).toList();
             final accepted = all
@@ -50,21 +53,39 @@ class _BookingRequestsScreenState extends ConsumerState<BookingRequestsScreen> {
                 .toList()
               ..sort((a, b) => a.date.compareTo(b.date));
             final done = all.where((b) => b.status == BookingStatus.completed).toList();
-            final list = [pending, accepted, done][_tab];
+            // Declined by the provider or cancelled by the owner.
+            final closed =
+                all.where((b) => b.status == BookingStatus.declined || b.status == BookingStatus.cancelled).toList();
+            final list = [pending, accepted, done, closed][_tab];
 
             return Column(
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                   child: PillTabs(
-                    labels: ['Pending ${pending.length}', 'Accepted', 'Completed'],
+                    labels: ['Pending ${pending.length}', 'Accepted ${accepted.length}', 'Completed', 'Closed'],
                     index: _tab,
                     onChanged: (i) => setState(() => _tab = i),
                   ),
                 ),
                 Expanded(
                   child: list.isEmpty
-                      ? const EmptyState(icon: PhosphorIconsRegular.tray, title: 'No bookings here')
+                      ? EmptyState(
+                          icon: PhosphorIconsRegular.tray,
+                          illustration: AppArt.noBookings,
+                          title: const [
+                            'No requests waiting',
+                            'No accepted bookings',
+                            'No completed bookings',
+                            'No closed bookings',
+                          ][_tab],
+                          message: const [
+                            'New booking requests show up here for you to accept or decline.',
+                            'Bookings you accept show up here until the visit is done.',
+                            'Visits you mark as completed show up here.',
+                            'Declined and cancelled bookings show up here.',
+                          ][_tab],
+                        )
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                           itemCount: list.length,
@@ -89,44 +110,73 @@ class _RequestCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final b = booking;
+    final large = hasLargeText(context);
     final db = ref.read(databaseServiceProvider);
     Future<void> set(BookingStatus s, String msg) =>
         runWithSnack(ref, context, () => db.updateBookingStatus(b, s), success: msg);
 
     return AppCard(
-      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              InitialAvatar(name: b.ownerName),
-              const SizedBox(width: 12),
+              DateBlock(date: b.date, color: b.isUpcoming ? AppColors.primaryLight : AppColors.surfaceMuted),
+              const SizedBox(width: Space.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(b.ownerName, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    Text(b.petName, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                    Text(b.serviceName, style: Theme.of(context).textTheme.titleMedium),
+                    Text('${Fmt.shortDate(b.date)} · ${b.time}',
+                        style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
+                    if (large) ...[const SizedBox(height: Space.sm), StatusChip.booking(b.status)],
                   ],
                 ),
               ),
-              StatusChip.booking(b.status),
+              if (!large) ...[const SizedBox(width: Space.sm), StatusChip.booking(b.status)],
             ],
           ),
-          const SizedBox(height: 12),
+          const Divider(height: Space.xl),
           Row(
             children: [
-              Expanded(child: Text(b.serviceName, style: const TextStyle(fontWeight: FontWeight.w600))),
-              Text(Fmt.tk(b.price), style: const TextStyle(fontWeight: FontWeight.w700)),
+              if (!large) ...[InitialAvatar(name: b.ownerName, size: 36), const SizedBox(width: Space.md)],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(b.ownerName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    if (b.petName.isNotEmpty)
+                      Text(b.petName, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                  ],
+                ),
+              ),
+              Text(Fmt.tk(b.price), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              if (b.ownerId.isNotEmpty)
+                IconButton(
+                  tooltip: 'Message ${b.ownerName}',
+                  onPressed: () => runWithSnack(ref, context, () async {
+                    final chat = await db.openChat(
+                      ownerId: b.ownerId,
+                      ownerName: b.ownerName,
+                      providerId: b.providerId,
+                      providerName: b.providerName,
+                    );
+                    if (context.mounted) context.push(Routes.chat(chat.id));
+                  }),
+                  icon: const Icon(PhosphorIconsRegular.chatCircle, color: AppColors.primaryText),
+                ),
             ],
           ),
-          const SizedBox(height: 2),
-          Text('${Fmt.shortDate(b.date)} · ${b.time}',
-              style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
           if (b.note.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text('Note: ${b.note}', style: const TextStyle(fontSize: 13)),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(Space.md),
+              decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(Radii.sm)),
+              child: Text(b.note, style: const TextStyle(fontSize: 14)),
+            ),
           ],
           if (b.status == BookingStatus.pending) ...[
             const SizedBox(height: 12),
@@ -135,8 +185,16 @@ class _RequestCard extends ConsumerWidget {
                 Expanded(
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-                    onPressed: () => set(BookingStatus.declined, 'Booking declined'),
-                    child: const Text('Decline'),
+                    onPressed: () async {
+                      final ok = await confirmAction(
+                        context,
+                        title: 'Decline this booking?',
+                        message: '${b.ownerName} will be told, and the time opens up for others.',
+                        action: 'Decline',
+                      );
+                      if (ok && context.mounted) await set(BookingStatus.declined, 'Booking declined');
+                    },
+                    child: const FitLabel('Decline'),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -144,7 +202,7 @@ class _RequestCard extends ConsumerWidget {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(minimumSize: const Size(0, 44)),
                     onPressed: () => set(BookingStatus.accepted, 'Booking accepted'),
-                    child: const Text('Accept'),
+                    child: const FitLabel('Accept'),
                   ),
                 ),
               ],
