@@ -1,0 +1,31 @@
+# Testing
+
+```powershell
+flutter analyze
+flutter test
+```
+
+| File | Covers |
+| --- | --- |
+| `auth_logic_test.dart` | Login lock, login tabs, password reset link |
+| `login_screen_test.dart` | Owner and provider login, wrong-tab handling, lock countdown |
+| `booking_alerts_test.dart` | In-app booking notifications |
+| `owner_home_test.dart` | Home with data, without data and on errors |
+| `owner_flow_test.dart` | Profile to booking request, filters, chat, rescheduling |
+| `location_test.dart` | Map, distance order, directions, setting a business location |
+| `widget_test.dart` | Form validation, models and formatting |
+
+Tests use sample data and never contact the live backend.
+
+## Live login checks
+
+`LIVE_LOGIN_CHECK.bat` runs `tool/auth_e2e.dart` against the real Supabase project. It checks roles, login tabs,
+password rules and Row Level Security. Each run **creates two test accounts**; delete them afterwards in
+Supabase > Authentication > Users.
+
+## Manual checks before a release
+
+- Location permission, map and directions on a real phone
+- QR check-in with two devices
+- Password-reset email link
+- Google sign-in, if enabled

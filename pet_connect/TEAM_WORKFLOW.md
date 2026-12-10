@@ -23,7 +23,7 @@ Nobody's computer needs to stay on. Users only need the app and internet.
 3. Open PowerShell where you want the project and run:
    ```powershell
    git clone https://github.com/petconnectui/pet_connect.git
-   cd pet_connect
+   cd pet_connect\pet_connect
    ```
 4. Double-click `RUN_PETCONNECT.bat` to run the app (Chrome). Nothing to configure: the Supabase connection is already in the code.
 

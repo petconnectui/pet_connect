@@ -1,5 +1,5 @@
 @echo off
-REM PetConnect - find all code problems and save them for Claude to fix.
+REM PetConnect - find all code problems and save them to a report.
 REM Writes: bug_report.txt (flutter analyze) and build_log.txt (web compile).
 setlocal
 cd /d "%~dp0"
@@ -45,5 +45,5 @@ call flutter build web > build_log.txt 2>&1
 echo finished %date% %time% > check_done.txt
 echo.
 echo Done. Results saved in bug_report.txt and build_log.txt.
-echo Tell Claude "check done" and it will fix the problems.
+echo Open the report to see what needs fixing.
 pause

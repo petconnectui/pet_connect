@@ -10,10 +10,13 @@ if errorlevel 1 (
   exit /b 1
 )
 
-if not exist ".git" (
-  git init
-  git branch -M main
-  git remote add origin https://github.com/petconnectui/pet_connect.git
+git remote get-url origin 2>nul | findstr /i "petconnectui/pet_connect" >nul
+if errorlevel 1 (
+  echo This folder is not connected to the PetConnect repository.
+  echo Download a connected copy first:
+  echo   git clone https://github.com/petconnectui/pet_connect.git
+  pause
+  exit /b 1
 )
 
 if "%USERNAME%"=="" (set "WHO=PetConnect Team") else (set "WHO=%USERNAME%")
@@ -27,13 +30,20 @@ git add .
 git commit -m "%MSG%"
 
 echo Getting teammates' changes first...
-git pull --rebase --autostash origin main 2>nul
+git pull --rebase --autostash origin main
+if errorlevel 1 (
+  echo.
+  echo You and a teammate changed the same lines, or there is no internet.
+  echo Nothing was uploaded. Ask in the team group which version to keep.
+  pause
+  exit /b 1
+)
 
 echo Uploading...
 git push -u origin main
 if errorlevel 1 (
   echo.
-  echo Upload failed. Read the message above, or send a screenshot to Claude.
+  echo Upload failed. Read the message above.
   pause
   exit /b 1
 )

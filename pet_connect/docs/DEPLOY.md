@@ -3,6 +3,9 @@
 The file `.github/workflows/deploy.yml` builds the web app on GitHub and publishes
 it every time you push to `main`. Nothing to install on your PC.
 
+> Automatic publishing is off. GitHub runs workflows only from the top level of the repository, so move
+> `pet_connect/.github` there, and set `working-directory: pet_connect` for its steps, when you are ready to publish.
+
 ## One-time setup
 
 1. Push the project (`push_to_github.bat`).

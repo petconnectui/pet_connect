@@ -22,7 +22,7 @@ void main() {
     });
   });
 
-  test('booking status round-trips through Firestore value', () {
+  test('booking status round-trips through its database value', () {
     for (final s in BookingStatus.values) {
       expect(BookingStatusX.parse(s.value), s);
     }
