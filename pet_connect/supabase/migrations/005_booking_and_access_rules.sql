@@ -324,7 +324,8 @@ from (values
   ('Slots follow bookings',
    (select count(*) = 2 from pg_trigger where tgname in ('sync_slot', 'guard_slots'))),
   ('Blocked accounts stopped',
-   (select count(*) = 9 from pg_policies where schemaname = 'public' and policyname = 'active accounts only')),
+   (select count(*) = 9 from pg_policies where schemaname = 'public' and policyname = 'active accounts only'
+      and tablename in ('profiles','pets','providers','services','slots','bookings','chats','messages','reviews'))),
   ('Pets are private',
    (select count(*) = 1 from pg_policies where schemaname = 'public' and tablename = 'pets'
       and cmd in ('SELECT', 'ALL') and permissive = 'PERMISSIVE')),

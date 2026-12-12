@@ -1,11 +1,13 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../models/app_notification.dart';
 import '../models/app_user.dart';
 import '../models/booking.dart';
 import '../models/chat_message.dart';
 import '../models/pet.dart';
 import '../models/pet_service.dart';
 import '../models/provider_profile.dart';
+import 'auth_service.dart';
 
 /// Every database read and write lives here, so screens stay simple.
 /// `watch...` methods return live streams (Supabase Realtime);
@@ -17,13 +19,12 @@ class DatabaseService {
 
   // ================================================================ Providers
 
-  /// Owner screens 06, 07, 10. Only verified providers, best rated first.
+  /// Only verified providers, best rated first.
   Stream<List<ProviderProfile>> watchVerifiedProviders() => _db
       .from('providers')
       .stream(primaryKey: ['id'])
       .eq('verified', VerificationStatus.verified.name)
-      .map((rows) => rows.map(ProviderProfile.fromMap).toList()
-        ..sort((a, b) => b.rating.compareTo(a.rating)));
+      .map((rows) => rows.map(ProviderProfile.fromMap).toList()..sort((a, b) => b.rating.compareTo(a.rating)));
 
   Stream<ProviderProfile?> watchProvider(String providerId) => _db
       .from('providers')
@@ -31,77 +32,85 @@ class DatabaseService {
       .eq('id', providerId)
       .map((rows) => rows.isEmpty ? null : ProviderProfile.fromMap(rows.first));
 
-  /// The logged-in provider's own business (null until screen 16 is done).
+  /// The logged-in provider's own business (null until they register it).
   Stream<ProviderProfile?> watchMyProvider() => _db
       .from('providers')
       .stream(primaryKey: ['id'])
       .eq('user_id', _uid)
       .map((rows) => rows.isEmpty ? null : ProviderProfile.fromMap(rows.first));
 
-  /// Screen 16. The database sets user_id, verified = pending and rating.
+  /// The database sets user_id, verified = pending and rating.
   Future<ProviderProfile> registerProvider(ProviderProfile provider) async {
     final row = await _db.from('providers').insert(provider.toMap()).select().single();
     return ProviderProfile.fromMap(row);
   }
 
-  /// Screens 20, 24: change some fields of a provider.
   Future<void> updateProvider(String providerId, Map<String, dynamic> changes) =>
       _db.from('providers').update(changes).eq('id', providerId);
 
   Future<void> setAcceptingBookings(String providerId, bool value) =>
       updateProvider(providerId, {'accepting_bookings': value});
 
-  /// Admin screens 26, 27, 29: every provider.
   Stream<List<ProviderProfile>> watchAllProviders() => _db
       .from('providers')
       .stream(primaryKey: ['id'])
       .order('created_at')
       .map((rows) => rows.map(ProviderProfile.fromMap).toList());
 
+  /// Approved providers whose business name contains [text], best rated first.
+  Future<List<ProviderProfile>> searchProviders(String text) async {
+    final words = text.replaceAll(RegExp(r'[%_\\]'), '').trim();
+    final rows = await _db
+        .from('providers')
+        .select()
+        .eq('verified', VerificationStatus.verified.name)
+        .ilike('business_name', '%$words%')
+        .order('rating', ascending: false)
+        .limit(30);
+    return rows.map(ProviderProfile.fromMap).toList();
+  }
+
   Future<void> setProviderVerification(String providerId, VerificationStatus status) =>
       updateProvider(providerId, {'verified': status.name});
 
   // ================================================================ Services
 
-  /// Screens 08, 11 (activeOnly) and 19 (all). Cheapest first.
-  Stream<List<PetService>> watchServices(String providerId, {bool activeOnly = false}) => _db
-      .from('services')
-      .stream(primaryKey: ['id'])
-      .eq('provider_id', providerId)
-      .map((rows) {
-        final list = rows.map(PetService.fromMap).toList()
-          ..sort((a, b) => a.price.compareTo(b.price));
-        return activeOnly ? list.where((s) => s.active).toList() : list;
-      });
+  Stream<List<PetService>> watchServices(String providerId, {bool activeOnly = false}) =>
+      _db.from('services').stream(primaryKey: ['id']).eq('provider_id', providerId).map((rows) {
+            final list = rows.map(PetService.fromMap).toList()..sort((a, b) => a.price.compareTo(b.price));
+            return activeOnly ? list.where((s) => s.active).toList() : list;
+          });
 
-  /// Screen 19. An empty id creates a new service.
+  /// An empty id creates a new service.
   Future<void> saveService(PetService service) => service.id.isEmpty
       ? _db.from('services').insert(service.toMap())
       : _db.from('services').update(service.toMap()).eq('id', service.id);
 
   Future<void> deleteService(String serviceId) =>
-      _db.from('services').delete().eq('id', serviceId);
+      _deleteOne('services', serviceId, 'This service could not be deleted. Please try again.');
 
   // ================================================================ Slots
 
-  /// Screens 12 and 20: slots of one provider on one day.
-  Future<List<Map<String, dynamic>>> fetchSlots(String providerId, DateTime day) => _db
-      .from('slots')
-      .select()
-      .eq('provider_id', providerId)
-      .eq('date', Booking.dateOnly(day));
+  /// And 20: slots of one provider on one day.
+  Future<List<Map<String, dynamic>>> fetchSlots(String providerId, DateTime day) =>
+      _db.from('slots').select().eq('provider_id', providerId).eq('date', Booking.dateOnly(day));
 
   Stream<List<Map<String, dynamic>>> watchSlots(String providerId) =>
       _db.from('slots').stream(primaryKey: ['id']).eq('provider_id', providerId);
 
-  /// Screen 20: add a custom slot.
-  Future<void> addSlot(String providerId, DateTime day, String time) =>
-      _db.from('slots').upsert(
+  Future<void> addSlot(String providerId, DateTime day, String time) => _db.from('slots').upsert(
         {'provider_id': providerId, 'date': Booking.dateOnly(day), 'time': time, 'status': 'available'},
         onConflict: 'provider_id,date,time',
       );
 
-  Future<void> deleteSlot(String slotId) => _db.from('slots').delete().eq('id', slotId);
+  Future<void> deleteSlot(String slotId) =>
+      _deleteOne('slots', slotId, 'This time could not be removed. Please try again.');
+
+  // Supabase returns no error when Row Level Security skips a row, so check that one was really deleted.
+  Future<void> _deleteOne(String table, String id, String failMessage) async {
+    final deleted = await _db.from(table).delete().eq('id', id).select('id');
+    if (deleted.isEmpty) throw AppException(failMessage);
+  }
 
   // ================================================================ Pets
 
@@ -119,14 +128,13 @@ class DatabaseService {
 
   Future<void> updatePet(Pet pet) => _db.from('pets').update(pet.toMap()).eq('id', pet.id);
 
-  Future<void> deletePet(String petId) => _db.from('pets').delete().eq('id', petId);
+  Future<void> deletePet(String petId) => _deleteOne('pets', petId, 'This pet could not be removed. Please try again.');
 
   // ================================================================ Bookings
 
   // The database keeps time slots in step with bookings, refuses a time that is
   // already booked, and sets the price and names (migration 005).
 
-  /// Screen 13 -> 14.
   Future<Booking> createBooking(Booking booking) async {
     final row = await _db.from('bookings').insert(booking.toInsertMap()).select().single();
     return Booking.fromMap(row);
@@ -138,30 +146,24 @@ class DatabaseService {
       .eq('id', bookingId)
       .map((rows) => rows.isEmpty ? null : Booking.fromMap(rows.first));
 
-  /// Screen 21 (QR scan / enter code). Accepts a booking id or a #PC- code.
+  /// (QR scan / enter code). Accepts a booking id or a #PC- code.
   Future<Booking?> findBooking(String idOrCode) async {
     final value = idOrCode.trim();
     final isCode = value.toUpperCase().startsWith('#PC-') || value.toUpperCase().startsWith('PC-');
     final query = _db.from('bookings').select();
     final row = isCode
-        ? await query
-            .eq('code', value.startsWith('#') ? value.toUpperCase() : '#${value.toUpperCase()}')
-            .maybeSingle()
+        ? await query.eq('code', value.startsWith('#') ? value.toUpperCase() : '#${value.toUpperCase()}').maybeSingle()
         : await query.eq('id', value).maybeSingle();
     return row == null ? null : Booking.fromMap(row);
   }
 
-  /// Screen 15 (owner). Newest first.
-  Stream<List<Booking>> watchMyBookings() => _watchBookings(
-      _db.from('bookings').stream(primaryKey: ['id']).eq('owner_id', _uid));
+  Stream<List<Booking>> watchMyBookings() =>
+      _watchBookings(_db.from('bookings').stream(primaryKey: ['id']).eq('owner_id', _uid));
 
-  /// Screens 17, 18, 22 (provider).
-  Stream<List<Booking>> watchProviderBookings(String providerId) => _watchBookings(
-      _db.from('bookings').stream(primaryKey: ['id']).eq('provider_id', providerId));
+  Stream<List<Booking>> watchProviderBookings(String providerId) =>
+      _watchBookings(_db.from('bookings').stream(primaryKey: ['id']).eq('provider_id', providerId));
 
-  /// Admin screens 26, 30.
-  Stream<List<Booking>> watchAllBookings() =>
-      _watchBookings(_db.from('bookings').stream(primaryKey: ['id']));
+  Stream<List<Booking>> watchAllBookings() => _watchBookings(_db.from('bookings').stream(primaryKey: ['id']));
 
   Stream<List<Booking>> _watchBookings(Stream<List<Map<String, dynamic>>> stream) =>
       stream.map((rows) => rows.map(Booking.fromMap).toList()
@@ -171,7 +173,7 @@ class DatabaseService {
   Future<void> updateBookingStatus(Booking booking, BookingStatus status) =>
       _db.from('bookings').update({'status': status.value}).eq('id', booking.id);
 
-  /// Screen 15: owner picks a new date/time; goes back to pending.
+  /// Owner picks a new date/time; goes back to pending.
   Future<void> rescheduleBooking(Booking booking, DateTime date, String time) => _db.from('bookings').update({
         'date': Booking.dateOnly(date),
         'time': time,
@@ -200,7 +202,6 @@ class DatabaseService {
       .order('created_at')
       .map((rows) => rows.map(AppUser.fromMap).toList());
 
-  /// Screen 28: 'active' or 'blocked'.
   Future<void> setUserStatus(String userId, String status) =>
       _db.from('profiles').update({'status': status}).eq('id', userId);
 
@@ -232,7 +233,7 @@ class DatabaseService {
       .eq('id', chatId)
       .map((rows) => rows.isEmpty ? null : Chat.fromMap(rows.first));
 
-  /// Screen 23 list. Pass ownerId for an owner, providerId for a provider.
+  /// List. Pass ownerId for an owner, providerId for a provider.
   Stream<List<Chat>> watchChats({String? ownerId, String? providerId}) {
     final base = _db.from('chats').stream(primaryKey: ['id']);
     final stream = ownerId != null ? base.eq('owner_id', ownerId) : base.eq('provider_id', providerId!);
@@ -249,4 +250,20 @@ class DatabaseService {
 
   Future<void> sendMessage(String chatId, String text) =>
       _db.from('messages').insert({'chat_id': chatId, 'text': text.trim()});
+
+  // ================================================================ Notifications
+
+  Stream<List<AppNotification>> watchMyNotifications() => _db
+      .from('notifications')
+      .stream(primaryKey: ['id'])
+      .eq('user_id', _uid)
+      .order('created_at', ascending: false)
+      .limit(50)
+      .map((rows) => rows.map(AppNotification.fromMap).toList());
+
+  Future<void> markNotificationRead(String notificationId) =>
+      _db.from('notifications').update({'is_read': true}).eq('id', notificationId);
+
+  Future<void> markAllNotificationsRead() =>
+      _db.from('notifications').update({'is_read': true}).eq('user_id', _uid).eq('is_read', false);
 }

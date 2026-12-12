@@ -19,7 +19,7 @@ import '../../services/login_guard.dart';
 import '../../services/portal_gate.dart';
 import '../../services/providers.dart';
 
-/// Screen 03: two separate logins, Pet Owner and Service Provider.
+/// Two separate logins, Pet Owner and Service Provider.
 ///
 /// Each tab is its own form (own fields, own lock, own Google button).
 /// After the password check, the database confirms the account's role

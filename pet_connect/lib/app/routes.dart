@@ -2,7 +2,7 @@
 class Routes {
   Routes._();
 
-  // Shared start (01-05)
+  // Shared start
   static const splash = '/splash';
   static const onboarding = '/onboarding';
   static const welcome = '/welcome';
@@ -13,7 +13,7 @@ class Routes {
   static const forgotPassword = '/forgot-password';
   static const forgotEmail = '/forgot-email';
 
-  // Owner app (06-15) - tabs
+  // Owner app - tabs
   static const ownerHome = '/owner/home';
   static const ownerExplore = '/owner/explore';
   static const ownerBookings = '/owner/bookings';
@@ -30,8 +30,9 @@ class Routes {
   static const confirmBooking = '/owner/book/confirm';
   static const bookingSuccess = '/owner/book/success';
   static const myPets = '/owner/pets';
+  static const ownerSearch = '/owner/search';
 
-  // Provider app (16-24) - tabs
+  // Provider app - tabs
   static const providerDashboard = '/provider/dashboard';
   static const providerBookings = '/provider/bookings';
   static const providerMessages = '/provider/messages';
@@ -43,17 +44,19 @@ class Routes {
   static const qrScan = '/provider/scan';
   static const customers = '/provider/customers';
 
-  // Shared chat (23)
+  // Shared chat
   static String chat(String chatId) => '/chat/$chatId';
 
-  // Admin console (25-30)
+  // Admin console
   static const adminLogin = '/admin/login';
   static const adminDashboard = '/admin/dashboard';
   static const adminUsers = '/admin/users';
   static const adminProviders = '/admin/providers';
   static const adminSettings = '/admin/settings';
   static String verifyProvider(String id) => '/admin/verify/$id';
-  static const adminHelp = '/admin/help';
+
+  // All roles
+  static const notifications = '/notifications';
 
   /// Bottom-nav tab paths: open these with context.go, everything else with context.push.
   static const tabPaths = {

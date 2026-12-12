@@ -11,8 +11,8 @@ import '../../models/app_user.dart';
 import '../../services/auth_service.dart';
 import '../../services/providers.dart';
 
-/// Screen 05. Saves the role; the router then opens the owner home or the
-/// provider dashboard (which links to Provider registration, screen 16).
+/// Saves the role; the router then opens the owner home or the
+/// provider dashboard (which links to provider registration).
 class RoleSelectionScreen extends ConsumerStatefulWidget {
   const RoleSelectionScreen({super.key});
 

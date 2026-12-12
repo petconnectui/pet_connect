@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/app_notification.dart';
 import '../models/app_user.dart';
 import '../models/booking.dart';
 import '../models/pet.dart';
@@ -32,18 +33,17 @@ final providerByIdProvider = StreamProvider.autoDispose.family<ProviderProfile?,
   (ref, id) => ref.watch(databaseServiceProvider).watchProvider(id),
 );
 
-/// Active services of a provider (owner screens 08, 11).
+/// Active services of a provider, as owners see them.
 final activeServicesProvider = StreamProvider.autoDispose.family<List<PetService>, String>(
-  (ref, providerId) =>
-      ref.watch(databaseServiceProvider).watchServices(providerId, activeOnly: true),
+  (ref, providerId) => ref.watch(databaseServiceProvider).watchServices(providerId, activeOnly: true),
 );
 
-/// All services of a provider, including switched-off ones (screen 19).
+/// All services of a provider, including switched-off ones.
 final allServicesProvider = StreamProvider.autoDispose.family<List<PetService>, String>(
   (ref, providerId) => ref.watch(databaseServiceProvider).watchServices(providerId),
 );
 
-final myPetsProvider =StreamProvider.autoDispose<List<Pet>>(
+final myPetsProvider = StreamProvider.autoDispose<List<Pet>>(
   (ref) => ref.watch(databaseServiceProvider).watchMyPets(),
 );
 
@@ -51,9 +51,21 @@ final myBookingsProvider = StreamProvider.autoDispose<List<Booking>>(
   (ref) => ref.watch(databaseServiceProvider).watchMyBookings(),
 );
 
+// ---------------------------------------------------------------- notifications (all roles)
+
+final myNotificationsProvider = StreamProvider<List<AppNotification>>((ref) {
+  final userId = ref.watch(appUserProvider.select((user) => user.valueOrNull?.id));
+  if (userId == null) return Stream.value(const []);
+  return ref.watch(databaseServiceProvider).watchMyNotifications();
+});
+
+final unreadCountProvider = Provider<int>(
+  (ref) => (ref.watch(myNotificationsProvider).valueOrNull ?? const []).where((n) => !n.isRead).length,
+);
+
 // ---------------------------------------------------------------- provider
 
-/// The logged-in provider's business (null until registration, screen 16).
+/// The logged-in provider's business (null until they register it).
 final myProviderProvider = StreamProvider.autoDispose<ProviderProfile?>(
   (ref) => ref.watch(databaseServiceProvider).watchMyProvider(),
 );

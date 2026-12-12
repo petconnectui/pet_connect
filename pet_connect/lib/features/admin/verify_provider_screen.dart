@@ -14,7 +14,6 @@ import '../../core/widgets/status_chip.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 
-/// Screen 27: Verify provider. [id] = provider id.
 class VerifyProviderScreen extends ConsumerStatefulWidget {
   const VerifyProviderScreen({super.key, this.id});
 

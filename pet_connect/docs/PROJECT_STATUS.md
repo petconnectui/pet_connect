@@ -2,8 +2,9 @@
 
 Last updated: 10 December 2026.
 
-**Now:** step 1 is live in the database (12 December 2026, all 8 checks OK). The matching app changes and tests are
-ready but not yet on GitHub. Next: publish them, build a new APK, test with two accounts, then start step 2.
+**Now:** booking rules (005) and notifications (006) are live in the database. Pet deletion, search, notifications for
+all three roles and the admin cleanup were tested on 12 December 2026 against the live database and on an emulator.
+Not yet on GitHub. Next: publish, then test on a physical phone.
 
 ## Roadmap
 

@@ -12,8 +12,7 @@ import '../../core/widgets/primary_button.dart';
 import '../../services/auth_service.dart';
 import '../../services/providers.dart';
 
-/// Forgot which email you used? Step 1: type your phone number and get a
-/// hidden hint (sa****@gmail.com). Step 2 (if that fails): ask the admin.
+/// Shows a hidden hint (sa****@gmail.com) of the email that belongs to a phone number.
 class ForgotEmailScreen extends ConsumerStatefulWidget {
   const ForgotEmailScreen({super.key});
 
@@ -21,14 +20,11 @@ class ForgotEmailScreen extends ConsumerStatefulWidget {
   ConsumerState<ForgotEmailScreen> createState() => _ForgotEmailScreenState();
 }
 
-enum _Step { phone, found, notFound, askAdmin, sent }
+enum _Step { phone, found, notFound }
 
 class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
   final _phoneKey = GlobalKey<FormState>();
-  final _helpKey = GlobalKey<FormState>();
   final _phone = TextEditingController();
-  final _name = TextEditingController();
-  final _message = TextEditingController();
   _Step _step = _Step.phone;
   String? _hint;
   bool _busy = false;
@@ -36,8 +32,6 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
   @override
   void dispose() {
     _phone.dispose();
-    _name.dispose();
-    _message.dispose();
     super.dispose();
   }
 
@@ -51,24 +45,6 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
         _hint = hint;
         _step = hint == null ? _Step.notFound : _Step.found;
       });
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(authErrorMessage(e))));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _askAdmin() async {
-    if (!_helpKey.currentState!.validate()) return;
-    final messenger = ScaffoldMessenger.of(context);
-    setState(() => _busy = true);
-    try {
-      await ref.read(authServiceProvider).requestAccountHelp(
-            name: _name.text,
-            phone: _phone.text,
-            message: _message.text,
-          );
-      setState(() => _step = _Step.sent);
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(authErrorMessage(e))));
     } finally {
@@ -96,8 +72,6 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
         _Step.phone => _phoneView(context),
         _Step.found => _foundView(context),
         _Step.notFound => _notFoundView(context),
-        _Step.askAdmin => _askAdminView(context),
-        _Step.sent => _sentView(context),
       };
 
   Widget _bubble(IconData icon, Color fg, Color bg) => Align(
@@ -133,13 +107,6 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
             ),
             const SizedBox(height: 22),
             PrimaryButton(label: 'Find my email', loading: _busy, onPressed: _findHint),
-            const SizedBox(height: 8),
-            Center(
-              child: TextButton(
-                onPressed: () => setState(() => _step = _Step.askAdmin),
-                child: const Text('I never added a phone number'),
-              ),
-            ),
           ],
         ),
       );
@@ -179,13 +146,6 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
             secondary: true,
             onPressed: () => context.push(Routes.forgotPassword),
           ),
-          const SizedBox(height: 8),
-          Center(
-            child: TextButton(
-              onPressed: () => setState(() => _step = _Step.askAdmin),
-              child: const Text("That's not my email"),
-            ),
-          ),
         ],
       );
 
@@ -198,71 +158,11 @@ class _ForgotEmailScreenState extends ConsumerState<ForgotEmailScreen> {
           _title(context, 'No account with that number'),
           const SizedBox(height: 6),
           _muted('Maybe you signed up with a different number, or never added one. '
-              'Try another number, or ask our admin to help you.'),
+              'Try another number, or create a new account.'),
           const SizedBox(height: 22),
-          PrimaryButton(label: 'Ask the admin for help', onPressed: () => setState(() => _step = _Step.askAdmin)),
+          PrimaryButton(label: 'Try another number', onPressed: () => setState(() => _step = _Step.phone)),
           const SizedBox(height: 10),
-          PrimaryButton(
-            label: 'Try another number',
-            secondary: true,
-            onPressed: () => setState(() => _step = _Step.phone),
-          ),
-        ],
-      );
-
-  Widget _askAdminView(BuildContext context) => Form(
-        key: _helpKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 12),
-            _bubble(PhosphorIconsRegular.headset, AppColors.primaryText, AppColors.primaryLight),
-            const SizedBox(height: 20),
-            _title(context, 'Ask the admin'),
-            const SizedBox(height: 6),
-            _muted('Tell us who you are. The PetConnect admin will find your account and call or message you.'),
-            const SizedBox(height: 22),
-            AppTextField(
-              label: 'Your full name',
-              hint: 'Name on your account',
-              icon: PhosphorIconsRegular.user,
-              controller: _name,
-              validator: (v) => Validators.required(v, 'Name'),
-            ),
-            const SizedBox(height: 12),
-            AppTextField(
-              label: 'Phone number to reach you',
-              hint: '01XXXXXXXXX',
-              icon: PhosphorIconsRegular.deviceMobile,
-              controller: _phone,
-              keyboardType: TextInputType.phone,
-              validator: Validators.phone,
-            ),
-            const SizedBox(height: 12),
-            AppTextField(
-              label: 'Anything that helps (optional)',
-              hint: 'e.g. I am a groomer in Banani, signed up in March',
-              icon: PhosphorIconsRegular.notepad,
-              controller: _message,
-              textInputAction: TextInputAction.done,
-            ),
-            const SizedBox(height: 22),
-            PrimaryButton(label: 'Send to admin', loading: _busy, onPressed: _askAdmin),
-          ],
-        ),
-      );
-
-  Widget _sentView(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 12),
-          _bubble(PhosphorIconsRegular.checkCircle, AppColors.success, AppColors.successLight),
-          const SizedBox(height: 20),
-          _title(context, 'Request sent'),
-          const SizedBox(height: 6),
-          _muted('The admin will contact you at ${_phone.text.trim()} to confirm it is you and help you get back in.'),
-          const SizedBox(height: 22),
-          PrimaryButton(label: 'Back to log in', onPressed: () => context.go(Routes.login)),
+          PrimaryButton(label: 'Create an account', secondary: true, onPressed: () => context.go(Routes.register)),
         ],
       );
 }

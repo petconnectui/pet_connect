@@ -9,7 +9,7 @@ flutter test
 | --- | --- |
 | `auth_logic_test.dart` | Login lock, login tabs, password reset link |
 | `login_screen_test.dart` | Owner and provider login, wrong-tab handling, lock countdown |
-| `booking_alerts_test.dart` | In-app booking notifications |
+| `notifications_search_test.dart` | Notification badge, reading and marking all read; provider search |
 | `owner_home_test.dart` | Home with data, without data and on errors |
 | `owner_flow_test.dart` | Profile to booking request, filters, chat, rescheduling, taken slots, favourites |
 | `provider_admin_test.dart` | Provider bookings and services, admin approvals, users and error states |

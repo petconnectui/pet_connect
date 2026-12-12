@@ -1,11 +1,9 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
-import '../../app/routes.dart';
 import '../../core/utils/device_prefs.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/choice_widgets.dart';
@@ -15,7 +13,6 @@ import '../../models/booking.dart';
 import '../../services/providers.dart';
 import 'admin_state.dart';
 
-/// Screen 30: Reports and settings.
 class ReportsSettingsScreen extends ConsumerStatefulWidget {
   const ReportsSettingsScreen({super.key, this.id});
 
@@ -179,11 +176,6 @@ class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
               ),
               const SectionHeader(title: 'Settings'),
               SettingsGroup(children: [
-                SettingsRow(
-                  icon: PhosphorIconsRegular.headset,
-                  label: 'Account help requests',
-                  onTap: () => context.push(Routes.adminHelp),
-                ),
                 SettingsRow(
                   icon: PhosphorIconsRegular.bell,
                   label: 'Notifications',

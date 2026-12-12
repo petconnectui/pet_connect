@@ -5,7 +5,7 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/choice_widgets.dart';
 import '../../models/pet_service.dart';
 
-/// Radio-style service row used on screens 08 and 11.
+/// Radio-style service row on the provider profile and the choose-service step.
 class ServiceOption extends StatelessWidget {
   const ServiceOption({super.key, required this.service, required this.selected, required this.onTap});
 

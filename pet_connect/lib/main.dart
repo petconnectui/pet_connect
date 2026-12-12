@@ -6,13 +6,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/router.dart';
 import 'app/theme.dart';
 import 'config/supabase_config.dart';
-import 'core/widgets/booking_alerts.dart';
+import 'core/widgets/notification_popups.dart';
 import 'services/onboarding_store.dart';
 import 'services/portal_gate.dart';
 import 'services/recovery_link.dart';
 
 Future<void> main() async {
-  // Clean web URLs: localhost:8080/owner/home instead of localhost:8080/#/owner/home
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
   // Look at a password-reset link before Supabase uses it.
@@ -37,8 +36,7 @@ class PetConnectApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       routerConfig: router,
-      // Booking pop-ups (new request, confirmed, declined...) over every screen.
-      builder: (context, child) => BookingAlerts(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => NotificationPopups(child: child ?? const SizedBox.shrink()),
     );
   }
 }

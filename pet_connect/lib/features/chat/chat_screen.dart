@@ -18,7 +18,7 @@ final _messagesProvider = StreamProvider.autoDispose.family<List<ChatMessage>, S
   (ref, id) => ref.watch(databaseServiceProvider).watchMessages(id),
 );
 
-/// Screen 23 (room): chat between an owner and a provider. [id] = chat id.
+/// Chat between an owner and a provider. [id] = chat id.
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key, this.id});
 

@@ -9,6 +9,7 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/app_photos.dart';
 import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/notification_bell.dart';
 import '../../core/widgets/playful.dart';
 import '../../core/widgets/provider_card.dart';
 import '../../core/widgets/status_chip.dart';
@@ -18,7 +19,6 @@ import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import 'owner_state.dart';
 
-/// Screen 06: Owner home.
 class OwnerHomeScreen extends ConsumerWidget {
   const OwnerHomeScreen({super.key, this.id});
 
@@ -51,7 +51,6 @@ class OwnerHomeScreen extends ConsumerWidget {
                 name: user?.name ?? '',
                 photoUrl: user?.photoUrl,
                 subtitle: me != null ? 'Showing care near you' : 'How can we help your pet today?',
-                upcoming: upcoming.length,
               ),
               const SizedBox(height: Space.lg),
               const _SearchBox(),
@@ -178,14 +177,12 @@ class _Header extends StatelessWidget {
     required this.name,
     required this.photoUrl,
     required this.subtitle,
-    required this.upcoming,
   });
 
   final String firstName;
   final String name;
   final String? photoUrl;
   final String subtitle;
-  final int upcoming;
 
   @override
   Widget build(BuildContext context) {
@@ -204,21 +201,7 @@ class _Header extends StatelessWidget {
           ),
         ),
         const SizedBox(width: Space.sm),
-        IconButton(
-          tooltip: upcoming > 0 ? 'Bookings, $upcoming upcoming' : 'Bookings',
-          onPressed: () => context.go(Routes.ownerBookings),
-          style: IconButton.styleFrom(
-            backgroundColor: AppColors.surface,
-            side: const BorderSide(color: AppColors.border),
-            minimumSize: const Size(44, 44),
-          ),
-          icon: Badge(
-            isLabelVisible: upcoming > 0,
-            backgroundColor: AppColors.primary,
-            smallSize: 9,
-            child: const Icon(PhosphorIconsRegular.bell),
-          ),
-        ),
+        const NotificationBell(),
         const SizedBox(width: Space.sm),
         Semantics(
           button: true,
@@ -236,7 +219,6 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Looks like a field, opens Explore.
 class _SearchBox extends StatelessWidget {
   const _SearchBox();
 
@@ -246,7 +228,7 @@ class _SearchBox extends StatelessWidget {
       button: true,
       label: 'Search providers',
       container: true,
-      onTap: () => context.go(Routes.ownerExplore),
+      onTap: () => context.push(Routes.ownerSearch),
       excludeSemantics: true,
       child: Material(
         color: AppColors.surface,
@@ -256,7 +238,7 @@ class _SearchBox extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => context.go(Routes.ownerExplore),
+          onTap: () => context.push(Routes.ownerSearch),
           child: const Padding(
             padding: EdgeInsets.symmetric(horizontal: Space.lg, vertical: 15),
             child: Row(
@@ -264,7 +246,7 @@ class _SearchBox extends StatelessWidget {
                 Icon(PhosphorIconsRegular.magnifyingGlass, size: 20, color: AppColors.textMuted),
                 SizedBox(width: Space.md),
                 Expanded(
-                  child: Text('Search grooming, vets, sitters',
+                  child: Text('Search providers by name',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 15, color: AppColors.textSubtle)),

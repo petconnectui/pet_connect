@@ -37,8 +37,7 @@ class PetService {
         'popular': popular,
       };
 
-  PetService copyWith({String? name, int? price, int? durationMin, bool? active, bool? popular}) =>
-      PetService(
+  PetService copyWith({String? name, int? price, int? durationMin, bool? active, bool? popular}) => PetService(
         id: id,
         providerId: providerId,
         name: name ?? this.name,

@@ -14,7 +14,7 @@ import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import 'provider_gate.dart';
 
-/// Screen 19: My services (switch on/off, add, edit, delete).
+/// My services (switch on/off, add, edit, delete).
 class ManageServicesScreen extends ConsumerWidget {
   const ManageServicesScreen({super.key, this.id});
 
@@ -168,7 +168,9 @@ class _ServiceSheetState extends ConsumerState<_ServiceSheet> {
     final ok = await runWithSnack(
         ref, context, () => ref.read(databaseServiceProvider).deleteService(widget.service!.id),
         success: 'Service deleted');
-    if (ok) nav.pop();
+    if (!ok) return;
+    ref.invalidate(allServicesProvider(widget.service!.providerId));
+    nav.pop();
   }
 
   @override

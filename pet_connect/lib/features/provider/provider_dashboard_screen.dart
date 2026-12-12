@@ -7,6 +7,7 @@ import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/notification_bell.dart';
 import '../../core/widgets/playful.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/profile_widgets.dart';
@@ -15,7 +16,6 @@ import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import 'provider_gate.dart';
 
-/// Screen 17: Provider dashboard.
 class ProviderDashboardScreen extends ConsumerWidget {
   const ProviderDashboardScreen({super.key, this.id});
 
@@ -76,6 +76,8 @@ class ProviderDashboardScreen extends ConsumerWidget {
                     runWithSnack(ref, context, () => ref.read(databaseServiceProvider).setAcceptingBookings(p.id, v)),
               ),
             ),
+            const SizedBox(width: Space.xs),
+            const NotificationBell(),
           ],
         ),
         const SizedBox(height: Space.lg),

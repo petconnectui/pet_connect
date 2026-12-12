@@ -16,7 +16,7 @@ final _slotsProvider = StreamProvider.autoDispose.family<List<Map<String, dynami
   (ref, providerId) => ref.watch(databaseServiceProvider).watchSlots(providerId),
 );
 
-/// Screen 20: My schedule (availability, working hours, time slots).
+/// My schedule (availability, working hours, time slots).
 class ScheduleScreen extends ConsumerWidget {
   const ScheduleScreen({super.key, this.id});
 
@@ -167,8 +167,11 @@ class _ScheduleBodyState extends ConsumerState<_ScheduleBody> {
                       booked: daySlots[t]?['status'] == 'booked',
                       custom: daySlots.containsKey(t) && daySlots[t]?['status'] != 'booked',
                       onDelete: daySlots.containsKey(t) && daySlots[t]?['status'] != 'booked'
-                          ? () => runWithSnack(ref, context,
-                              () => ref.read(databaseServiceProvider).deleteSlot(daySlots[t]!['id'] as String))
+                          ? () async {
+                              final removed = await runWithSnack(ref, context,
+                                  () => ref.read(databaseServiceProvider).deleteSlot(daySlots[t]!['id'] as String));
+                              if (removed) ref.invalidate(_slotsProvider(widget.provider.id));
+                            }
                           : null,
                     ),
                 ],

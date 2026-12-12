@@ -7,7 +7,7 @@ import '../utils/format.dart';
 import 'common.dart';
 import 'playful.dart';
 
-/// Provider list card (screens 06, 07). [compact] = the smaller home-screen row.
+/// Provider list card. [compact] = the smaller home-screen row.
 class ProviderCard extends StatelessWidget {
   const ProviderCard({
     super.key,

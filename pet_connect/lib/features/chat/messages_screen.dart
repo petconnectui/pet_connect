@@ -16,7 +16,6 @@ final _providerChatsProvider = StreamProvider.autoDispose.family<List<Chat>, Str
   (ref, providerId) => ref.watch(databaseServiceProvider).watchChats(providerId: providerId),
 );
 
-/// Screen 23 (list): provider's conversations with pet owners.
 class MessagesScreen extends ConsumerWidget {
   const MessagesScreen({super.key, this.id});
 

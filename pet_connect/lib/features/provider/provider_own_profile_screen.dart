@@ -17,7 +17,6 @@ import '../../services/providers.dart';
 import 'branding_editor.dart';
 import 'provider_gate.dart';
 
-/// Screen 24: Provider's own profile.
 class ProviderOwnProfileScreen extends ConsumerStatefulWidget {
   const ProviderOwnProfileScreen({super.key, this.id});
 

@@ -11,7 +11,7 @@ import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import 'owner_state.dart';
 
-/// Screen 09: Filters. Edits a local copy; "Show N results" saves it.
+/// Filters. Edits a local copy; "Show N results" saves it.
 class FiltersScreen extends ConsumerStatefulWidget {
   const FiltersScreen({super.key, this.id});
 

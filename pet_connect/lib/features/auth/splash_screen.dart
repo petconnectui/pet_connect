@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/colors.dart';
 import '../../core/widgets/app_logo.dart';
 
-/// Screen 01. Shown while Supabase checks the session; the router moves on by itself.
+/// Shown while Supabase checks the session; the router moves on by itself.
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 

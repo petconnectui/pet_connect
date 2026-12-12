@@ -7,6 +7,7 @@ import { PGlite } from '@electric-sql/pglite';
 
 const sql = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const RULES = 'migrations/005_booking_and_access_rules.sql';
+const NOTIFICATIONS = 'migrations/006_notifications.sql';
 
 // The small part of Supabase that the SQL files rely on.
 const SUPABASE = `
@@ -78,7 +79,10 @@ async function setup({ rules = true } = {}) {
     await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${id}', '${name}@example.test', '{"name":"${name}"}');
                    ${role ? `update profiles set role = '${role}' where id = '${id}';` : ''}`);
   }
-  if (rules) await db.exec(sql(RULES));
+  if (rules) {
+    await db.exec(sql(RULES));
+    await db.exec(sql(NOTIFICATIONS));
+  }
   const shop = async (u) => (await as(u, `insert into providers (business_name, user_id) values ('${u} shop', auth.uid()) returning id`))[0].id;
   const pet = async (u) => (await as(u, `insert into pets (name, notes) values ('Milo', 'private note') returning id`))[0].id;
   ids = { paws: await shop('paws'), vets: await shop('vets'), anna: await pet('anna'), ben: await pet('ben') };
@@ -298,6 +302,61 @@ describe('accounts', () => {
     await book('anna');
     await db.exec(`delete from auth.users where id = '${USERS.paws[0]}'`);
     assert.equal((await one('select count(*)::int n from bookings')).n, 0);
+  });
+});
+
+describe('notifications', () => {
+  const inbox = (user) => as(user, 'select title, body, link, is_read from notifications order by created_at, title');
+  const titles = async (user) => (await inbox(user)).map((n) => n.title);
+
+  it('admins hear about new businesses, providers about approval', async () => {
+    assert.deepEqual(await titles('admin'), ['New provider to review', 'New provider to review']);
+    assert.match((await inbox('admin'))[0].link, /^\/admin\/verify\//);
+    assert.deepEqual(await titles('paws'), ['Business approved']);
+    await as('admin', `update providers set verified = 'suspended' where id = '${ids.paws}'`);
+    await as('admin', `update providers set business_name = 'Renamed' where id = '${ids.paws}'`);
+    assert.deepEqual(await titles('paws'), ['Business approved', 'Business suspended']);
+  });
+
+  it('each side hears about the other side of a booking', async () => {
+    const b = await book('anna');
+    await setStatus('paws', b.id, 'accepted');
+    await as('anna', `update bookings set date = current_date + 4, status = 'pending' where id = '${b.id}'`);
+    await setStatus('anna', b.id, 'cancelled');
+    const second = await book('anna', { day: 5 });
+    await setStatus('paws', second.id, 'declined');
+    const third = await book('anna', { day: 6 });
+    await finish(third.id);
+    assert.deepEqual(await titles('paws'), ['Business approved', 'New booking request', 'Booking rescheduled',
+      'Booking cancelled', 'New booking request', 'New booking request']);
+    assert.deepEqual(await titles('anna'), ['Booking confirmed', 'Booking declined', 'Booking confirmed', 'Checked in',
+      'Visit completed']);
+    assert.match((await inbox('paws'))[1].body, /^anna booked Bath on \w{3}, \d{2} \w{3} at 10:00 AM\.$/);
+  });
+
+  it('people see only their own and can only mark them read', async () => {
+    await book('anna');
+    await nothing(as('anna', 'select * from notifications'));
+    await nothing(as('vets', `select * from notifications where title = 'New booking request'`));
+    await nothing(as('anna', `update notifications set is_read = true returning id`));
+    const [n] = await as('paws', `update notifications set is_read = true where title = 'New booking request' returning is_read`);
+    assert.equal(n.is_read, true);
+    await refused(as('paws', `update notifications set title = 'x'`), /permission denied/);
+    await refused(as('paws', `insert into notifications (user_id, title) values (auth.uid(), 'x')`), /permission denied/);
+    await refused(as('paws', `delete from notifications`), /permission denied/);
+    await refused(as('paws', `select notify(auth.uid(), 'x', '', '')`), /permission denied/);
+    await refused(as(null, 'select * from notifications'), /permission denied/);
+  });
+
+  it('blocked accounts cannot read them', async () => {
+    await as('admin', `update profiles set status = 'blocked' where id = '${USERS.paws[0]}'`);
+    await nothing(as('paws', 'select * from notifications'));
+  });
+
+  it('the migration can run twice', async () => {
+    const rows = (await db.exec(sql(NOTIFICATIONS))).at(-1).rows;
+    assert.deepEqual(rows.map((r) => r.result), ['OK', 'OK', 'OK', 'OK']);
+    assert.deepEqual(await titles('paws'), ['Business approved']);
   });
 });
 

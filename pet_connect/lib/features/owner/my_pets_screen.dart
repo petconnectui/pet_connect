@@ -10,7 +10,6 @@ import '../../models/pet.dart';
 import '../../services/providers.dart';
 import 'pet_form_sheet.dart';
 
-/// My pets: list, add, edit, delete.
 class MyPetsScreen extends ConsumerWidget {
   const MyPetsScreen({super.key, this.id});
 
@@ -28,10 +27,11 @@ class MyPetsScreen extends ConsumerWidget {
         ],
       ),
     );
-    if (ok == true && context.mounted) {
-      await runWithSnack(ref, context, () => ref.read(databaseServiceProvider).deletePet(pet.id),
-          success: '${pet.name} removed');
-    }
+    if (ok != true || !context.mounted) return;
+    final removed = await runWithSnack(ref, context, () => ref.read(databaseServiceProvider).deletePet(pet.id),
+        success: '${pet.name} removed');
+    // Live updates do not always report deletions, so load the list again.
+    if (removed) ref.invalidate(myPetsProvider);
   }
 
   @override

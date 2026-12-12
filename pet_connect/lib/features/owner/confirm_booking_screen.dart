@@ -14,7 +14,6 @@ import '../../services/providers.dart';
 import 'book_service_screen.dart' show slotTaken, slotTakenMessage;
 import 'owner_state.dart';
 
-/// Screen 13: Confirm booking (review step).
 class ConfirmBookingScreen extends ConsumerStatefulWidget {
   const ConfirmBookingScreen({super.key, this.id});
 

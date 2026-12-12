@@ -14,7 +14,6 @@ import '../../services/providers.dart';
 import '../provider/branding_editor.dart';
 import 'admin_state.dart';
 
-/// Screen 29: Providers (all businesses, suspend / reactivate).
 class ProvidersManagementScreen extends ConsumerStatefulWidget {
   const ProvidersManagementScreen({super.key, this.id});
 

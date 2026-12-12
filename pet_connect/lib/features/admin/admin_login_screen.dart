@@ -12,8 +12,8 @@ import '../../services/auth_service.dart';
 import '../../services/login_guard.dart';
 import '../../services/providers.dart';
 
-/// Screen 25. Admin accounts are made by hand: create a normal account,
-/// then in Supabase SQL editor: update profiles set role = 'admin' where email = ...
+// Admin accounts are made in the Supabase SQL editor:
+// update profiles set role = 'admin' where email = '...';
 class AdminLoginScreen extends ConsumerStatefulWidget {
   const AdminLoginScreen({super.key});
 
@@ -69,15 +69,6 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     }
   }
 
-  Future<void> _forgot() async {
-    if (Validators.email(_email.text) != null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Type your email first.')));
-      return;
-    }
-    await runWithSnack(ref, context, () => ref.read(authServiceProvider).sendPasswordReset(_email.text),
-        success: 'Password reset email sent.');
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -117,11 +108,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                       textInputAction: TextInputAction.done,
                       validator: (v) => Validators.required(v, 'Password'),
                     ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(onPressed: _forgot, child: const Text('Forgot password?')),
-                    ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: Space.xl),
                     PrimaryButton(label: 'Log in', loading: _loading, onPressed: _login),
                   ],
                 ),

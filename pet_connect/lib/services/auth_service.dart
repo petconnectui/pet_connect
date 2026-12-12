@@ -7,6 +7,16 @@ import '../config/supabase_config.dart';
 import '../models/app_user.dart';
 import 'portal_gate.dart';
 
+/// An error whose message can be shown to the user as it is.
+class AppException implements Exception {
+  const AppException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class AdminOnlyException implements Exception {
   @override
   String toString() => 'This account does not have admin access.';
@@ -37,11 +47,7 @@ class AuthService {
         controller.add(null);
         return;
       }
-      profileSub = _db
-          .from('profiles')
-          .stream(primaryKey: ['id'])
-          .eq('id', user.id)
-          .listen(
+      profileSub = _db.from('profiles').stream(primaryKey: ['id']).eq('id', user.id).listen(
             (rows) {
               // An admin blocked this account: sign it out.
               if (rows.isNotEmpty && rows.first['status'] == 'blocked') {
@@ -49,13 +55,13 @@ class AuthService {
                 return;
               }
               controller.add(
-              rows.isNotEmpty
-                  ? AppUser.fromMap(rows.first)
-                  : AppUser(
-                      id: user.id,
-                      name: (user.userMetadata?['name'] as String?) ?? '',
-                      email: user.email ?? '',
-                    ),
+                rows.isNotEmpty
+                    ? AppUser.fromMap(rows.first)
+                    : AppUser(
+                        id: user.id,
+                        name: (user.userMetadata?['name'] as String?) ?? '',
+                        email: user.email ?? '',
+                      ),
               );
             },
             onError: controller.addError,
@@ -88,7 +94,7 @@ class AuthService {
     }
   }
 
-  /// Screen 04. Returns true if Supabase wants the email confirmed first
+  /// Returns true if Supabase wants the email confirmed first
   /// (no session yet). The profile row is created by a database trigger.
   Future<bool> register({
     required String name,
@@ -169,12 +175,12 @@ class AuthService {
     );
   }
 
-  /// Screen 05. The database only allows this once, to owner or provider.
+  /// The database only allows this once, to owner or provider.
   Future<void> setRole(UserRole role) async {
     await _db.from('profiles').update({'role': role.name}).eq('id', currentUserId!);
   }
 
-  /// Screen 25: signs in, then checks the user is an admin.
+  /// Signs in, then checks the user is an admin.
   Future<void> adminSignIn({required String email, required String password}) async {
     final res = await _auth.signInWithPassword(email: email.trim(), password: password);
     final row = await _db.from('profiles').select('role').eq('id', res.user!.id).maybeSingle();
@@ -188,9 +194,8 @@ class AuthService {
       _auth.resetPasswordForEmail(email.trim(), redirectTo: SupabaseConfig.resetRedirect);
 
   /// Fires when the user opens a password-reset email link.
-  Stream<void> get onPasswordRecovery => _auth.onAuthStateChange
-      .where((s) => s.event == AuthChangeEvent.passwordRecovery)
-      .map((_) {});
+  Stream<void> get onPasswordRecovery =>
+      _auth.onAuthStateChange.where((s) => s.event == AuthChangeEvent.passwordRecovery).map((_) {});
 
   /// Reset password screen: sets the new password for the recovery session.
   Future<void> updatePassword(String newPassword) async {
@@ -220,18 +225,11 @@ class AuthService {
     final result = await _db.rpc('email_hint', params: {'p_phone': phone.trim()});
     return result is String && result.isNotEmpty ? result : null;
   }
-
-  /// "I still can't find my account": a request the admin sees.
-  Future<void> requestAccountHelp({required String name, required String phone, String message = ''}) =>
-      _db.from('account_help_requests').insert({
-        'name': name.trim(),
-        'phone': phone.trim(),
-        'message': message.trim(),
-      });
 }
 
 /// Turns Supabase errors into short messages for a SnackBar.
 String authErrorMessage(Object error) {
+  if (error is AppException) return error.message;
   if (error is AdminOnlyException) return error.toString();
   if (error is PortalMismatchException) return error.toString();
   if (error is AuthException) {

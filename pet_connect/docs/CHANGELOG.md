@@ -2,12 +2,25 @@
 
 ## Unreleased
 
-Database part live since 12 December 2026 (`supabase/migrations/005_booking_and_access_rules.sql`).
+Database part live since 12 December 2026 (`supabase/migrations/005_booking_and_access_rules.sql` and
+`006_notifications.sql`).
+
+### Added
+- Notifications for owners, providers and admins, saved in Supabase, with an unread count on the bell, a
+  notifications page, "Mark all read", and a pop-up when one arrives
+- Search screen that opens from the home search box and finds approved providers by name
+- App icon made from the PetConnect paw logo (Android and web)
+
+### Changed
+- Removed "Forgot password?" from the admin login and the account help requests from the admin panel
+- The forgot-email screen no longer sends requests to the admin
+- Removed design screen numbers and other comments that repeated the code
 
 ### Fixed
 - Reviews, which the database refused every time
 - Cancelled and rescheduled visits now free their old time slot
 - Pets and services that have bookings can be deleted
+- Deleted pets, services and times disappear from the list straight away, and an error is shown if nothing was deleted
 
 ### Security
 - A provider's time can be booked only once, even in the same second
@@ -52,4 +65,4 @@ Database part live since 12 December 2026 (`supabase/migrations/005_booking_and_
 
 ### Known limits
 - Favourites and the notification choice stay on one device and are not synced to the account
-- Alerts appear while the app is open; there are no push notifications
+- Notifications show while the app is open; there are no phone push notifications

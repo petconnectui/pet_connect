@@ -15,7 +15,7 @@ import '../../models/booking.dart';
 import '../../services/providers.dart';
 import 'provider_gate.dart';
 
-/// Screen 18: Booking requests (Pending / Accepted / Completed / Closed).
+/// Booking requests (Pending / Accepted / Completed / Closed).
 class BookingRequestsScreen extends ConsumerStatefulWidget {
   const BookingRequestsScreen({super.key, this.id});
 

@@ -14,7 +14,7 @@ import '../../services/auth_service.dart';
 import '../../services/portal_gate.dart';
 import '../../services/providers.dart';
 
-/// Screen 04. After the account is created the router opens Role selection (05).
+/// After the account is created the router opens Role selection.
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key, this.portal});
 

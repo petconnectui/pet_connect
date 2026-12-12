@@ -17,7 +17,7 @@ import '../../services/providers.dart';
 import 'book_service_screen.dart';
 import 'open_provider_chat.dart';
 
-/// Screen 15: My bookings (Upcoming / Completed / Cancelled).
+/// My bookings (Upcoming / Completed / Cancelled).
 class MyBookingsScreen extends ConsumerStatefulWidget {
   const MyBookingsScreen({super.key, this.id});
 

@@ -5,9 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pet_connect/app/routes.dart';
 import 'package:pet_connect/app/theme.dart';
 import 'package:pet_connect/features/admin/admin_dashboard_screen.dart';
-import 'package:pet_connect/features/admin/admin_state.dart';
 import 'package:pet_connect/features/admin/providers_management_screen.dart';
-import 'package:pet_connect/features/admin/reports_settings_screen.dart';
 import 'package:pet_connect/features/admin/users_screen.dart';
 import 'package:pet_connect/features/admin/verify_provider_screen.dart';
 import 'package:pet_connect/features/provider/booking_requests_screen.dart';
@@ -107,7 +105,6 @@ void main() {
         appUserProvider.overrideWith(
             (ref) => Stream.value(AppUser(id: 'me', name: 'Me Admin', email: 'me@example.com', role: role))),
         myProviderProvider.overrideWith((ref) => Stream.value(_business(db.business))),
-        helpRequestsProvider.overrideWith((ref) => Stream.value(const [])),
       ],
       child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
     ));
@@ -188,17 +185,6 @@ void main() {
       await pump(tester, const AdminDashboardScreen(), _FakeDb(fail: true), role: UserRole.admin);
       expect(find.text('Some numbers could not be loaded.'), findsOneWidget);
       expect(find.text('–'), findsNWidgets(4));
-    });
-
-    testWidgets('the notification switch hides the approvals badge and is remembered', (tester) async {
-      final db = _FakeDb(business: VerificationStatus.pending);
-      bool badge() => tester.widget<Badge>(find.byType(Badge)).isLabelVisible;
-      await pump(tester, const AdminDashboardScreen(), db, role: UserRole.admin);
-      expect(badge(), isTrue);
-      await pump(tester, const ReportsSettingsScreen(), db, role: UserRole.admin);
-      await tap(tester, find.byType(Switch));
-      await pump(tester, const AdminDashboardScreen(), db, role: UserRole.admin);
-      expect(badge(), isFalse);
     });
 
     testWidgets('suspending a provider asks first', (tester) async {

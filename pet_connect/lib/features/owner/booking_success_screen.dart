@@ -13,7 +13,7 @@ import '../../models/booking.dart';
 import '../../services/providers.dart';
 import 'owner_state.dart';
 
-/// Screen 14: Booking sent. New bookings are pending until the provider
+/// Booking sent. New bookings are pending until the provider
 /// accepts, so the wording follows the live status.
 class BookingSuccessScreen extends ConsumerWidget {
   const BookingSuccessScreen({super.key, this.id});

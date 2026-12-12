@@ -16,7 +16,7 @@ import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import '../../services/storage_service.dart';
 
-/// Screen 16: Become a provider (3 steps: business, location, documents).
+/// Become a provider (3 steps: business, location, documents).
 class ProviderRegistrationScreen extends ConsumerStatefulWidget {
   const ProviderRegistrationScreen({super.key, this.id});
 

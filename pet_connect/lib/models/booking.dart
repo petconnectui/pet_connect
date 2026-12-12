@@ -67,9 +67,7 @@ class Booking {
   final DateTime? createdAt;
 
   bool get isUpcoming =>
-      status == BookingStatus.pending ||
-      status == BookingStatus.accepted ||
-      status == BookingStatus.checkedIn;
+      status == BookingStatus.pending || status == BookingStatus.accepted || status == BookingStatus.checkedIn;
 
   bool get isToday {
     final now = DateTime.now();

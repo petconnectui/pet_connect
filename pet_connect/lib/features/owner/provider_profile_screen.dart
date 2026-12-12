@@ -20,7 +20,6 @@ import 'open_provider_chat.dart';
 import 'owner_state.dart';
 import 'service_option.dart';
 
-/// Screen 08: Provider profile (owner view).
 class ProviderProfileScreen extends ConsumerStatefulWidget {
   const ProviderProfileScreen({super.key, this.id});
 

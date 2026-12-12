@@ -38,7 +38,8 @@ class AppTheme {
       titleSmall: TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600),
       bodyLarge: TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w400, letterSpacing: 0),
       bodyMedium: TextStyle(fontSize: 14, height: 1.5, fontWeight: FontWeight.w400, letterSpacing: 0),
-      bodySmall: TextStyle(fontSize: 12, height: 1.45, fontWeight: FontWeight.w400, letterSpacing: 0, color: AppColors.textMuted),
+      bodySmall: TextStyle(
+          fontSize: 12, height: 1.45, fontWeight: FontWeight.w400, letterSpacing: 0, color: AppColors.textMuted),
       labelLarge: TextStyle(fontSize: 15, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: 0),
       labelMedium: TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w500, letterSpacing: 0),
       labelSmall: TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w500, letterSpacing: 0.2),
@@ -60,7 +61,6 @@ class AppTheme {
       dividerTheme: const DividerThemeData(color: AppColors.border, thickness: 1, space: 1),
       iconTheme: const IconThemeData(color: AppColors.text, size: 20),
       visualDensity: VisualDensity.standard,
-
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
@@ -73,7 +73,6 @@ class AppTheme {
         titleSpacing: Space.screen,
         toolbarHeight: 60,
       ),
-
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surface,
@@ -92,7 +91,6 @@ class AppTheme {
         focusedErrorBorder: outline(AppColors.danger, 1.5),
         disabledBorder: outline(AppColors.border),
       ),
-
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
@@ -136,7 +134,6 @@ class AppTheme {
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(foregroundColor: AppColors.text),
       ),
-
       navigationBarTheme: NavigationBarThemeData(
         height: 68,
         backgroundColor: AppColors.surface,
@@ -161,10 +158,10 @@ class AppTheme {
         indicatorColor: AppColors.primaryLight,
         selectedIconTheme: const IconThemeData(color: AppColors.primaryText, size: 22),
         unselectedIconTheme: const IconThemeData(color: AppColors.textMuted, size: 22),
-        selectedLabelTextStyle: textTheme.labelMedium?.copyWith(color: AppColors.primaryText, fontWeight: FontWeight.w600),
+        selectedLabelTextStyle:
+            textTheme.labelMedium?.copyWith(color: AppColors.primaryText, fontWeight: FontWeight.w600),
         unselectedLabelTextStyle: textTheme.labelMedium?.copyWith(color: AppColors.textMuted),
       ),
-
       cardTheme: CardThemeData(
         color: AppColors.surface,
         surfaceTintColor: Colors.transparent,

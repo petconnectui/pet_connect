@@ -13,7 +13,6 @@ import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import 'owner_state.dart';
 
-/// Screen 07: Find pet care (Explore tab).
 class FindProvidersScreen extends ConsumerStatefulWidget {
   const FindProvidersScreen({super.key, this.id});
 

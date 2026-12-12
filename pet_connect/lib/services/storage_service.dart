@@ -56,10 +56,8 @@ class StorageService {
   }
 
   /// Returns the storage path to save in providers.documents.
-  Future<String> uploadDocument(PickedUpload file, {required String kind}) =>
-      _upload('documents', kind, file);
+  Future<String> uploadDocument(PickedUpload file, {required String kind}) => _upload('documents', kind, file);
 
-  /// A link to a private document that works for one hour (admin screen 27).
-  Future<String> documentUrl(String path) =>
-      _db.storage.from('documents').createSignedUrl(path, 3600);
+  /// A link to a private document that works for one hour.
+  Future<String> documentUrl(String path) => _db.storage.from('documents').createSignedUrl(path, 3600);
 }

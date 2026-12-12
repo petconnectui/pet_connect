@@ -40,7 +40,7 @@ final customTimesProvider = FutureProvider.autoDispose.family<List<String>, (Str
   return [for (final r in rows) r['time'] as String];
 });
 
-/// Screen 12: Book service (date, time and pet). [id] = provider id.
+/// Book service (date, time and pet). [id] = provider id.
 class BookServiceScreen extends ConsumerStatefulWidget {
   const BookServiceScreen({super.key, this.id});
 

@@ -8,7 +8,6 @@ import '../core/widgets/app_shell.dart';
 import '../core/widgets/responsive.dart';
 import '../services/onboarding_store.dart';
 import '../services/portal_gate.dart';
-import '../features/admin/account_help_screen.dart';
 import '../features/admin/admin_dashboard_screen.dart';
 import '../features/admin/admin_login_screen.dart';
 import '../features/admin/providers_management_screen.dart';
@@ -26,6 +25,7 @@ import '../features/auth/splash_screen.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/chat/chat_screen.dart';
 import '../features/chat/messages_screen.dart';
+import '../features/notifications/notifications_screen.dart';
 import '../features/owner/book_service_screen.dart';
 import '../features/owner/booking_success_screen.dart';
 import '../features/owner/choose_service_screen.dart';
@@ -38,6 +38,7 @@ import '../features/owner/nearby_map_screen.dart';
 import '../features/owner/owner_home_screen.dart';
 import '../features/owner/owner_profile_screen.dart';
 import '../features/owner/provider_profile_screen.dart';
+import '../features/owner/search_screen.dart';
 import '../features/provider/booking_requests_screen.dart';
 import '../features/provider/customers_screen.dart';
 import '../features/provider/manage_services_screen.dart';
@@ -133,6 +134,8 @@ class RouterNotifier extends ChangeNotifier {
       return home;
     }
 
+    if (loc == Routes.notifications) return null;
+
     // Keep each role inside its own app.
     final allowed = switch (user.role!) {
       UserRole.owner => loc.startsWith('/owner') || loc.startsWith('/chat'),
@@ -156,8 +159,16 @@ final routerProvider = Provider<GoRouter>((ref) {
   // Pages outside the tab shells. On tablets/desktops they are kept at a
   // readable width; sign-in pages get the brand panel on desktops.
   const authPaths = {
-    Routes.splash, Routes.onboarding, Routes.welcome, Routes.login, Routes.register, Routes.role,
-    Routes.resetPassword, Routes.forgotEmail, Routes.forgotPassword, Routes.adminLogin,
+    Routes.splash,
+    Routes.onboarding,
+    Routes.welcome,
+    Routes.login,
+    Routes.register,
+    Routes.role,
+    Routes.resetPassword,
+    Routes.forgotEmail,
+    Routes.forgotPassword,
+    Routes.adminLogin,
   };
   GoRoute page(String path, Widget Function(GoRouterState s) build) => GoRoute(
         path: path,
@@ -177,7 +188,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: notifier,
     redirect: notifier.redirect,
     routes: [
-      // 01-05 shared start
+      // Shared start
       page(Routes.splash, (_) => const SplashScreen()),
       page(Routes.onboarding, (_) => const OnboardingScreen()),
       page(Routes.welcome, (_) => const WelcomeScreen()),
@@ -188,7 +199,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       page(Routes.forgotEmail, (_) => const ForgotEmailScreen()),
       page(Routes.forgotPassword, (s) => ForgotPasswordScreen(email: s.extra is String ? s.extra as String : '')),
 
-      // 06-15 owner app
+      // Owner app
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell, items: ownerTabs, area: 'Pet owner'),
         branches: [
@@ -206,8 +217,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       page(Routes.confirmBooking, (_) => const ConfirmBookingScreen()),
       page(Routes.bookingSuccess, (_) => const BookingSuccessScreen()),
       page(Routes.myPets, (_) => const MyPetsScreen()),
+      page(Routes.ownerSearch, (_) => const SearchScreen()),
 
-      // 16-24 provider app
+      // Provider app
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell, items: providerTabs, area: 'Service provider'),
         branches: [
@@ -223,10 +235,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       page(Routes.qrScan, (_) => const QrScanScreen()),
       page(Routes.customers, (_) => const CustomersScreen()),
 
-      // 23 chat (owner and provider)
+      // Chat (owner and provider)
       page('/chat/:id', (s) => ChatScreen(id: s.pathParameters['id'])),
 
-      // 25-30 admin console
+      // Admin console
       page(Routes.adminLogin, (_) => const AdminLoginScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell, items: adminTabs, area: 'Admin console'),
@@ -238,7 +250,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       page('/admin/verify/:id', (s) => VerifyProviderScreen(id: s.pathParameters['id'])),
-      page(Routes.adminHelp, (_) => const AccountHelpScreen()),
+
+      page(Routes.notifications, (_) => const NotificationsScreen()),
     ],
   );
 });

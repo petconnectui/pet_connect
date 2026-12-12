@@ -11,7 +11,7 @@ import '../../models/app_user.dart';
 import '../../services/providers.dart';
 import 'admin_state.dart';
 
-/// Screen 28: Users (All / Owners / Providers / Blocked). Tap to block or unblock.
+/// Users (All / Owners / Providers / Blocked). Tap to block or unblock.
 class UsersScreen extends ConsumerStatefulWidget {
   const UsersScreen({super.key, this.id});
 

@@ -15,7 +15,6 @@ import 'owner_state.dart';
 import 'pet_form_sheet.dart';
 import 'service_option.dart';
 
-/// Screen 11: Choose service. [id] = provider id.
 class ChooseServiceScreen extends ConsumerWidget {
   const ChooseServiceScreen({super.key, this.id});
 

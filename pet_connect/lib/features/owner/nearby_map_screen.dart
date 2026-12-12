@@ -19,7 +19,7 @@ import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import 'owner_state.dart';
 
-/// Screen 10: Nearby map. Open it with [Routes.mapOf] to start on one provider.
+/// Nearby map. Open it with [Routes.mapOf] to start on one provider.
 class NearbyMapScreen extends ConsumerStatefulWidget {
   const NearbyMapScreen({super.key, this.id});
 

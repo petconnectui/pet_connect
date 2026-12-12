@@ -102,8 +102,7 @@ class ProviderProfile {
         lng: (map['lng'] as num?)?.toDouble() ?? 0,
         rating: (map['rating'] as num?)?.toDouble() ?? 0,
         reviewCount: (map['review_count'] as num?)?.toInt() ?? 0,
-        verified: VerificationStatus.values.asNameMap()[map['verified']] ??
-            VerificationStatus.pending,
+        verified: VerificationStatus.values.asNameMap()[map['verified']] ?? VerificationStatus.pending,
         acceptingBookings: (map['accepting_bookings'] as bool?) ?? true,
         openTime: (map['open_time'] as String?) ?? '9:00 AM',
         closeTime: (map['close_time'] as String?) ?? '7:00 PM',
@@ -112,8 +111,7 @@ class ProviderProfile {
         logoUrl: map['logo_url'] as String?,
         coverUrl: map['cover_url'] as String?,
         gallery: ((map['gallery'] as List?) ?? const []).map((e) => e.toString()).toList(),
-        documents: ((map['documents'] as Map?) ?? const {})
-            .map((k, v) => MapEntry(k.toString(), v.toString())),
+        documents: ((map['documents'] as Map?) ?? const {}).map((k, v) => MapEntry(k.toString(), v.toString())),
         createdAt: DateTime.tryParse((map['created_at'] as String?) ?? ''),
       );
 

@@ -13,7 +13,7 @@ import '../../models/booking.dart';
 import '../../services/auth_service.dart';
 import '../../services/providers.dart';
 
-/// Screen 21: Scan the owner's booking QR to check them in.
+/// Scan the owner's booking QR to check them in.
 class QrScanScreen extends ConsumerStatefulWidget {
   const QrScanScreen({super.key, this.id});
 

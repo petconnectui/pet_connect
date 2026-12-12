@@ -10,7 +10,7 @@ import '../../core/widgets/playful.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../models/provider_profile.dart';
 
-/// Screen 02. Entry point for people who have already seen the intro.
+/// Entry point for people who have already seen the intro.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 

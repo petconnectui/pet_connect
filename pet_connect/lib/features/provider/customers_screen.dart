@@ -21,7 +21,6 @@ class _Customer {
   DateTime last = DateTime(2000);
 }
 
-/// Screen 22: Customers (built from this provider's bookings).
 class CustomersScreen extends ConsumerStatefulWidget {
   const CustomersScreen({super.key, this.id});
 

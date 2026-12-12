@@ -58,6 +58,8 @@ void main() {
       stub(Routes.ownerBookings),
       stub(Routes.ownerProfile),
       stub(Routes.myPets),
+      stub(Routes.ownerSearch),
+      stub(Routes.notifications),
       stub(Routes.providerProfile('p1')),
     ]);
     await tester.pumpWidget(UncontrolledProviderScope(
@@ -78,9 +80,9 @@ void main() {
   testWidgets('every Home control opens its screen', (tester) async {
     await pumpHome(tester);
     expect(find.text('Hello, Test'), findsOneWidget);
-    await tapExpect(tester, find.byTooltip('Bookings'), Routes.ownerBookings);
+    await tapExpect(tester, find.byTooltip('Notifications'), Routes.notifications);
     await tapExpect(tester, find.bySemanticsLabel('Your profile'), Routes.ownerProfile);
-    await tapExpect(tester, find.text('Search grooming, vets, sitters'), Routes.ownerExplore);
+    await tapExpect(tester, find.text('Search providers by name'), Routes.ownerSearch);
     await tapExpect(tester, find.text('Book a visit'), Routes.ownerExplore);
     await tapExpect(tester, find.text('Manage'), Routes.myPets);
     await tapExpect(tester, find.text('Bookings'), Routes.ownerBookings);

@@ -5,16 +5,15 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../app/routes.dart';
-import '../../core/utils/device_prefs.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/notification_bell.dart';
 import '../../core/widgets/playful.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import 'admin_state.dart';
 
-/// Screen 26: Admin dashboard.
 class AdminDashboardScreen extends ConsumerWidget {
   const AdminDashboardScreen({super.key, this.id});
 
@@ -31,9 +30,7 @@ class AdminDashboardScreen extends ConsumerWidget {
     final list = providers.valueOrNull ?? const <ProviderProfile>[];
     final pending = list.where((p) => p.verified == VerificationStatus.pending).toList();
     final todayCount = bookings.valueOrNull?.where((b) => b.isToday).length;
-    final alerts = ref.watch(alertsEnabledProvider);
     final failed = users.hasError || providers.hasError || bookings.hasError;
-    final openHelp = ref.watch(helpRequestsProvider).valueOrNull?.where((r) => r.open).length ?? 0;
 
     return Scaffold(
       body: SafeArea(
@@ -51,16 +48,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Providers waiting for approval',
-                  onPressed: () => context.go(Routes.adminProviders),
-                  icon: Badge(
-                    isLabelVisible: alerts && pending.isNotEmpty,
-                    backgroundColor: AppColors.accent,
-                    smallSize: 8,
-                    child: const Icon(PhosphorIconsRegular.bell),
-                  ),
-                ),
+                const NotificationBell(),
               ],
             ),
             const SizedBox(height: 16),
@@ -85,27 +73,6 @@ class AdminDashboardScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: Space.md),
-            ],
-            if (openHelp > 0) ...[
-              AppCard(
-                color: AppColors.accentLight,
-                borderColor: AppColors.accentLight,
-                onTap: () => context.push(Routes.adminHelp),
-                child: Row(
-                  children: [
-                    const Icon(PhosphorIconsRegular.headset, color: AppColors.accent),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        '$openHelp ${openHelp == 1 ? 'person needs' : 'people need'} help finding their account',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    const Icon(PhosphorIconsRegular.caretRight, color: AppColors.accent),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
             ],
             ColumnsWrap(
               minWidth: 140,
