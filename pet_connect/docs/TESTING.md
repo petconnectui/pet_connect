@@ -18,6 +18,18 @@ flutter test
 
 Tests use sample data and never contact the live backend.
 
+## Database rules
+
+`supabase/tests/` loads the SQL files into an empty Postgres inside Node and tries to break the rules as an owner,
+provider, admin, blocked user and visitor. It needs [Node.js](https://nodejs.org) 20 or newer and never connects to
+Supabase. Run it after every change in `supabase/`.
+
+```powershell
+cd supabase	ests
+npm install
+npm test
+```
+
 ## Live login checks
 
 `LIVE_LOGIN_CHECK.bat` runs `tool/auth_e2e.dart` against the real Supabase project. It checks roles, login tabs,

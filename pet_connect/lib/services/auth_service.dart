@@ -265,6 +265,11 @@ String authErrorMessage(Object error) {
   }
   if (error is PostgrestException) {
     final m = error.message.toLowerCase();
+    if (m.contains('bookings_one_per_time')) {
+      return 'That time was just booked by someone else. Please pick another time.';
+    }
+    if (m.contains('reviews_booking_id_key')) return 'You have already reviewed this visit.';
+    if (error.code == '42501') return 'You do not have permission to do that.';
     if (error.code == 'PGRST204' ||
         error.code == 'PGRST202' ||
         error.code == 'PGRST205' ||

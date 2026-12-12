@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+Database part live since 12 December 2026 (`supabase/migrations/005_booking_and_access_rules.sql`).
+
+### Fixed
+- Reviews, which the database refused every time
+- Cancelled and rescheduled visits now free their old time slot
+- Pets and services that have bookings can be deleted
+
+### Security
+- A provider's time can be booked only once, even in the same second
+- The database sets the price, service, provider and owner names on a booking
+- Bookings need an approved provider, an active service, the owner's own pet and a time that is still ahead
+- Visits move one step at a time, and finished visits cannot be reopened
+- Blocked accounts lose access to app data straight away
+- Only the provider can change their time slots, and only owners can see their pets
+- Reviews are accepted only for the provider that was visited
+
 ## 1.0.0
 
 ### Added
@@ -34,5 +52,4 @@
 
 ### Known limits
 - Favourites and the notification choice stay on one device and are not synced to the account
-- Two owners who book the same slot in the same second can still both succeed; preventing that needs a database rule
 - Alerts appear while the app is open; there are no push notifications

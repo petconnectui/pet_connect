@@ -41,3 +41,7 @@ flutter_version.txt
 *_log.txt
 *_done.txt
 flutter_version.txt
+
+# Tests
+coverage/
+node_modules/

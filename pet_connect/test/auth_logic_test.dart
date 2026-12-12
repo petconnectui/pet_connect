@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pet_connect/core/utils/validators.dart';
+import 'package:pet_connect/services/auth_service.dart';
 import 'package:pet_connect/services/login_guard.dart';
 import 'package:pet_connect/services/portal_gate.dart';
 import 'package:pet_connect/services/recovery_link.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 void main() {
   group('Login gate lock', () {
@@ -87,5 +89,16 @@ void main() {
       expect(Validators.newPassword('12345678'), isNotNull);
       expect(Validators.newPassword('goodpass1'), isNull);
     });
+  });
+
+  test('database refusals are shown as clear messages', () {
+    String message(String text, String code) => authErrorMessage(PostgrestException(message: text, code: code));
+    expect(message('duplicate key value violates unique constraint "bookings_one_per_time"', '23505'),
+        contains('just booked by someone else'));
+    expect(message('duplicate key value violates unique constraint "reviews_booking_id_key"', '23505'),
+        'You have already reviewed this visit.');
+    expect(message('new row violates row-level security policy for table "reviews"', '42501'),
+        'You do not have permission to do that.');
+    expect(message('This service is no longer available', 'P0001'), 'This service is no longer available');
   });
 }

@@ -6,6 +6,8 @@
 -- This is the code that created it (from schema.sql + migrations),
 -- grouped by table so it is easy to read and explain.
 -- Do not run it again on the live project.
+--
+-- Some rules below were replaced by supabase/migrations/005_booking_and_access_rules.sql.
 -- ============================================================
 
 

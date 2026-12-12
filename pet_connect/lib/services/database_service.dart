@@ -103,12 +103,6 @@ class DatabaseService {
 
   Future<void> deleteSlot(String slotId) => _db.from('slots').delete().eq('id', slotId);
 
-  Future<void> _setSlot(String providerId, DateTime day, String time, String status) =>
-      _db.from('slots').upsert(
-        {'provider_id': providerId, 'date': Booking.dateOnly(day), 'time': time, 'status': status},
-        onConflict: 'provider_id,date,time',
-      );
-
   // ================================================================ Pets
 
   Stream<List<Pet>> watchMyPets() => _db
@@ -129,10 +123,12 @@ class DatabaseService {
 
   // ================================================================ Bookings
 
-  /// Screen 13 -> 14. Also marks the time slot as booked.
+  // The database keeps time slots in step with bookings, refuses a time that is
+  // already booked, and sets the price and names (migration 005).
+
+  /// Screen 13 -> 14.
   Future<Booking> createBooking(Booking booking) async {
     final row = await _db.from('bookings').insert(booking.toInsertMap()).select().single();
-    await _setSlot(booking.providerId, booking.date, booking.time, 'booked');
     return Booking.fromMap(row);
   }
 
@@ -172,24 +168,15 @@ class DatabaseService {
         ..sort((a, b) => (b.createdAt ?? DateTime(2100)).compareTo(a.createdAt ?? DateTime(2100))));
 
   /// Accept / decline (18), check in and complete (21), cancel (15).
-  /// Declining or cancelling frees the time slot again.
-  Future<void> updateBookingStatus(Booking booking, BookingStatus status) async {
-    await _db.from('bookings').update({'status': status.value}).eq('id', booking.id);
-    if (status == BookingStatus.declined || status == BookingStatus.cancelled) {
-      await _setSlot(booking.providerId, booking.date, booking.time, 'available');
-    }
-  }
+  Future<void> updateBookingStatus(Booking booking, BookingStatus status) =>
+      _db.from('bookings').update({'status': status.value}).eq('id', booking.id);
 
   /// Screen 15: owner picks a new date/time; goes back to pending.
-  Future<void> rescheduleBooking(Booking booking, DateTime date, String time) async {
-    await _db.from('bookings').update({
-      'date': Booking.dateOnly(date),
-      'time': time,
-      'status': BookingStatus.pending.value,
-    }).eq('id', booking.id);
-    await _setSlot(booking.providerId, booking.date, booking.time, 'available');
-    await _setSlot(booking.providerId, date, time, 'booked');
-  }
+  Future<void> rescheduleBooking(Booking booking, DateTime date, String time) => _db.from('bookings').update({
+        'date': Booking.dateOnly(date),
+        'time': time,
+        'status': BookingStatus.pending.value,
+      }).eq('id', booking.id);
 
   // ================================================================ Reviews
 

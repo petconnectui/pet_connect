@@ -478,4 +478,5 @@ insert into public.services (provider_id, name, price, duration_min, popular) va
 
 -- ---------------------------------------------------------------- later migrations
 -- The files in supabase/migrations/ add newer features (logo/cover images,
--- forgot-email help). On a brand-new project run them after this file.
+-- forgot-email help, login tabs) and replace some rules above (booking and access
+-- rules). On a brand-new project run all of them, in order, after this file.
