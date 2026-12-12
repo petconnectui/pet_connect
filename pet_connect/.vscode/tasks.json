@@ -9,44 +9,38 @@
       "problemMatcher": []
     },
     {
-      "label": "2. Setup project (first time)",
-      "type": "shell",
-      "command": "powershell -ExecutionPolicy Bypass -File .\\setup_android.ps1",
-      "problemMatcher": []
-    },
-    {
-      "label": "3. Show devices",
+      "label": "2. Show devices",
       "type": "shell",
       "command": "flutter devices; flutter emulators",
       "problemMatcher": []
     },
     {
-      "label": "4. Start Android emulator",
+      "label": "3. Start Android emulator",
       "type": "shell",
       "command": "$e = (flutter emulators --machine | ConvertFrom-Json) | Select-Object -First 1; if ($e) { flutter emulators --launch $e.id } else { Write-Host 'No emulator found. Create one in Android Studio > Device Manager.' }",
       "options": { "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-Command"] } },
       "problemMatcher": []
     },
     {
-      "label": "5. Run app",
+      "label": "4. Run app",
       "type": "shell",
       "command": "flutter run",
       "problemMatcher": []
     },
     {
-      "label": "6. Analyze code (find errors)",
+      "label": "5. Analyze code (find errors)",
       "type": "shell",
       "command": "flutter analyze",
       "problemMatcher": []
     },
     {
-      "label": "7. Build APK",
+      "label": "6. Build APK",
       "type": "shell",
       "command": "flutter build apk --release",
       "problemMatcher": []
     },
     {
-      "label": "8. Push to GitHub",
+      "label": "7. Push to GitHub",
       "type": "shell",
       "command": ".\\push_to_github.bat",
       "problemMatcher": []

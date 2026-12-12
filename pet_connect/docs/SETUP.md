@@ -6,8 +6,7 @@
 - Android Studio (SDK and emulator) for Android builds
 - Git
 
-The `android/` and `web/` folders are included. `setup_android.ps1` recreates the platform folders, adds iOS, and
-checks the Android permissions and login link. iOS also needs camera, photo and location descriptions in `Info.plist`.
+The `android/` and `web/` folders are included, so `flutter pub get` and `flutter run` are all that is needed.
 
 ## Create an admin
 

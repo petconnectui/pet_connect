@@ -1,6 +1,5 @@
 // Widget tests for the separate Pet Owner / Service Provider login forms.
 // The real Supabase calls are replaced by a fake, so these run offline;
-// tool/auth_e2e.dart checks the same rules against the live database.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

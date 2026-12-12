@@ -30,17 +30,9 @@ ios/Flutter/Flutter.podspec
 .DS_Store
 Thumbs.db
 
-# Local check logs
-bug_report.txt
-build_log.txt
-pub_log.txt
-flutter_version.txt
-
-# Local check/test outputs (CHECK_BUGS.bat, TEST_LOGIN.bat)
+# Local logs
 *_report.txt
 *_log.txt
-*_done.txt
-flutter_version.txt
 
 # Tests
 coverage/

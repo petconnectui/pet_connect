@@ -53,9 +53,8 @@ lib/
     provider/          registration, dashboard, services, schedule, check-in
     chat/              conversations and messages
     admin/             verification, users, providers, reports
-supabase/              schema, migrations and table definitions
+supabase/              schema, migrations and database tests
 test/                  unit and widget tests
-design/                original screen designs
 docs/                  guides and screenshots
 ```
 
@@ -84,6 +83,5 @@ See [docs/TESTING.md](docs/TESTING.md) for what is covered.
 | [Setup](docs/SETUP.md) | Backend, admin account, Google sign-in, builds |
 | [Design system](docs/DESIGN_SYSTEM.md) | Colour, type, spacing and component rules |
 | [Testing](docs/TESTING.md) | Automated tests and live checks |
-| [Deployment](docs/DEPLOY.md) | Publishing the web app |
 | [Team workflow](TEAM_WORKFLOW.md) | Who owns what, and how to share changes |
 | [Changelog](docs/CHANGELOG.md) | What changed in each version |

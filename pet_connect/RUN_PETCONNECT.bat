@@ -40,12 +40,8 @@ set "PATH=%USERPROFILE%\flutter\bin;%PATH%"
 echo Using Flutter:
 call flutter --version
 
-REM ---- 2. First run: create platform folders and download packages
-if not exist "web" (
-  echo.
-  echo First run: setting up the project...
-  powershell -ExecutionPolicy Bypass -File ".\setup_android.ps1"
-)
+REM ---- 2. Download packages
+call flutter pub get
 
 REM ---- 3. Run in Chrome
 echo.

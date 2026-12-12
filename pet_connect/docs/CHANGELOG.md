@@ -11,6 +11,13 @@ Database part live since 12 December 2026 (`supabase/migrations/005_booking_and_
 - Search screen that opens from the home search box and finds approved providers by name
 - App icon made from the PetConnect paw logo (Android and web)
 
+### Removed
+- The old screen designs (design/), unused photos and drawings, the asset pack's design tokens and notes, and
+  unused screenshots
+- Scripts that were no longer needed: CHECK_BUGS.bat, TEST_LOGIN.bat, LIVE_LOGIN_CHECK.bat with tool/auth_e2e.dart,
+  and setup_android.ps1
+- The inactive web publishing workflow and its guide, and the reference copies in supabase/tables/
+
 ### Changed
 - Removed "Forgot password?" from the admin login and the account help requests from the admin panel
 - The forgot-email screen no longer sends requests to the admin

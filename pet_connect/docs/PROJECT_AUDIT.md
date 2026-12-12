@@ -63,8 +63,8 @@ the live database matches the SQL files in this repository.
 
 | # | Finding |
 | --- | --- |
-| L1 | 12 bundled images and drawings are not used by name in the code. |
-| L2 | `design/` holds 30 old screen PDFs that no longer match the app. |
+| L1 | 12 bundled images and drawings were not used by name in the code (removed on 12 December 2026). |
+| L2 | `design/` held 30 old screen PDFs that no longer matched the app (removed on 12 December 2026). |
 | L3 | 9 Dart files are not in the standard format. |
 | L4 | Several packages are one or more major versions behind. They work; upgrade them one at a time. |
 | L5 | No push notifications. Alerts appear only while the app is open. |

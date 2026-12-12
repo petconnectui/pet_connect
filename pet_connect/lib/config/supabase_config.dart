@@ -17,8 +17,8 @@ class SupabaseConfig {
   /// Supabase > Authentication > URL Configuration > Redirect URLs.
   static const mobileRedirect = 'io.petconnect.app://login-callback';
 
-  /// Folder the web app is served from. '/' locally; the GitHub Pages build
-  /// passes --dart-define=APP_BASE=/pet_connect/ (see .github/workflows/deploy.yml).
+  /// Folder the web app is served from: '/' by default. A web build served from a
+  /// sub-folder passes --dart-define=APP_BASE=/folder/.
   static const appBase = String.fromEnvironment('APP_BASE', defaultValue: '/');
 
   /// Where Supabase email links return to: the phone app's deep link, or,

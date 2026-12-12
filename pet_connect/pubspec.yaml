@@ -49,7 +49,6 @@ flutter:
     # Flutter does not include sub-folders by itself, so each one is listed.
     - assets/pet_connector/branding/
     - assets/pet_connector/illustrations/empty_states/
-    - assets/pet_connector/illustrations/onboarding/
     - assets/pet_connector/illustrations/status/
     - assets/pet_connector/photos/people/groomers/
     - assets/pet_connector/photos/people/owners/
@@ -57,7 +56,6 @@ flutter:
     - assets/pet_connector/photos/people/walkers/
     - assets/pet_connector/photos/pets/cats/
     - assets/pet_connector/photos/pets/dogs/
-    - assets/pet_connector/photos/pets/other/
     - assets/pet_connector/photos/services/
 
   # Inter is bundled (no font download at runtime). Licence: assets/fonts/Inter-OFL.txt

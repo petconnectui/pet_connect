@@ -25,16 +25,10 @@ provider, admin, blocked user and visitor. It needs [Node.js](https://nodejs.org
 Supabase. Run it after every change in `supabase/`.
 
 ```powershell
-cd supabase	ests
+cd supabase\tests
 npm install
 npm test
 ```
-
-## Live login checks
-
-`LIVE_LOGIN_CHECK.bat` runs `tool/auth_e2e.dart` against the real Supabase project. It checks roles, login tabs,
-password rules and Row Level Security. Each run **creates two test accounts**; delete them afterwards in
-Supabase > Authentication > Users.
 
 ## Manual checks before a release
 
