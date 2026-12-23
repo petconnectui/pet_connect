@@ -43,7 +43,7 @@ Data is encrypted in transit. Users can delete their account in the app.
 **Short:** Find and book trusted groomers, vets and sitters for every pet, close to home.
 
 **Full:** PetConnect helps you find care for your dog, cat, bird, rabbit, fish or farm animal. Look around without an
-account: see services, prices, ratings and free times. Book in three steps, get reminders before your visit, tell the
+account: see services, prices, ratings and free times. Book in two steps, get reminders before your visit, tell the
 business if you are running late, chat, and check in with a QR code. Every business is checked by our team first.
 Businesses manage their bookings, services, hours, customers, income and expenses in one place.
 
