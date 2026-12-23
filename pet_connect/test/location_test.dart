@@ -121,7 +121,7 @@ void main() {
     expect(find.text('Directions'), findsOneWidget);
   });
 
-  testWidgets('permission is asked only after "Sort by distance" is tapped', (tester) async {
+  testWidgets('permission is asked only after the location bar is tapped', (tester) async {
     final allowed = <bool>[];
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -136,7 +136,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(allowed, [false]);
-    await tester.tap(find.text('Sort by distance'));
+    await tester.tap(find.text('Use my location to see the nearest first'));
     await tester.pumpAndSettle();
     expect(allowed, [false, true]);
     expect(find.text('Nearest first'), findsOneWidget);

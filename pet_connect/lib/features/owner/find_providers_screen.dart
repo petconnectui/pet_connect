@@ -162,14 +162,7 @@ class _FindProvidersScreenState extends ConsumerState<FindProvidersScreen> {
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       if (me != null)
-                        const Text('Nearest first', style: TextStyle(fontSize: 13, color: AppColors.textMuted))
-                      else
-                        TextButton.icon(
-                          style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                          onPressed: location.isLoading ? null : () => requestLocation(context, ref),
-                          icon: const Icon(PhosphorIconsRegular.navigationArrow, size: 16),
-                          label: Text(location.isLoading ? 'Checking...' : 'Sort by distance'),
-                        ),
+                        const Text('Nearest first', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
                     ],
                   ),
                 ),
