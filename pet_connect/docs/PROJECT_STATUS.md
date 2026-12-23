@@ -2,31 +2,17 @@
 
 Last updated: 23 December 2026.
 
-**Now:** version 1.1.0. Home first (007), late and missed visits (008), expenses with account deletion (009) and
-service descriptions (010) are all live in the database since 23 December 2026. Next: try the signed-in screens on a
-physical phone, then follow [Publishing](PUBLISHING.md).
+**Now:** version 1.1.0 is finished. The database updates 007 to 010 are live. All 88 app tests and 52 database rule
+tests pass. What each feature does and how it was checked is in [Feature status](FEATURE_STATUS.md).
 
-## Roadmap
+## Next steps
 
-Each step ends with tests and a short report.
-
-| Step | Work | Finished when | Needs approval |
-| --- | --- | --- | --- |
-| 1 | **Fix the database.** Reviews, double booking, prices, blocked users, slots, pet privacy, booking rules. New migration and rule tests. | Every attack in the audit is refused and genuine reviews work | Running the SQL on the live database |
-| 2 | **Repository.** Move the app to the top level, turn on automatic checks, branches and pull requests, issue templates. | Checks run on GitHub for every change | Moving folders; removing old files |
-| 3 | **App gaps.** Terms and Privacy pages, Android ID and signing, screen improvements, tests for untested screens. | Signed build installs and upgrades | Android ID; text of the legal pages |
-| 4 | **Real testing.** Two accounts and a physical phone, with written results. | Every row in FEATURE_STATUS has a real result | Creating test accounts |
-| 5 | **Learning guides.** Codebase, database, backend, GitHub, testing and release guides; learning roadmap. | Every project file is explained | - |
-| 6 | **Viva and presentation.** 200 project-specific questions, slides, script, demo plan. | You can practise from them | - |
-| 7 | **PDFs, final review and completion report.** | All documents match the final code | Any public deployment |
-
-Guides and viva answers come after the fixes, so they describe the final app.
-
-## How to resume
-
-1. Read [PROJECT_AUDIT.md](PROJECT_AUDIT.md), then this file.
-2. Work in the clone of `petconnectui/pet_connect`, never in `_backup`.
-3. Continue with the first unfinished step above.
+| Step | Finished when |
+| --- | --- |
+| Try the signed-in screens with one pet owner and one provider on two real phones | Every row in Feature status has a real result |
+| Put `web/privacy.html` and `web/delete-account.html` online | Both have a public address |
+| Remove the six sample businesses | Only real businesses are listed |
+| Upload to Google Play | Follow [Publishing](PUBLISHING.md) |
 
 ## Rules
 

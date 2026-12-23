@@ -1,6 +1,6 @@
 # Feature status
 
-Date: 10 December 2026. Evidence for each problem is in [PROJECT_AUDIT.md](PROJECT_AUDIT.md).
+Last updated: 23 December 2026, version 1.1.0.
 
 "Built" means the code exists and connects to the backend. It does not mean it was tested on the live system.
 **"Tested live"** means it was checked on 12 December 2026 against the live database with temporary test accounts

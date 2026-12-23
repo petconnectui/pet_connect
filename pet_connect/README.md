@@ -10,9 +10,9 @@ Trusted pet care, all in one place. University project built with Flutter and Su
 
 ![Finding and booking care](docs/screenshots/find_and_book.png)
 
-![Provider dashboard, bookings, schedule and business page](docs/screenshots/provider.png)
+![Provider dashboard, bookings, money and services](docs/screenshots/provider.png)
 
-![Admin overview, providers, review and reports](docs/screenshots/admin.png)
+![Admin overview, providers, users and reports](docs/screenshots/admin.png)
 
 ## Quick start
 
