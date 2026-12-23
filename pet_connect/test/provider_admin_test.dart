@@ -128,6 +128,7 @@ void main() {
       expect(find.text('Tk 500'), findsOneWidget);
       expect(find.text('–'), findsOneWidget);
       expect(find.text('0.0'), findsNothing);
+      expect(find.textContaining('Add the pets you care for'), findsNothing);
     });
 
     testWidgets('dashboard offers a retry when bookings cannot load', (tester) async {
@@ -159,6 +160,16 @@ void main() {
       await tap(tester, find.text('Closed'));
       expect(find.text('Bath 1'), findsOneWidget);
       expect(find.text('Bath 2'), findsOneWidget);
+    });
+
+    testWidgets('expired requests have their own tab', (tester) async {
+      await pump(tester, const BookingRequestsScreen(), _FakeDb(bookings: [_booking('1', BookingStatus.expired)]));
+      expect(find.text('No requests waiting'), findsOneWidget);
+      await tap(tester, find.text('Closed'));
+      expect(find.text('No closed bookings'), findsOneWidget);
+      await tap(tester, find.text('Expired'));
+      expect(find.text('Bath 1'), findsOneWidget);
+      expect(find.text('Accept'), findsNothing);
     });
 
     testWidgets('a booking opens the chat with its owner', (tester) async {

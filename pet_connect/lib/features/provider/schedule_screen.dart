@@ -109,7 +109,7 @@ class _ScheduleBodyState extends ConsumerState<_ScheduleBody> {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                 child: SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Available for booking', style: TextStyle(fontWeight: FontWeight.w600)),
+                  title: const Text('Available for booking', style: TextStyle(fontWeight: FontWeight.w700)),
                   value: _available,
                   onChanged: (v) => setState(() => _available = v),
                 ),

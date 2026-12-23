@@ -8,6 +8,7 @@ import '../../app/routes.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/doodles.dart';
 import '../../core/widgets/initial_avatar.dart';
 import '../../core/widgets/responsive.dart';
 import '../../core/widgets/status_chip.dart';
@@ -55,15 +56,24 @@ class _BookingRequestsScreenState extends ConsumerState<BookingRequestsScreen> {
               ..sort((a, b) => a.date.compareTo(b.date));
             final done = all.where((b) => b.status == BookingStatus.completed).toList();
             // Declined by the provider, cancelled by the owner, or missed.
-            final closed = all.where((b) => !b.isUpcoming && b.status != BookingStatus.completed).toList();
-            final list = [pending, accepted, done, closed][_tab];
+            final closed = all
+                .where((b) => !b.isUpcoming && b.status != BookingStatus.completed && b.status != BookingStatus.expired)
+                .toList();
+            final expired = all.where((b) => b.status == BookingStatus.expired).toList();
+            final list = [pending, accepted, done, closed, expired][_tab];
 
             return Column(
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                   child: PillTabs(
-                    labels: ['Pending ${pending.length}', 'Accepted ${accepted.length}', 'Completed', 'Closed'],
+                    labels: [
+                      'Pending ${pending.length}',
+                      'Accepted ${accepted.length}',
+                      'Completed',
+                      'Closed',
+                      'Expired'
+                    ],
                     index: _tab,
                     onChanged: (i) => setState(() => _tab = i),
                   ),
@@ -72,18 +82,20 @@ class _BookingRequestsScreenState extends ConsumerState<BookingRequestsScreen> {
                   child: list.isEmpty
                       ? EmptyState(
                           icon: PhosphorIconsRegular.tray,
-                          illustration: AppArt.noBookings,
+                          illustration: PetFriends.asset,
                           title: const [
                             'No requests waiting',
                             'No accepted bookings',
                             'No completed bookings',
                             'No closed bookings',
+                            'No expired requests',
                           ][_tab],
                           message: const [
                             'New booking requests show up here for you to accept or decline.',
                             'Bookings you accept show up here until the visit is done.',
                             'Visits you mark as completed show up here.',
                             'Declined, cancelled and missed bookings show up here.',
+                            'Requests you did not answer before their start time show up here.',
                           ][_tab],
                         )
                       : ListView.separated(
@@ -146,7 +158,7 @@ class _RequestCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(b.ownerName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(b.ownerName, style: const TextStyle(fontWeight: FontWeight.w700)),
                     if (b.petName.isNotEmpty)
                       Text(b.petName, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
                   ],

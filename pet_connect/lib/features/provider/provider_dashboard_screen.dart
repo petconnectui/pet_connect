@@ -8,6 +8,7 @@ import '../../app/routes.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/clock_builder.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/doodles.dart';
 import '../../core/widgets/notification_bell.dart';
 import '../../core/widgets/playful.dart';
 import '../../core/widgets/primary_button.dart';
@@ -61,7 +62,7 @@ class ProviderDashboardScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(p.businessName, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleLarge),
+                  Text(p.businessName, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.titleMedium),
                   Text(
                     p.acceptingBookings ? 'Accepting bookings' : 'Not accepting bookings',
                     style:
@@ -84,25 +85,6 @@ class ProviderDashboardScreen extends ConsumerWidget {
         ),
         const SizedBox(height: Space.lg),
         VerificationBanner(provider: p),
-        if (p.petTypes.isEmpty) ...[
-          AppCard(
-            color: AppColors.lavenderLight,
-            borderColor: AppColors.lavenderLight,
-            onTap: () => context.go(Routes.providerProfileOwn),
-            child: const Row(
-              children: [
-                Icon(PhosphorIconsRegular.pawPrint, color: AppColors.accent),
-                SizedBox(width: Space.md),
-                Expanded(
-                  child: Text('Add the pets you care for, so owners can find you. Open Business, then Edit.',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
-                ),
-                Icon(PhosphorIconsRegular.caretRight, size: 18, color: AppColors.accent),
-              ],
-            ),
-          ),
-          const SizedBox(height: Space.md),
-        ],
         if (pending > 0) ...[
           AppCard(
             color: AppColors.blush,
@@ -115,7 +97,7 @@ class ProviderDashboardScreen extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     '$pending booking ${pending == 1 ? 'request needs' : 'requests need'} your answer',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
                 const Icon(PhosphorIconsRegular.caretRight, size: 18, color: AppColors.primaryText),
@@ -125,19 +107,21 @@ class ProviderDashboardScreen extends ConsumerWidget {
           const SizedBox(height: Space.md),
         ],
         Container(
-          padding: const EdgeInsets.all(Space.screen),
-          decoration: BoxDecoration(color: AppColors.lavender, borderRadius: BorderRadius.circular(Radii.lg)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text("This month's earnings", style: TextStyle(fontSize: 14)),
-              const SizedBox(height: Space.xs),
-              Text(Fmt.tk(earnings), style: text.headlineLarge),
-              const SizedBox(height: Space.xs),
-              const Text('From completed bookings, paid at your salon', style: TextStyle(fontSize: 13)),
-            ],
-          ),
-        ),
+            decoration: BoxDecoration(color: AppColors.lavender, borderRadius: BorderRadius.circular(Radii.lg)),
+            child: DoodleCorner(
+                child: Padding(
+              padding: const EdgeInsets.fromLTRB(Space.screen, Space.screen, 60, Space.screen),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text("This month's earnings", style: TextStyle(fontSize: 14)),
+                  const SizedBox(height: Space.xs),
+                  Text(Fmt.tk(earnings), style: text.headlineLarge),
+                  const SizedBox(height: Space.xs),
+                  const Text('From completed bookings, paid at your salon', style: TextStyle(fontSize: 13)),
+                ],
+              ),
+            ))),
         const SizedBox(height: Space.md),
         Row(
           children: [
@@ -170,7 +154,7 @@ class ProviderDashboardScreen extends ConsumerWidget {
               onTap: () => context.go(Routes.providerBookings),
               child: Row(
                 children: [
-                  Text(b.time, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primaryText)),
+                  Text(b.time, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primaryText)),
                   const SizedBox(width: Space.lg),
                   Expanded(
                     child: Column(
@@ -179,7 +163,7 @@ class ProviderDashboardScreen extends ConsumerWidget {
                         Text(b.petName.isEmpty ? b.ownerName : b.petName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                            style: const TextStyle(fontWeight: FontWeight.w700)),
                         Text('${b.serviceName} · ${b.ownerName}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

@@ -74,7 +74,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const StepProgress(step: 3, of: 3, label: 'Review'),
+          const StepProgress(step: 2, of: 2, label: 'Review'),
           const SizedBox(height: 20),
           AppCard(
             padding: const EdgeInsets.all(16),
@@ -167,7 +167,7 @@ class _NoteRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                   Text(body, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
                 ],
               ),

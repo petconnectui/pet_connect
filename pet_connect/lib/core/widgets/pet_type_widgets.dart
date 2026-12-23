@@ -4,6 +4,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../app/colors.dart';
 import '../../models/pet_type.dart';
 import 'common.dart';
+import 'motion.dart';
 
 IconData petTypeIcon(PetType type) => switch (type) {
       PetType.dog => PhosphorIconsRegular.dog,
@@ -13,6 +14,17 @@ IconData petTypeIcon(PetType type) => switch (type) {
       PetType.fish => PhosphorIconsRegular.fish,
       PetType.farm => PhosphorIconsRegular.cow,
       PetType.exotic => PhosphorIconsRegular.pawPrint,
+    };
+
+/// A soft colour for each animal.
+({Color fg, Color bg}) petTypeTint(PetType type) => switch (type) {
+      PetType.dog => (fg: AppColors.primaryText, bg: const Color(0xFFFFE0CE)),
+      PetType.cat => (fg: const Color(0xFF5B34B5), bg: AppColors.lavender),
+      PetType.bird => (fg: AppColors.info, bg: const Color(0xFFDCE8FD)),
+      PetType.rabbit => (fg: const Color(0xFFA8325A), bg: const Color(0xFFFBDDE6)),
+      PetType.fish => (fg: const Color(0xFF0F6B74), bg: const Color(0xFFD5F0F1)),
+      PetType.farm => (fg: AppColors.success, bg: const Color(0xFFDDF2E2)),
+      PetType.exotic => (fg: const Color(0xFF8A5200), bg: const Color(0xFFFFEBC8)),
     };
 
 /// Scrolling row of animals on the home page.
@@ -36,22 +48,24 @@ class PetTypeRow extends StatelessWidget {
               label: type.label,
               excludeSemantics: true,
               onTap: () => onTap(type),
-              child: InkWell(
-                onTap: () => onTap(type),
-                borderRadius: BorderRadius.circular(Radii.lg),
-                child: SizedBox(
-                  width: 62,
-                  child: Column(
-                    children: [
-                      IconTile(petTypeIcon(type), size: 58),
-                      const SizedBox(height: Space.xs),
-                      Text(type.label,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, height: 1.2)),
-                    ],
-                  ),
-                ),
-              ),
+              child: Press(
+                  scale: 0.9,
+                  child: InkWell(
+                    onTap: () => onTap(type),
+                    borderRadius: BorderRadius.circular(Radii.lg),
+                    child: SizedBox(
+                      width: 62,
+                      child: Column(
+                        children: [
+                          IconTile(petTypeIcon(type), size: 62, fg: petTypeTint(type).fg, bg: petTypeTint(type).bg),
+                          const SizedBox(height: Space.xs),
+                          Text(type.label,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, height: 1.2)),
+                        ],
+                      ),
+                    ),
+                  )),
             ),
         ],
       ),

@@ -108,6 +108,7 @@ void main() {
     await pump(tester);
     for (final private in [
       Routes.myPets,
+      Routes.ownerMessages,
       Routes.confirmBooking,
       Routes.notifications,
       Routes.chat('c1'),
@@ -143,8 +144,7 @@ void main() {
     await pump(tester);
     await tap(tester, find.text('All Pets Salon'));
     await tap(tester, find.text('Book service'));
-    expect(find.text('Booking for'), findsNothing);
-    await tap(tester, find.text('Continue'));
+    expect(find.text('Select pet'), findsNothing);
     await tap(tester, find.text('${DateTime.now().add(const Duration(days: 1)).day}').first);
     await tap(tester, find.text('10:30 AM'));
     await tap(tester, find.text('Continue'));

@@ -119,7 +119,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                     Expanded(
                       child: Text(
                         email.isEmpty ? 'Reset link verified' : 'Reset link verified for $email',
-                        style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.w600),
+                        style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ],

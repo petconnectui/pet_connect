@@ -13,6 +13,8 @@ flutter test
 | `owner_home_test.dart` | Home with data, without data and on errors |
 | `owner_flow_test.dart` | Profile to booking request, filters, chat, rescheduling, taken slots, favourites |
 | `provider_admin_test.dart` | Provider bookings and services, admin approvals, users and error states |
+| `messages_test.dart` | Owner and provider conversations, live updates and sending |
+| `motion_test.dart` | Press effect, one-time animations and the reduce-motion setting |
 | `location_test.dart` | Map, distance order, directions, setting a business location |
 | `visitor_test.dart` | Browsing without an account, private pages, pet types, and continuing a booking after sign-up |
 | `visits_money_test.dart` | Reminders, late and missed visits, income and expenses, account deletion |

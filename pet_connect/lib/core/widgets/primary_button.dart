@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../app/colors.dart';
+import 'doodles.dart';
+import 'motion.dart';
 
 /// Full-width action button.
-/// Primary = solid orange with charcoal text. [secondary] = outlined neutral.
+/// Primary = solid orange with charcoal text and a paw. [secondary] = outlined neutral.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -33,21 +35,42 @@ class PrimaryButton extends StatelessWidget {
               Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
             ],
           );
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: secondary
-          ? OutlinedButton(onPressed: loading ? null : onPressed, child: child)
-          : ElevatedButton(
-              onPressed: loading ? null : onPressed,
-              style: loading
-                  ? ElevatedButton.styleFrom(
-                      disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.7),
-                      disabledForegroundColor: AppColors.onPrimary,
-                    )
-                  : null,
-              child: child,
-            ),
+    final withPaw = Row(
+      children: [
+        const SizedBox(width: 40),
+        Expanded(child: Center(child: child)),
+        Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+          child: DoodleMark(Doodle.paw,
+              size: 22, color: onPressed == null ? AppColors.textSubtle : AppColors.primaryText, turn: 0.2),
+        ),
+      ],
     );
+    final tap = onPressed == null || loading
+        ? null
+        : () {
+            tapFeedback();
+            onPressed!();
+          };
+    return Press(
+        enabled: tap != null,
+        child: SizedBox(
+          width: double.infinity,
+          height: 54,
+          child: secondary
+              ? OutlinedButton(onPressed: tap, child: child)
+              : ElevatedButton(
+                  onPressed: tap,
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 7),
+                    disabledBackgroundColor: loading ? AppColors.primary.withValues(alpha: 0.7) : null,
+                    disabledForegroundColor: loading ? AppColors.onPrimary : null,
+                  ),
+                  child: withPaw,
+                ),
+        ));
   }
 }

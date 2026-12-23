@@ -6,6 +6,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../app/colors.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/doodles.dart';
 import '../../core/widgets/status_chip.dart';
 import '../../models/app_user.dart';
 import '../../models/chat_message.dart';
@@ -101,7 +102,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Booking · ${pinned.serviceName}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                          Text('Booking · ${pinned.serviceName}', style: const TextStyle(fontWeight: FontWeight.w700)),
                           Text('${Fmt.shortDate(pinned.date)} · ${pinned.time}',
                               style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
                         ],
@@ -119,7 +120,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               builder: (list) => list.isEmpty
                   ? EmptyState(
                       icon: PhosphorIconsRegular.handWaving,
-                      illustration: AppArt.noMessages,
+                      illustration: PetFriends.asset,
                       title: 'Start the conversation',
                       message: chat == null ? null : 'Send $title a message about a visit or a question.',
                     )

@@ -100,14 +100,15 @@ void main() {
     expect(find.text('Service Provider'), findsOneWidget);
     // Pet Owner form visible first.
     expect(find.text("Don't have an account?").hitTestable(), findsOneWidget);
-    expect(find.text('New service provider?').hitTestable(), findsNothing);
     expect(find.text('Forgot email?'), findsNothing);
     expect(find.text('Forgot password?').hitTestable(), findsOneWidget);
     expect(find.text('Continue with Google').hitTestable(), findsOneWidget);
 
     await tester.tap(find.text('Service Provider'));
     await tester.pumpAndSettle();
-    expect(find.text('New service provider?').hitTestable(), findsOneWidget);
+    expect(find.text('New service provider?'), findsNothing);
+    expect(find.text('Create a Service Provider account'), findsNothing);
+    expect(find.text('Continue with Google').hitTestable(), findsOneWidget);
     expect(find.text("Don't have an account?").hitTestable(), findsNothing);
     expect(find.text('Log in to manage your business, services and bookings.'), findsOneWidget);
     await closeApp(tester);
@@ -222,9 +223,11 @@ void main() {
     await tester.tap(find.text('Continue with Google').hitTestable());
     await tester.pumpAndSettle();
     expect(fake.calls, ['google:provider']);
-    await tester.tap(find.text('Create a Service Provider account').hitTestable());
+    await tester.tap(find.text('Pet Owner'));
     await tester.pumpAndSettle();
-    expect(find.text('REGISTER provider'), findsOneWidget);
+    await tester.tap(find.text('Create account').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('REGISTER owner'), findsOneWidget);
     await closeApp(tester);
   });
 

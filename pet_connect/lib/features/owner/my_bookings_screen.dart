@@ -9,6 +9,7 @@ import '../../app/routes.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/doodles.dart';
 import '../../core/widgets/location_widgets.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/status_chip.dart';
@@ -18,7 +19,7 @@ import 'book_service_screen.dart';
 import 'open_provider_chat.dart';
 import 'visit_answer.dart';
 
-/// My bookings (Upcoming / Completed / Cancelled).
+/// My bookings (Upcoming / Completed / Expired / Cancelled).
 class MyBookingsScreen extends ConsumerStatefulWidget {
   const MyBookingsScreen({super.key, this.id});
 
@@ -42,7 +43,7 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
             child: PillTabs(
-              labels: const ['Upcoming', 'Completed', 'Cancelled'],
+              labels: const ['Upcoming', 'Completed', 'Expired', 'Cancelled'],
               index: _tab,
               onChanged: (i) => setState(() => _tab = i),
             ),
@@ -56,7 +57,10 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
                     .where((b) => switch (_tab) {
                           0 => b.isUpcoming,
                           1 => b.status == BookingStatus.completed,
-                          _ => !b.isUpcoming && b.status != BookingStatus.completed,
+                          2 => b.status == BookingStatus.expired,
+                          _ => b.status == BookingStatus.cancelled ||
+                              b.status == BookingStatus.declined ||
+                              b.status == BookingStatus.missed,
                         })
                     .toList();
                 if (_tab == 0) {
@@ -73,9 +77,18 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
                         padding: const EdgeInsets.only(top: 40),
                         child: EmptyState(
                           icon: PhosphorIconsRegular.calendarBlank,
-                          illustration: AppArt.noBookings,
-                          title: const ['No upcoming visits', 'No completed visits', 'No cancelled bookings'][_tab],
-                          message: _tab == 0 ? 'Book a groomer, vet or sitter and it shows up here.' : null,
+                          illustration: PetFriends.asset,
+                          title: const [
+                            'No upcoming visits',
+                            'No completed visits',
+                            'No expired bookings',
+                            'No cancelled bookings',
+                          ][_tab],
+                          message: switch (_tab) {
+                            0 => 'Book a groomer, vet or sitter and it shows up here.',
+                            2 => 'A request the provider did not answer before its start time shows up here.',
+                            _ => null,
+                          },
                           action: _tab == 0
                               ? ElevatedButton(
                                   onPressed: () => context.go(Routes.ownerExplore),
@@ -89,8 +102,6 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
                         padding: const EdgeInsets.only(bottom: 12),
                         child: _BookingCard(booking: b),
                       ),
-                    const SizedBox(height: 8),
-                    if (list.isNotEmpty) _HelpCard(onBrowse: () => context.go(Routes.ownerExplore)),
                   ],
                 );
               },
@@ -110,7 +121,8 @@ class _BookingCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final b = booking;
-    final completed = b.status == BookingStatus.completed;
+    // Finished or never answered: the owner can book the same provider again.
+    final rebook = b.status == BookingStatus.completed || b.status == BookingStatus.expired;
     final text = Theme.of(context).textTheme;
     return AppCard(
       onTap: () => showBookingDetails(context, b),
@@ -145,7 +157,7 @@ class _BookingCard extends ConsumerWidget {
               Text(Fmt.tk(b.price), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             ],
           ),
-          if (b.isUpcoming || completed) ...[
+          if (b.isUpcoming || rebook) ...[
             const SizedBox(height: Space.md),
             Row(
               children: [
@@ -170,8 +182,8 @@ class _BookingCard extends ConsumerWidget {
                   child: ElevatedButton(
                     style: _compact,
                     onPressed: () =>
-                        completed ? context.push(Routes.providerProfile(b.providerId)) : showBookingDetails(context, b),
-                    child: FitLabel(completed ? 'Rebook' : 'Details'),
+                        rebook ? context.push(Routes.providerProfile(b.providerId)) : showBookingDetails(context, b),
+                    child: FitLabel(rebook ? 'Rebook' : 'Details'),
                   ),
                 ),
                 const SizedBox(width: Space.sm),
@@ -197,44 +209,6 @@ class _BookingCard extends ConsumerWidget {
     minimumSize: WidgetStatePropertyAll(Size(0, 46)),
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Space.sm)),
   );
-}
-
-class _HelpCard extends StatelessWidget {
-  const _HelpCard({required this.onBrowse});
-
-  final VoidCallback onBrowse;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: AppColors.lavenderLight, borderRadius: BorderRadius.circular(Radii.lg)),
-      child: Row(
-        children: [
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Looking for more care?', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                Text('Browse verified groomers, vets and sitters.',
-                    style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
-              ],
-            ),
-          ),
-          const SizedBox(width: Space.md),
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.accent,
-              side: const BorderSide(color: AppColors.accent),
-              minimumSize: const Size(0, 38),
-            ),
-            onPressed: onBrowse,
-            child: const Text('Explore'),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// Booking details: QR for check-in, cancel, message provider, review.
@@ -493,7 +467,7 @@ class _RescheduleSheetState extends ConsumerState<_RescheduleSheet> {
                       selected: _time == t,
                       semanticLabel: t,
                       onTap: () => setState(() => _time = t),
-                      child: Text(t, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      child: Text(t, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700)),
                     ),
                 ],
               ),

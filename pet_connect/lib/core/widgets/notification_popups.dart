@@ -168,7 +168,7 @@ class _PopupCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(notification.title,
-                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.text)),
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.text)),
                         const SizedBox(height: 2),
                         Text(notification.body,
                             maxLines: 2,
@@ -179,7 +179,7 @@ class _PopupCard extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 4),
                             child: Text('+$more more',
                                 style: const TextStyle(
-                                    fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSubtle)),
+                                    fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textSubtle)),
                           ),
                       ],
                     ),

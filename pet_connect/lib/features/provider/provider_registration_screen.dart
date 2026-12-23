@@ -324,7 +324,7 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
                         Text(
                           _docs[kind]?.name ?? 'Upload photo or PDF',
                           maxLines: 1,

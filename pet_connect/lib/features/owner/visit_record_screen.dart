@@ -69,7 +69,7 @@ class VisitRecordScreen extends ConsumerWidget {
                   borderColor: AppColors.dangerLight,
                   child: Text(
                       'Booking is paused until ${Fmt.shortDate(r.pausedUntil!)}. You can still browse and chat.',
-                      style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600)),
+                      style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700)),
                 ),
               ],
               const SectionHeader(title: 'What happens after a missed visit'),
@@ -122,7 +122,7 @@ class _Step extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
                     Text(body, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
                   ],
                 ),

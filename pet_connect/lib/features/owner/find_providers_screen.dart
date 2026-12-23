@@ -186,7 +186,7 @@ class _FindProvidersScreenState extends ConsumerState<FindProvidersScreen> {
                     SizedBox(width: 10),
                     Expanded(
                       child: Text('Use my location to see the nearest first',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                     ),
                     Icon(PhosphorIconsRegular.caretRight, size: 18, color: AppColors.textMuted),
                   ],

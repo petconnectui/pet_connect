@@ -154,7 +154,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             children: [
               const TextSpan(text: 'If an account exists for '),
               TextSpan(
-                  text: _email.text.trim(), style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.w600)),
+                  text: _email.text.trim(), style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.w700)),
               const TextSpan(text: ", we've sent a password reset link to it."),
             ],
           ),
@@ -205,7 +205,7 @@ class _Tip extends StatelessWidget {
             CircleAvatar(
               radius: 11,
               backgroundColor: AppColors.warning,
-              child: Text(n, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+              child: Text(n, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
             ),
             const SizedBox(width: 10),
             Expanded(child: Text(text, style: const TextStyle(fontSize: 13, height: 1.35))),
@@ -239,7 +239,7 @@ class _ExpiryBadge extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             expired ? 'Link expired. Send a new one.' : 'Link expires in $mm:$ss',
-            style: TextStyle(color: color, fontWeight: FontWeight.w600),
+            style: TextStyle(color: color, fontWeight: FontWeight.w700),
           ),
         ],
       ),

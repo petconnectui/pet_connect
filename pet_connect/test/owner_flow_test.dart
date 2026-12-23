@@ -7,7 +7,6 @@ import 'package:pet_connect/app/theme.dart';
 import 'package:pet_connect/core/utils/format.dart';
 import 'package:pet_connect/features/owner/book_service_screen.dart';
 import 'package:pet_connect/features/owner/booking_success_screen.dart';
-import 'package:pet_connect/features/owner/choose_service_screen.dart';
 import 'package:pet_connect/features/owner/confirm_booking_screen.dart';
 import 'package:pet_connect/features/owner/filters_screen.dart';
 import 'package:pet_connect/features/owner/find_providers_screen.dart';
@@ -126,7 +125,6 @@ void main() {
       page(Routes.confirmBooking, const ConfirmBookingScreen()),
       page(Routes.bookingSuccess, const BookingSuccessScreen()),
       page(Routes.providerProfile('p1'), const ProviderProfileScreen(id: 'p1')),
-      page(Routes.chooseService('p1'), const ChooseServiceScreen(id: 'p1')),
       page(Routes.bookService('p1'), const BookServiceScreen(id: 'p1')),
       page(Routes.chat('c1'), const Scaffold(body: Text('chat open'))),
     ]);
@@ -146,9 +144,11 @@ void main() {
   testWidgets('profile to request: every step works and saves the right booking', (tester) async {
     await pump(tester, Routes.providerProfile('p1'));
     await tap(tester, find.text('Book service'));
-    expect(find.text('Step 1 of 3  ·  Service'), findsOneWidget);
-    await tap(tester, find.text('Continue'));
-    expect(find.text('Step 2 of 3  ·  Date, time and pet'), findsOneWidget);
+    // The service chosen on the profile is kept; it is not asked for again.
+    expect(find.text('Step 1 of 2  ·  Date, time and pet'), findsOneWidget);
+    expect(find.text('Bath'), findsOneWidget);
+    expect(find.text('Test Salon · ${Fmt.duration(30)}'), findsOneWidget);
+    expect(find.text(Fmt.tk(500)), findsOneWidget);
 
     final tomorrow = Fmt.day(DateTime.now()).add(const Duration(days: 1));
     await tap(tester, find.bySemanticsLabel(Fmt.date(tomorrow)));
@@ -156,10 +156,11 @@ void main() {
     expect(container.read(bookingDraftProvider).time, isNull);
     await tap(tester, find.text('10:30 AM'));
     await tap(tester, find.text('Review booking'));
-    expect(find.text('Step 3 of 3  ·  Review'), findsOneWidget);
+    expect(find.text('Step 2 of 2  ·  Review'), findsOneWidget);
     await tap(tester, find.text('Send booking request'));
 
     expect(db.created!.serviceName, 'Bath');
+    expect(db.created!.price, 500);
     expect(db.created!.petName, 'Rex (Beagle)');
     expect(db.created!.date, tomorrow);
     expect(db.created!.time, '10:30 AM');
@@ -194,6 +195,18 @@ void main() {
     expect(find.text('chat open'), findsOneWidget);
   });
 
+  testWidgets('an expired request leaves Upcoming, has its own tab and can be booked again', (tester) async {
+    await pump(tester, Routes.ownerBookings, status: BookingStatus.expired);
+    expect(find.text('No upcoming visits'), findsOneWidget);
+    await tap(tester, find.text('Cancelled'));
+    expect(find.text('No cancelled bookings'), findsOneWidget);
+    await tap(tester, find.text('Expired'));
+    expect(find.text('Bath'), findsOneWidget);
+    expect(find.text('Looking for more care?'), findsNothing);
+    await tap(tester, find.text('Rebook'));
+    expect(find.text('Book service'), findsOneWidget);
+  });
+
   testWidgets('the details sheet closes when it opens the chat', (tester) async {
     await pump(tester, Routes.ownerBookings);
     await tap(tester, find.text('Details'));
@@ -217,7 +230,6 @@ void main() {
   testWidgets('a time taken by someone else meanwhile is not booked twice', (tester) async {
     await pump(tester, Routes.providerProfile('p1'));
     await tap(tester, find.text('Book service'));
-    await tap(tester, find.text('Continue'));
     final tomorrow = Fmt.day(DateTime.now()).add(const Duration(days: 1));
     await tap(tester, find.bySemanticsLabel(Fmt.date(tomorrow)));
     await tap(tester, find.text('10:30 AM'));
@@ -227,7 +239,7 @@ void main() {
     await tap(tester, find.text('Send booking request'));
     expect(db.created, isNull);
     expect(find.textContaining('10:30 AM was just booked'), findsOneWidget);
-    expect(find.text('Step 2 of 3  ·  Date, time and pet'), findsOneWidget);
+    expect(find.text('Step 1 of 2  ·  Date, time and pet'), findsOneWidget);
     expect(container.read(bookingDraftProvider).time, isNull);
   });
 

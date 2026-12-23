@@ -1,8 +1,8 @@
 # Project status
 
-Last updated: 23 December 2026.
+Last updated: 24 December 2026.
 
-**Now:** version 1.1.0 is finished. The database updates 007 to 010 are live. All 88 app tests and 52 database rule
+**Now:** version 1.2.0 is finished. The database updates 007 to 011 are live. All 95 app tests and 58 database rule
 tests pass. What each feature does and how it was checked is in [Feature status](FEATURE_STATUS.md).
 
 ## Next steps

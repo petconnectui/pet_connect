@@ -135,7 +135,7 @@ class _VerifyProviderScreenState extends ConsumerState<VerifyProviderScreen> {
                             children: [
                               const Icon(PhosphorIconsRegular.fileText, color: AppColors.primaryText),
                               const SizedBox(width: 12),
-                              Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
+                              Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700))),
                               p.documents[key] != null
                                   ? TextButton(onPressed: () => _open(p.documents[key]!), child: const Text('View'))
                                   : const Text('Not uploaded',

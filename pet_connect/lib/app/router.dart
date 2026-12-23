@@ -27,7 +27,6 @@ import '../features/legal/legal_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/owner/book_service_screen.dart';
 import '../features/owner/booking_success_screen.dart';
-import '../features/owner/choose_service_screen.dart';
 import '../features/owner/confirm_booking_screen.dart';
 import '../features/owner/filters_screen.dart';
 import '../features/owner/find_providers_screen.dart';
@@ -243,13 +242,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       page('/owner/provider/:id', (s) => ProviderProfileScreen(id: s.pathParameters['id'])),
       page(Routes.filters, (_) => const FiltersScreen()),
       page(Routes.nearbyMap, (_) => const NearbyMapScreen()),
-      page('/owner/book/:id/service', (s) => ChooseServiceScreen(id: s.pathParameters['id'])),
       page('/owner/book/:id/schedule', (s) => BookServiceScreen(id: s.pathParameters['id'])),
       page(Routes.confirmBooking, (_) => const ConfirmBookingScreen()),
       page(Routes.bookingSuccess, (_) => const BookingSuccessScreen()),
       page(Routes.myPets, (_) => const MyPetsScreen()),
       page(Routes.ownerSearch, (_) => const SearchScreen()),
       page(Routes.visitRecord, (_) => const VisitRecordScreen()),
+      page(Routes.ownerMessages, (_) => const OwnerMessagesScreen()),
 
       // Provider app
       StatefulShellRoute.indexedStack(

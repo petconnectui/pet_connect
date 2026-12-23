@@ -406,7 +406,7 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text('Drag the map, or tap your business, to place the pin.',
-                    textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600)),
+                    textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: Space.md),
                 ElevatedButton(
                   onPressed: _chosen ? () => Navigator.pop(context, _map.camera.center) : null,

@@ -3,6 +3,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../utils/format.dart';
+import 'motion.dart';
 
 /// Selectable box: dates, times, service types. Orange when selected,
 /// struck through by the caller when disabled.
@@ -26,7 +27,12 @@ class ChoiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tap = disabled ? null : onTap;
+    final tap = disabled
+        ? null
+        : () {
+            tapFeedback();
+            onTap();
+          };
     return Semantics(
       container: true,
       button: true,
@@ -35,28 +41,31 @@ class ChoiceTile extends StatelessWidget {
       label: semanticLabel,
       onTap: semanticLabel == null ? null : tap,
       excludeSemantics: semanticLabel != null,
-      child: Material(
-        color: selected
-            ? AppColors.primary
-            : disabled
-                ? AppColors.surfaceMuted
-                : AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.md),
-          side: BorderSide(
+      child: Press(
+          enabled: !disabled,
+          scale: 0.93,
+          child: Material(
             color: selected
                 ? AppColors.primary
                 : disabled
                     ? AppColors.surfaceMuted
-                    : AppColors.borderStrong,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: tap,
-          child: Padding(padding: padding, child: Center(widthFactor: 1, heightFactor: 1, child: child)),
-        ),
-      ),
+                    : AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Radii.md),
+              side: BorderSide(
+                color: selected
+                    ? AppColors.primary
+                    : disabled
+                        ? AppColors.surfaceMuted
+                        : AppColors.borderStrong,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: tap,
+              child: Padding(padding: padding, child: Center(widthFactor: 1, heightFactor: 1, child: child)),
+            ),
+          )),
     );
   }
 }
@@ -92,7 +101,7 @@ class DateBlock extends StatelessWidget {
           children: [
             Text(Fmt.month(date),
                 style: const TextStyle(
-                    fontSize: 12, height: 1.2, fontWeight: FontWeight.w600, color: AppColors.primaryText)),
+                    fontSize: 12, height: 1.2, fontWeight: FontWeight.w700, color: AppColors.primaryText)),
             Text('${date.day}',
                 style: const TextStyle(fontSize: 22, height: 1.2, fontWeight: FontWeight.w700, color: AppColors.text)),
           ],

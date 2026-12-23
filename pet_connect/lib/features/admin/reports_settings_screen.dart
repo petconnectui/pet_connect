@@ -49,8 +49,10 @@ class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
           final inRange = bookings.where(_inRange).toList();
           int count(BookingStatus s) => inRange.where((b) => b.status == s).length;
           final pending = count(BookingStatus.pending) + count(BookingStatus.accepted) + count(BookingStatus.checkedIn);
-          final cancelled =
-              count(BookingStatus.cancelled) + count(BookingStatus.declined) + count(BookingStatus.missed);
+          final cancelled = count(BookingStatus.cancelled) +
+              count(BookingStatus.declined) +
+              count(BookingStatus.missed) +
+              count(BookingStatus.expired);
           final revenue = inRange.where((b) => b.status == BookingStatus.completed).fold<int>(0, (s, b) => s + b.price);
 
           // Bookings per month, last 6 months.
@@ -148,7 +150,7 @@ class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
                               tooltipMargin: 4,
                               getTooltipItem: (_, __, rod, ___) => BarTooltipItem(
                                 '${rod.toY.round()}',
-                                const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMuted),
+                                const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textMuted),
                               ),
                             ),
                           ),

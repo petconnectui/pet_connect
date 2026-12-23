@@ -21,7 +21,7 @@ class InitialAvatar extends StatelessWidget {
       backgroundColor: bg,
       child: Text(
         letter,
-        style: TextStyle(color: AppColors.on(bg), fontWeight: FontWeight.w600, fontSize: size * 0.4),
+        style: TextStyle(color: AppColors.on(bg), fontWeight: FontWeight.w700, fontSize: size * 0.4),
       ),
     );
   }

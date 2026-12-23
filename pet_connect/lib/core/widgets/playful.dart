@@ -5,6 +5,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../app/colors.dart';
 import '../../services/storage_service.dart';
 import 'app_photos.dart';
+import 'motion.dart';
 
 // Media and motion building blocks: uploaded images (logo, cover, gallery),
 // team images from assets/images/, and a few subtle interaction helpers.
@@ -120,7 +121,7 @@ class LogoBadge extends StatelessWidget {
       color: fill,
       child: Center(
         child: Text(letter,
-            style: TextStyle(color: AppColors.on(fill), fontWeight: FontWeight.w600, fontSize: size * 0.4)),
+            style: TextStyle(color: AppColors.on(fill), fontWeight: FontWeight.w700, fontSize: size * 0.4)),
       ),
     );
     final circle = Container(
@@ -181,7 +182,7 @@ class EditBubble extends StatelessWidget {
               if (label != null) ...[
                 const SizedBox(width: 6),
                 Text(label!,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5, color: AppColors.text)),
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppColors.text)),
               ],
             ],
           ),
@@ -191,84 +192,21 @@ class EditBubble extends StatelessWidget {
   }
 }
 
-/// Tap feedback for custom tappable surfaces: a slight press-down.
-class Bounce extends StatefulWidget {
+/// A custom tappable surface with the press effect.
+class Bounce extends StatelessWidget {
   const Bounce({super.key, required this.child, required this.onTap});
 
   final Widget child;
   final VoidCallback? onTap;
 
   @override
-  State<Bounce> createState() => _BounceState();
-}
-
-class _BounceState extends State<Bounce> {
-  bool _down = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: widget.onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: widget.onTap == null ? null : (_) => setState(() => _down = true),
-        onTapCancel: () => setState(() => _down = false),
-        onTapUp: (_) => setState(() => _down = false),
-        onTap: widget.onTap,
-        child: AnimatedScale(
-          scale: _down ? 0.985 : 1,
-          duration: const Duration(milliseconds: 100),
-          child: widget.child,
+  Widget build(BuildContext context) => MouseRegion(
+        cursor: onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+        child: Press(
+          enabled: onTap != null,
+          child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: child),
         ),
-      ),
-    );
-  }
-}
-
-/// Kept for compatibility; decorative patterns are not part of the design system.
-class PawPattern extends StatelessWidget {
-  const PawPattern({super.key, this.color = AppColors.primary, this.opacity = 0.08, this.count = 14});
-
-  final Color color;
-  final double opacity;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
-}
-
-/// Kept for compatibility: a static brand mark (no looping animation).
-class BobbingPaw extends StatelessWidget {
-  const BobbingPaw({super.key, this.size = 40, this.color = AppColors.primary});
-
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Icon(PhosphorIconsRegular.pawPrint, size: size, color: color);
-}
-
-/// Fades content in once, with a small upward settle.
-class PopIn extends StatelessWidget {
-  const PopIn({super.key, required this.child, this.delay = 0});
-
-  final Widget child;
-  final int delay;
-
-  @override
-  Widget build(BuildContext context) {
-    final ms = 220 + 40 * delay.clamp(0, 6);
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: ms),
-      curve: Curves.easeOutCubic,
-      builder: (_, t, child) => Opacity(
-        opacity: t,
-        child: Transform.translate(offset: Offset(0, 6 * (1 - t)), child: child),
-      ),
-      child: child,
-    );
-  }
+      );
 }
 
 /// Full-screen photo viewer with swipe between photos.

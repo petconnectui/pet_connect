@@ -1,6 +1,6 @@
 # Feature status
 
-Last updated: 23 December 2026, version 1.1.0.
+Last updated: 24 December 2026, version 1.2.0.
 
 "Built" means the code exists and connects to the backend. It does not mean it was tested on the live system.
 **"Tested live"** means it was checked on 12 December 2026 against the live database with temporary test accounts
@@ -30,7 +30,8 @@ used with it on a phone yet.
 | Schedule and time slots | Provider | Fixed | Database rules | Only the provider can change slots |
 | QR check-in | Both | Built | No | Camera not tested |
 | Reviews | Owner | Fixed | Database rules | Never worked before 12 December; the live database had 0 reviews |
-| Chat | Owner, provider | Built | Little | |
+| Chat and Messages list | Owner, provider | Built | Yes | Not tried on two phones yet |
+| Booking requests expire | Owner, provider | Built | App and database tests | Database part live since 24 December 2026; Cron expired a real request |
 | Notifications | All | Tested live | Yes | Saved in Supabase; unread count, read status and live pop-ups checked |
 | Provider approval | Admin | Tested live | Yes | Admin is notified, provider is told the result |
 | User blocking | Admin | Fixed | Yes | Enforced by the database |

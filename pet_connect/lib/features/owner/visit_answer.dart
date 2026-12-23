@@ -38,7 +38,7 @@ class VisitAnswer extends ConsumerWidget {
               0 => 'You said you are coming. See you at ${b.time}.',
               _ => 'You said $late minutes late. Please arrive by ${Fmt.hm(b.lateLimit)}.',
             },
-            style: const TextStyle(fontWeight: FontWeight.w600),
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: Space.sm),
           Row(
@@ -118,7 +118,7 @@ class _LateSheetState extends ConsumerState<_LateSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+                    Text(title, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 2),
                     Text(body, style: const TextStyle(height: 1.35)),
                   ],
@@ -149,7 +149,7 @@ class _LateSheetState extends ConsumerState<_LateSheet> {
                       selected: _minutes == m,
                       semanticLabel: '$m minutes late',
                       onTap: () => setState(() => _minutes = m),
-                      child: Text('$m min late', maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      child: Text('$m min late', maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700)),
                     ),
                   ),
                 ],

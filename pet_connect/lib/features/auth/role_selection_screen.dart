@@ -151,7 +151,7 @@ class _RoleCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                        Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                         Text(subtitle, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
                       ],
                     ),

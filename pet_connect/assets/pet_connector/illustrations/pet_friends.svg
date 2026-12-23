@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="170" viewBox="0 0 360 170">
+<g stroke="#29252A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<!-- dog -->
+<path d="M30 172c0-50 14-118 58-118s58 68 58 118z" fill="#F9BE7C"/>
+<path d="M50 66c-24-6-38 14-34 44 2 14 18 16 24 4 6-14 10-30 10-48z" fill="#D98A45"/>
+<path d="M126 66c24-6 38 14 34 44-2 14-18 16-24 4-6-14-10-30-10-48z" fill="#D98A45"/>
+<ellipse cx="88" cy="122" rx="27" ry="21" fill="#FFF6F0" stroke="none"/>
+<path d="M79 110h18c3 0 4 3 2 5l-8 7c-2 2-4 2-6 0l-8-7c-2-2-1-5 2-5z" fill="#29252A"/>
+<path d="M80 131q8 20 16 0z" fill="#F28B8B"/>
+<path d="M70 126q9 10 18 0q9 10 18 0" fill="none"/>
+<!-- cat -->
+<path d="M140 80l6-42 28 20q12-3 24 0l28-20 6 42z" fill="#C9BFEA"/>
+<path d="M134 172c0-56 12-112 52-112s52 56 52 112z" fill="#DCD5F3"/>
+<path d="M176 66v14M186 63v18M196 66v14" stroke="#9C8AD6" stroke-width="5"/>
+<path d="M181 117h10l-5 6z" fill="#F28B8B"/>
+<path d="M172 127q7 8 14 0q7 8 14 0" fill="none"/>
+<path d="M150 116l-20-4M150 125l-20 3M222 116l20-4M222 125l20 3" stroke-width="2.4"/>
+<!-- rabbit -->
+<path d="M256 78C240 40 244 6 258 6s22 34 18 70z" fill="#FFFFFF"/>
+<path d="M298 78c16-38 12-72-2-72s-22 34-18 70z" fill="#FFFFFF"/>
+<path d="M259 62c-6-20-6-38 0-40 7 4 9 22 7 40zM295 62c6-20 6-38 0-40-7 4-9 22-7 40z" fill="#F9CFC4" stroke="none"/>
+<path d="M229 172c0-54 12-104 48-104s48 50 48 104z" fill="#FFFFFF"/>
+<path d="M272 118h10l-5 6z" fill="#F28B8B"/>
+<path d="M264 128q6 7 13 0q7 7 13 0" fill="none"/>
+</g>
+<g fill="#29252A"><circle cx="67" cy="100" r="5.5"/><circle cx="109" cy="100" r="5.5"/><circle cx="163" cy="105" r="5.5"/><circle cx="209" cy="105" r="5.5"/><circle cx="256" cy="107" r="5"/><circle cx="298" cy="107" r="5"/></g>
+<g fill="#FFFFFF"><circle cx="69" cy="98" r="1.8"/><circle cx="111" cy="98" r="1.8"/><circle cx="165" cy="103" r="1.8"/><circle cx="211" cy="103" r="1.8"/><circle cx="258" cy="105" r="1.6"/><circle cx="300" cy="105" r="1.6"/></g>
+<g fill="#F28B8B" opacity=".45"><circle cx="54" cy="115" r="7"/><circle cx="122" cy="115" r="7"/><circle cx="154" cy="119" r="6"/><circle cx="218" cy="119" r="6"/><circle cx="247" cy="120" r="6"/><circle cx="307" cy="120" r="6"/></g>
+</svg>

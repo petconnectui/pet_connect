@@ -1,8 +1,9 @@
 /// pending -> accepted -> checkedIn -> completed
 ///         -> declined            (provider says no)
 ///         -> missed              (15 minutes after the start, set by the provider)
+/// pending -> expired             (no answer before the start, set by the database)
 /// any state before check-in -> cancelled
-enum BookingStatus { pending, accepted, declined, checkedIn, completed, cancelled, missed }
+enum BookingStatus { pending, accepted, declined, checkedIn, completed, cancelled, missed, expired }
 
 extension BookingStatusX on BookingStatus {
   /// Value stored in the database.
@@ -20,6 +21,7 @@ extension BookingStatusX on BookingStatus {
         BookingStatus.completed => 'Completed',
         BookingStatus.cancelled => 'Cancelled',
         BookingStatus.missed => 'Missed',
+        BookingStatus.expired => 'Expired',
       };
 
   static BookingStatus parse(String? value) => switch (value) {

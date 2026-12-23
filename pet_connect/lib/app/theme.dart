@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 import 'colors.dart';
 
 /// PetConnect design system: one Material 3 theme built from the tokens in
-/// colors.dart. Inter is bundled in assets/fonts (see pubspec.yaml).
+/// colors.dart. The fonts are in assets/fonts (see pubspec.yaml).
 class AppTheme {
   AppTheme._();
 
-  static const font = 'Inter';
+  static const font = 'Nunito';
+
+  /// Titles, buttons and the logo name.
+  static const titleFont = 'Fredoka';
 
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
@@ -29,22 +32,32 @@ class AppTheme {
 
     // Type scale: tight headings, comfortable body copy.
     const text = TextTheme(
-      displaySmall: TextStyle(fontSize: 32, height: 1.15, fontWeight: FontWeight.w700, letterSpacing: -0.8),
-      headlineLarge: TextStyle(fontSize: 28, height: 1.2, fontWeight: FontWeight.w700, letterSpacing: -0.6),
-      headlineMedium: TextStyle(fontSize: 24, height: 1.25, fontWeight: FontWeight.w700, letterSpacing: -0.5),
-      headlineSmall: TextStyle(fontSize: 20, height: 1.3, fontWeight: FontWeight.w700, letterSpacing: -0.3),
-      titleLarge: TextStyle(fontSize: 18, height: 1.35, fontWeight: FontWeight.w600, letterSpacing: -0.2),
-      titleMedium: TextStyle(fontSize: 16, height: 1.4, fontWeight: FontWeight.w600, letterSpacing: -0.1),
-      titleSmall: TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600),
-      bodyLarge: TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w400, letterSpacing: 0),
-      bodyMedium: TextStyle(fontSize: 14, height: 1.5, fontWeight: FontWeight.w400, letterSpacing: 0),
+      displaySmall: TextStyle(letterSpacing: 0, fontSize: 32, height: 1.15, fontWeight: FontWeight.w600),
+      headlineLarge: TextStyle(letterSpacing: 0, fontSize: 30, height: 1.15, fontWeight: FontWeight.w600),
+      headlineMedium: TextStyle(letterSpacing: 0, fontSize: 25, height: 1.2, fontWeight: FontWeight.w600),
+      headlineSmall: TextStyle(letterSpacing: 0, fontSize: 21, height: 1.3, fontWeight: FontWeight.w600),
+      titleLarge: TextStyle(letterSpacing: 0, fontSize: 20, height: 1.3, fontWeight: FontWeight.w600),
+      titleMedium: TextStyle(letterSpacing: 0, fontSize: 18, height: 1.3, fontWeight: FontWeight.w600),
+      titleSmall: TextStyle(letterSpacing: 0, fontSize: 14, height: 1.4, fontWeight: FontWeight.w600),
+      bodyLarge: TextStyle(letterSpacing: 0, fontSize: 16, height: 1.5, fontWeight: FontWeight.w500),
+      bodyMedium: TextStyle(letterSpacing: 0, fontSize: 14.5, height: 1.45, fontWeight: FontWeight.w500),
       bodySmall: TextStyle(
-          fontSize: 12, height: 1.45, fontWeight: FontWeight.w400, letterSpacing: 0, color: AppColors.textMuted),
-      labelLarge: TextStyle(fontSize: 15, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: 0),
-      labelMedium: TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w500, letterSpacing: 0),
-      labelSmall: TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w500, letterSpacing: 0.2),
+          letterSpacing: 0, fontSize: 12.5, height: 1.4, fontWeight: FontWeight.w500, color: AppColors.textMuted),
+      labelLarge: TextStyle(letterSpacing: 0, fontSize: 16, height: 1.2, fontWeight: FontWeight.w500),
+      labelMedium: TextStyle(letterSpacing: 0, fontSize: 13, height: 1.2, fontWeight: FontWeight.w500),
+      labelSmall: TextStyle(letterSpacing: 0, fontSize: 11, height: 1.2, fontWeight: FontWeight.w500),
     );
-    final textTheme = text.apply(fontFamily: font, bodyColor: AppColors.text, displayColor: AppColors.text);
+    final base = text.apply(fontFamily: font, bodyColor: AppColors.text, displayColor: AppColors.text);
+    TextStyle? title(TextStyle? s) => s?.copyWith(fontFamily: titleFont);
+    final textTheme = base.copyWith(
+      displaySmall: title(base.displaySmall),
+      headlineLarge: title(base.headlineLarge),
+      headlineMedium: title(base.headlineMedium),
+      headlineSmall: title(base.headlineSmall),
+      titleLarge: title(base.titleLarge),
+      titleMedium: title(base.titleMedium),
+      labelLarge: title(base.labelLarge),
+    );
 
     final controlRadius = BorderRadius.circular(Radii.md);
     final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.button));
@@ -57,7 +70,13 @@ class AppTheme {
       colorScheme: scheme,
       textTheme: textTheme,
       scaffoldBackgroundColor: AppColors.background,
-      splashFactory: InkRipple.splashFactory,
+      // No ripple: pressed things shrink instead (Press in motion.dart).
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: AppColors.text.withValues(alpha: 0.05),
+      // Pages slide in from the right and can be swiped back.
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {for (final p in TargetPlatform.values) p: const CupertinoPageTransitionsBuilder()},
+      ),
       dividerTheme: const DividerThemeData(color: AppColors.border, thickness: 1, space: 1),
       iconTheme: const IconThemeData(color: AppColors.text, size: 20),
       visualDensity: VisualDensity.standard,
@@ -142,7 +161,7 @@ class AppTheme {
         indicatorShape: const StadiumBorder(),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => textTheme.labelSmall?.copyWith(
-            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
+            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
             color: s.contains(WidgetState.selected) ? AppColors.primaryText : AppColors.textMuted,
           ),
         ),
@@ -159,7 +178,7 @@ class AppTheme {
         selectedIconTheme: const IconThemeData(color: AppColors.primaryText, size: 22),
         unselectedIconTheme: const IconThemeData(color: AppColors.textMuted, size: 22),
         selectedLabelTextStyle:
-            textTheme.labelMedium?.copyWith(color: AppColors.primaryText, fontWeight: FontWeight.w600),
+            textTheme.labelMedium?.copyWith(color: AppColors.primaryText, fontWeight: FontWeight.w700),
         unselectedLabelTextStyle: textTheme.labelMedium?.copyWith(color: AppColors.textMuted),
       ),
       cardTheme: CardThemeData(

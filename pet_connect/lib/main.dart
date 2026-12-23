@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/router.dart';
 import 'app/theme.dart';
 import 'config/supabase_config.dart';
+import 'core/widgets/motion.dart';
 import 'core/widgets/notification_popups.dart';
 import 'core/widgets/reminder_sync.dart';
 import 'services/portal_gate.dart';
@@ -34,6 +35,7 @@ class PetConnectApp extends ConsumerWidget {
       title: 'PetConnect',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      scrollBehavior: const AppScrollBehavior(),
       routerConfig: router,
       builder: (context, child) => ReminderSync(child: NotificationPopups(child: child ?? const SizedBox.shrink())),
     );

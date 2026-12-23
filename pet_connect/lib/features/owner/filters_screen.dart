@@ -68,7 +68,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(_f.petType == null ? 'Specialists only' : '${_f.petType!.single} specialists only',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
             value: _f.specialistsOnly,
             onChanged: (v) => setState(() => _f = _f.copyWith(specialistsOnly: v)),
           ),
@@ -138,7 +138,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
             padding: EdgeInsets.zero,
             child: SwitchListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.xs),
-              title: const Text('Taking bookings', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+              title: const Text('Taking bookings', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               subtitle: const Text('Hide providers who have paused bookings'),
               value: _f.availableToday,
               onChanged: (v) => setState(() => _f = _f.copyWith(availableToday: v)),
@@ -202,7 +202,7 @@ class _TypeCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    color: selected ? AppColors.onPrimary : AppColors.text, fontSize: 15, fontWeight: FontWeight.w600)),
+                    color: selected ? AppColors.onPrimary : AppColors.text, fontSize: 15, fontWeight: FontWeight.w700)),
           ),
         ],
       ),

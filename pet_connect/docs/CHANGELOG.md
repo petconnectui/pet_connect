@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.2.0
+
+### Booking requests expire (`supabase/migrations/011_booking_expiry.sql`, live since 24 December 2026)
+- A request the provider does not answer before its start time becomes "Expired". Supabase Cron checks every minute,
+  so this also works while the app is closed
+- The owner and the provider are both notified, and each has an Expired tab
+- A request can no longer be accepted after its start time
+
+### Playful look
+- Rounder cards, buttons and fields, a paw on main buttons, and a colour for each kind of pet
+- New fonts: Fredoka for titles and buttons, Nunito for text
+- Smooth motion: buttons and cards spring when pressed, pages slide and can be swiped back, lists bounce softly, with a light vibration on taps
+- Our own drawings: a dog, cat and rabbit, and small doodles on home, login, dashboard and status screens
+
+### Also new
+- Messages for pet owners, opened from the home page, with live conversations
+- "Book service" goes straight to date and time; the service is chosen once. Booking now has 2 steps
+
+### Removed
+- The pet types banner on the provider dashboard, the "Looking for more care?" banner under My bookings, and the
+  sign-up line on the Service Provider login tab. Businesses register from Profile, "Register my business"
+
 ## 1.1.0
 
 ### On time, late and missed visits (`supabase/migrations/008_late_and_missed_visits.sql`, live since 23 December 2026)

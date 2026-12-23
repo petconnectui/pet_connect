@@ -38,7 +38,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
   List<_Customer> _group(List<Booking> bookings) {
     final map = <String, _Customer>{};
     for (final b in bookings) {
-      if (b.status == BookingStatus.cancelled || b.status == BookingStatus.declined) continue;
+      if (const {BookingStatus.cancelled, BookingStatus.declined, BookingStatus.expired}.contains(b.status)) continue;
       final c = map.putIfAbsent(b.ownerId, () => _Customer(b.ownerId, b.ownerName));
       c.pets.add(b.petName);
       if (b.status == BookingStatus.completed) {
@@ -148,7 +148,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                                             style: const TextStyle(fontSize: 13)),
                                       ),
                                       Text('${Fmt.tk(c.spent)} spent',
-                                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                                          style: const TextStyle(fontWeight: FontWeight.w700)),
                                     ],
                                   ),
                                 ],

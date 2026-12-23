@@ -53,6 +53,8 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
         error = 'Accept this booking first.';
       } else if (b.status == BookingStatus.cancelled || b.status == BookingStatus.declined) {
         error = 'This booking was ${b.status.label.toLowerCase()}.';
+      } else if (b.status == BookingStatus.expired) {
+        error = 'This request expired because it was not answered in time.';
       } else if (b.status == BookingStatus.missed) {
         error = 'This visit was marked as missed. You can correct it in Bookings, under Closed.';
       } else if (!b.isToday && b.status == BookingStatus.accepted) {
@@ -199,7 +201,7 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text('${b.time}  ·  ${Fmt.tk(b.price)}  ·  Pay at salon',
-                      style: const TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.w600)),
+                      style: const TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.w700)),
                   if (b.note.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Text('Note: ${b.note}'),

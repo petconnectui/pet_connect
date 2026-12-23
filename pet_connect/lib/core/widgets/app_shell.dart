@@ -4,6 +4,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import 'app_logo.dart';
+import 'motion.dart';
 import 'responsive.dart';
 
 class NavItem {
@@ -25,7 +26,10 @@ class AppShell extends StatelessWidget {
   /// Shown under the logo in the sidebar ("Pet owner", "Provider", "Admin").
   final String area;
 
-  void _go(int i) => shell.goBranch(i, initialLocation: i == shell.currentIndex);
+  void _go(int i) {
+    tapFeedback();
+    shell.goBranch(i, initialLocation: i == shell.currentIndex);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,15 +38,23 @@ class AppShell extends StatelessWidget {
     if (width < Breakpoints.tablet) {
       return Scaffold(
         body: shell,
-        bottomNavigationBar: DecoratedBox(
-          decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
+        bottomNavigationBar: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.lg)),
+            boxShadow: AppColors.floatingShadow,
+          ),
           child: NavigationBar(
             selectedIndex: shell.currentIndex,
             onDestinationSelected: _go,
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             destinations: [
               for (final item in items)
-                NavigationDestination(icon: Icon(item.icon), selectedIcon: Icon(item.selectedIcon), label: item.label),
+                NavigationDestination(
+                    icon: Icon(item.icon),
+                    selectedIcon: Pop(from: 0.6, child: Icon(item.selectedIcon)),
+                    label: item.label),
             ],
           ),
         ),
@@ -152,7 +164,7 @@ class _SideItem extends StatelessWidget {
                   item.label,
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     color: selected ? AppColors.text : AppColors.textMuted,
                   ),
                 ),

@@ -78,15 +78,16 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
     final draft = ref.watch(bookingDraftProvider);
     final notifier = ref.read(bookingDraftProvider.notifier);
     final provider = draft.provider;
+    final service = draft.service;
     final visitor = !ref.watch(signedInProvider);
     final pets = ref.watch(myPetsProvider).valueOrNull ?? const <Pet>[];
     final pet = draft.pet ?? pets.firstOrNull;
     final day = draft.date ?? _days.first;
 
-    if (provider == null) {
+    if (provider == null || service == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Book service')),
-        body: const EmptyState(icon: PhosphorIconsRegular.warningCircle, title: 'Choose a provider first'),
+        body: const EmptyState(icon: PhosphorIconsRegular.warningCircle, title: 'Choose a service first'),
       );
     }
 
@@ -113,13 +114,13 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(draft.service!.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(service.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                     Text('${Fmt.shortDate(day)} at ${draft.time}',
                         style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
                   ],
                 ),
               ),
-              Text(Fmt.tk(draft.service!.price), style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(Fmt.tk(service.price), style: const TextStyle(fontWeight: FontWeight.w700)),
             ],
           ),
         ),
@@ -135,7 +136,26 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          StepProgress(step: 2, of: 3, label: visitor ? 'Date and time' : 'Date, time and pet'),
+          StepProgress(step: 1, of: 2, label: visitor ? 'Date and time' : 'Date, time and pet'),
+          const SizedBox(height: Space.lg),
+          AppCard(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(service.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      Text('${provider.businessName} · ${Fmt.duration(service.durationMin)}',
+                          style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Space.md),
+                Text(Fmt.tk(service.price), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(top: 20, bottom: 10),
             child: Row(
@@ -211,7 +231,7 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(p.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                            Text(p.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                             if (p.subtitle.isNotEmpty)
                               Text(p.subtitle, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
                           ],
@@ -234,7 +254,7 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
                   const Icon(PhosphorIconsRegular.plus, color: AppColors.primaryText),
                   const SizedBox(width: 8),
                   Text(pets.isEmpty ? 'Add a pet' : 'Add another pet',
-                      style: const TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.w600)),
+                      style: const TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.w700)),
                 ],
               ),
             ),
@@ -254,7 +274,7 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
           child: PrimaryButton(
             label: visitor ? 'Continue' : 'Review booking',
             onPressed: visitor
-                ? (draft.service != null && draft.time != null ? askForAccount : null)
+                ? (draft.time != null ? askForAccount : null)
                 : draft.copyWith(date: day, pet: pet).readyForReview
                     ? () {
                         notifier.state = draft.copyWith(date: day, pet: pet, note: _note.text.trim());
@@ -288,7 +308,7 @@ class _TimeChip extends StatelessWidget {
         maxLines: 1,
         style: TextStyle(
           fontSize: 14,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           color: disabled ? AppColors.textSubtle : AppColors.text,
           decoration: disabled ? TextDecoration.lineThrough : null,
         ),

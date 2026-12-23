@@ -89,10 +89,10 @@ class Space {
 /// Corner radius scale.
 class Radii {
   Radii._();
-  static const sm = 10.0; // small controls, tags
-  static const md = 14.0; // inputs, tiles
-  static const button = 16.0;
-  static const lg = 20.0; // cards
-  static const xl = 28.0; // sheets, dialogs, large media
+  static const sm = 12.0; // small controls, tags
+  static const md = 18.0; // inputs, tiles
+  static const button = 26.0; // buttons and search: fully round
+  static const lg = 24.0; // cards
+  static const xl = 32.0; // sheets, dialogs, large media
   static const pill = 999.0; // filters, status
 }

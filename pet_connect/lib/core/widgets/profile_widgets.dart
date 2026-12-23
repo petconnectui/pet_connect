@@ -15,38 +15,6 @@ import 'common.dart';
 import 'initial_avatar.dart';
 import 'primary_button.dart';
 
-/// Settings-style row: icon, label, optional trailing widget.
-class SettingsTile extends StatelessWidget {
-  const SettingsTile({super.key, required this.icon, required this.label, this.onTap, this.trailing, this.color});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-  final Widget? trailing;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: AppCard(
-        onTap: onTap,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(
-          children: [
-            Icon(icon, color: color ?? AppColors.primaryText, size: 22),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(label, style: TextStyle(fontWeight: FontWeight.w600, color: color ?? AppColors.text)),
-            ),
-            trailing ?? const Icon(PhosphorIconsRegular.caretRight, color: AppColors.textMuted),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// One card holding several [SettingsRow]s, split by hairlines.
 class SettingsGroup extends StatelessWidget {
   const SettingsGroup({super.key, required this.children});

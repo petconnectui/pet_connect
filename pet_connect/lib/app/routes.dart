@@ -23,13 +23,13 @@ class Routes {
 
   /// The map, starting on one provider.
   static String mapOf(String providerId) => '$nearbyMap?provider=$providerId';
-  static String chooseService(String providerId) => '/owner/book/$providerId/service';
   static String bookService(String providerId) => '/owner/book/$providerId/schedule';
   static const confirmBooking = '/owner/book/confirm';
   static const bookingSuccess = '/owner/book/success';
   static const myPets = '/owner/pets';
   static const ownerSearch = '/owner/search';
   static const visitRecord = '/owner/record';
+  static const ownerMessages = '/owner/messages';
 
   // Provider app - tabs
   static const providerDashboard = '/provider/dashboard';

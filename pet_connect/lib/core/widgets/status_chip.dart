@@ -25,6 +25,8 @@ class StatusChip extends StatelessWidget {
         BookingStatus.completed =>
           StatusChip.success(status.label),
         BookingStatus.declined || BookingStatus.cancelled || BookingStatus.missed => StatusChip.danger(status.label),
+        BookingStatus.expired =>
+          StatusChip(label: status.label, color: AppColors.textMuted, background: AppColors.surfaceMuted),
       };
 
   @override
@@ -37,7 +39,7 @@ class StatusChip extends StatelessWidget {
         children: [
           Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
           const SizedBox(width: 6),
-          Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color, height: 1.2)),
+          Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color, height: 1.2)),
         ],
       ),
     );

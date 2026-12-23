@@ -52,7 +52,7 @@ class ProviderCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   const Text('From', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                  Text(Fmt.tk(p.startingPrice), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  Text(Fmt.tk(p.startingPrice), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                 ],
               ),
             const SizedBox(width: Space.xs),
@@ -105,7 +105,7 @@ class ProviderCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         p.startingPrice > 0 ? 'From ${Fmt.tk(p.startingPrice)}' : '',
-                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                       ),
                     ),
                     _SmallButton(label: actionLabel, onTap: onView),
@@ -154,7 +154,7 @@ class _Details extends StatelessWidget {
               child: Text(p.businessName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
             ),
             if (p.isVerified) ...[
               const SizedBox(width: 4),
@@ -202,7 +202,7 @@ class _SmallButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 40),
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          textStyle: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+          textStyle: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
           shape: const StadiumBorder(),
         ),
         child: Text(label),

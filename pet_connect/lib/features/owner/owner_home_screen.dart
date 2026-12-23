@@ -10,6 +10,8 @@ import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/app_photos.dart';
 import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/doodles.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/notification_bell.dart';
 import '../../core/widgets/pet_type_widgets.dart';
 import '../../core/widgets/playful.dart';
@@ -59,13 +61,14 @@ class OwnerHomeScreen extends ConsumerWidget {
                   photoUrl: user.photoUrl,
                   subtitle: me != null ? 'Showing care near you' : 'How can we help your pet today?',
                 ),
-              const SizedBox(height: Space.lg),
+              // The pets sit on the top edge of the search box.
+              SizedBox(height: visitor ? 0 : Space.lg),
               const _SearchBox(),
               if (!visitor) const SizedBox(height: Space.lg),
               if (visitor)
                 const SizedBox.shrink()
               else if (next != null)
-                _NextVisitCard(booking: next, total: upcoming.length)
+                PopIn(delay: 1, child: _NextVisitCard(booking: next, total: upcoming.length))
               else
                 _PromoCard(
                   title: upcoming.isEmpty
@@ -78,12 +81,14 @@ class OwnerHomeScreen extends ConsumerWidget {
                   onTap: () => context.go(upcoming.isEmpty ? Routes.ownerExplore : Routes.ownerBookings),
                 ),
               SectionHeader(title: visitor ? 'Choose your pet' : 'Care by pet'),
-              PetTypeRow(
-                onTap: (type) {
-                  ref.read(providerFilterProvider.notifier).state = ProviderFilter(petType: type);
-                  context.go(Routes.ownerExplore);
-                },
-              ),
+              PopIn(
+                  delay: 2,
+                  child: PetTypeRow(
+                    onTap: (type) {
+                      ref.read(providerFilterProvider.notifier).state = ProviderFilter(petType: type);
+                      context.go(Routes.ownerExplore);
+                    },
+                  )),
               const SectionHeader(title: 'Services'),
               LayoutBuilder(
                 builder: (context, box) {
@@ -93,8 +98,11 @@ class OwnerHomeScreen extends ConsumerWidget {
                     spacing: Space.md,
                     runSpacing: Space.md,
                     children: [
-                      for (final c in ProviderCategory.all)
-                        SizedBox(width: width, child: _CategoryTile(category: c, onTap: () => openCategory(c))),
+                      for (final (i, c) in ProviderCategory.all.indexed)
+                        SizedBox(
+                            width: width,
+                            child:
+                                PopIn(delay: 3 + i, child: _CategoryTile(category: c, onTap: () => openCategory(c)))),
                     ],
                   );
                 },
@@ -112,6 +120,13 @@ class OwnerHomeScreen extends ConsumerWidget {
                         label: 'Bookings',
                         detail: upcoming.isNotEmpty ? '${upcoming.length} upcoming' : 'Past and upcoming visits',
                         onTap: () => context.go(Routes.ownerBookings),
+                      ),
+                      const Divider(height: 1),
+                      _LinkRow(
+                        icon: PhosphorIconsRegular.chatCircle,
+                        label: 'Messages',
+                        detail: 'Chat with your providers',
+                        onTap: () => context.push(Routes.ownerMessages),
                       ),
                       const Divider(height: 1),
                       _LinkRow(
@@ -205,7 +220,24 @@ class _VisitorHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Space.lg),
-          Text('Care for your pet,\nclose to home', style: Theme.of(context).textTheme.headlineLarge),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text('Care for your pet,\nclose to home', style: Theme.of(context).textTheme.headlineLarge),
+              ),
+              const Pop(delay: 4, child: DoodleMark(Doodle.heart, size: 26, turn: 0.25)),
+            ],
+          ),
+          const SizedBox(height: Space.md),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Pop(delay: 6, child: DoodleMark(Doodle.star, size: 20, color: AppColors.rating, turn: -0.2)),
+              Flexible(child: PetFriends(height: 92)),
+              Pop(delay: 8, child: DoodleMark(Doodle.bone, size: 26, color: AppColors.accent, turn: -0.5)),
+            ],
+          ),
         ],
       );
 }
@@ -232,8 +264,21 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(firstName.isEmpty ? 'Hello' : 'Hello, $firstName',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: text.headlineSmall),
+              Row(
+                children: [
+                  Flexible(
+                    // Shrinks on narrow phones, so the name is not cut off.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(firstName.isEmpty ? 'Hello' : 'Hello, $firstName',
+                          maxLines: 1, style: text.headlineMedium),
+                    ),
+                  ),
+                  const SizedBox(width: Space.sm),
+                  const Pop(delay: 4, child: DoodleMark(Doodle.paw, turn: 0.3)),
+                ],
+              ),
               const SizedBox(height: 2),
               Text(subtitle, style: text.bodyMedium?.copyWith(color: AppColors.textMuted)),
             ],
@@ -372,7 +417,7 @@ class _CardAction extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(Radii.pill)),
         child: Text(label,
-            style: const TextStyle(color: AppColors.onPrimary, fontWeight: FontWeight.w600, fontSize: 14, height: 1.2)),
+            style: const TextStyle(color: AppColors.onPrimary, fontWeight: FontWeight.w700, fontSize: 14, height: 1.2)),
       );
 }
 
@@ -400,8 +445,10 @@ class _NextVisitCard extends StatelessWidget {
             children: [
               Row(
                 children: [
+                  const DoodleMark(Doodle.heart, size: 18, color: AppColors.accent, turn: -0.2),
+                  const SizedBox(width: Space.sm),
                   Expanded(
-                    child: Text('Next visit', style: text.labelLarge),
+                    child: Text('Next visit', style: text.titleMedium),
                   ),
                   StatusChip.booking(b.status),
                 ],
@@ -585,8 +632,8 @@ class _LinkRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       onTap: onTap,
-      leading: IconTile(icon, size: 36),
-      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+      leading: IconTile(icon, size: 42),
+      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
       subtitle: Text(detail),
       trailing: const Icon(PhosphorIconsRegular.caretRight, size: 16, color: AppColors.textSubtle),
     );
@@ -603,7 +650,8 @@ class _CategoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tint = AppColors.category(category);
-    return Material(
+    return Press(
+        child: Material(
       color: tint.bg,
       borderRadius: BorderRadius.circular(Radii.lg),
       clipBehavior: Clip.antiAlias,
@@ -622,16 +670,20 @@ class _CategoryTile extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(ProviderCategory.label(category),
-                          maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                          maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                     ),
                   ),
-                  Icon(PhosphorIconsRegular.arrowRight, size: 16, color: tint.fg),
+                  CircleAvatar(
+                    radius: 13,
+                    backgroundColor: Colors.white,
+                    child: Icon(PhosphorIconsBold.arrowRight, size: 13, color: tint.fg),
+                  ),
                 ],
               ),
             ),
           ],
         ),
       ),
-    );
+    ));
   }
 }

@@ -12,7 +12,9 @@ import '../../app/routes.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/doodles.dart';
 import '../../core/widgets/google_button.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../services/auth_service.dart';
 import '../../services/login_guard.dart';
@@ -86,7 +88,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Welcome back', style: Theme.of(context).textTheme.headlineMedium),
+                  Row(
+                    children: [
+                      Flexible(child: Text('Welcome back', style: Theme.of(context).textTheme.headlineLarge)),
+                      const SizedBox(width: Space.sm),
+                      const Pop(delay: 4, child: DoodleMark(Doodle.sparkle, size: 24)),
+                    ],
+                  ),
                   const SizedBox(height: Space.xs),
                   Text(
                     _portal == LoginPortal.owner
@@ -94,7 +102,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         : 'Log in to manage your business, services and bookings.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
                   ),
-                  const SizedBox(height: Space.xl),
+                  const SizedBox(height: Space.md),
+                  const Center(child: PetFriends(height: 80)),
                   _RoleToggle(portal: _portal, onChanged: (p) => setState(() => _portal = p)),
                   const SizedBox(height: Space.xl),
                   if (_finishingGoogle)
@@ -228,7 +237,6 @@ class _PortalLoginFormState extends ConsumerState<_PortalLoginForm> {
 
   @override
   Widget build(BuildContext context) {
-    final label = widget.portal.label;
     return ExcludeFocus(
       excluding: !widget.active,
       child: Form(
@@ -279,7 +287,7 @@ class _PortalLoginFormState extends ConsumerState<_PortalLoginForm> {
                     Expanded(
                       child: Text(
                         'Too many wrong passwords. Try again in ${LoginGuard.format(_locked!)}.',
-                        style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600, fontSize: 13),
+                        style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700, fontSize: 13),
                       ),
                     ),
                   ],
@@ -306,21 +314,22 @@ class _PortalLoginFormState extends ConsumerState<_PortalLoginForm> {
             ),
             const SizedBox(height: 18),
             GoogleSignInButton(portal: widget.portal),
-            const SizedBox(height: 20),
-            Center(
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(_isOwner ? "Don't have an account?" : 'New service provider?',
-                      style: const TextStyle(color: AppColors.textMuted)),
-                  TextButton(
-                    onPressed: () => context.push(Routes.register, extra: widget.portal),
-                    child: Text(_isOwner ? 'Create account' : 'Create a $label account'),
-                  ),
-                ],
+            if (_isOwner) ...[
+              const SizedBox(height: 20),
+              Center(
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    const Text("Don't have an account?", style: TextStyle(color: AppColors.textMuted)),
+                    TextButton(
+                      onPressed: () => context.push(Routes.register, extra: widget.portal),
+                      child: const Text('Create account'),
+                    ),
+                  ],
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
@@ -344,24 +353,21 @@ class _RoleToggle extends StatelessWidget {
           selected: selected,
           label: '${p.label} login',
           child: GestureDetector(
-            onTap: () => onChanged(p),
+            onTap: () {
+              tapFeedback();
+              onChanged(p);
+            },
             behavior: HitTestBehavior.opaque,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
+            child: Container(
               height: 40,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: selected ? AppColors.surface : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: selected ? AppColors.border : Colors.transparent),
-              ),
               padding: const EdgeInsets.symmetric(horizontal: Space.sm),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   p.label,
                   style: TextStyle(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     fontSize: 13,
                     color: selected ? AppColors.text : AppColors.textMuted,
                   ),
@@ -377,9 +383,32 @@ class _RoleToggle extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(22),
       ),
-      child: Row(children: [tab(LoginPortal.owner), tab(LoginPortal.provider)]),
+      child: Stack(
+        children: [
+          // The white part slides to the chosen side.
+          Positioned.fill(
+            child: AnimatedAlign(
+              duration: const Duration(milliseconds: 320),
+              curve: Curves.easeOutBack,
+              alignment: portal == LoginPortal.owner ? Alignment.centerLeft : Alignment.centerRight,
+              child: FractionallySizedBox(
+                widthFactor: 0.5,
+                heightFactor: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(Radii.md),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Row(children: [tab(LoginPortal.owner), tab(LoginPortal.provider)]),
+        ],
+      ),
     );
   }
 }

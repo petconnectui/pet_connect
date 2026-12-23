@@ -12,6 +12,7 @@ const VISITORS = 'migrations/007_visitor_home_and_pet_types.sql';
 const LATE = 'migrations/008_late_and_missed_visits.sql';
 const EXPENSES = 'migrations/009_expenses_and_account_deletion.sql';
 const DESCRIPTIONS = 'migrations/010_service_descriptions.sql';
+const EXPIRY = 'migrations/011_booking_expiry.sql';
 
 // The small part of Supabase that the SQL files rely on.
 const SUPABASE = `
@@ -27,7 +28,12 @@ const SUPABASE = `
     $$ select (string_to_array(n, '/'))[1:array_length(string_to_array(n, '/'), 1) - 1] $$;
   grant usage on schema auth, storage to anon, authenticated;
   grant insert, select, update on storage.objects to authenticated;
-  create publication supabase_realtime;`;
+  create publication supabase_realtime;
+  -- Stands in for Supabase Cron: remembers the jobs, does not run them.
+  create schema cron;
+  create table cron.job (jobname text primary key, schedule text, command text, active boolean default true);
+  create function cron.schedule(n text, s text, c text) returns int language sql as
+    $$ insert into cron.job values (n, s, c) on conflict (jobname) do update set schedule = s, command = c; select 1 $$;`;
 
 const USERS = {
   anna: ['a0000000-0000-0000-0000-000000000001', 'owner'],
@@ -86,7 +92,7 @@ async function setup({ rules = true } = {}) {
   if (rules) {
     await db.exec(sql(RULES));
     await db.exec(sql(NOTIFICATIONS));
-    for (const f of [VISITORS, LATE, EXPENSES, DESCRIPTIONS]) await db.exec(sql(f));
+    for (const f of [VISITORS, LATE, EXPENSES, DESCRIPTIONS, EXPIRY]) await db.exec(sql(f));
   }
   const shop = async (u) => (await as(u, `insert into providers (business_name, user_id) values ('${u} shop', auth.uid()) returning id`))[0].id;
   const pet = async (u) => (await as(u, `insert into pets (name, notes) values ('Milo', 'private note') returning id`))[0].id;
@@ -443,6 +449,81 @@ describe('late and missed visits', () => {
     await answer('anna', b.id, 10);
     const [moved] = await as('anna', `update bookings set date = current_date + 6, status = 'pending' where id = '${b.id}' returning *`);
     assert.deepEqual([moved.late_minutes, moved.owner_confirmed_at], [null, null]);
+  });
+});
+
+describe('booking expiry', () => {
+  /** Moves a booking so that it starts [minutes] from now, in Bangladesh time. */
+  const startsIn = (id, minutes) => db.exec(`
+    update bookings set
+      date = ((now() at time zone 'Asia/Dhaka') + interval '${minutes} minutes')::date,
+      time = to_char((now() at time zone 'Asia/Dhaka') + interval '${minutes} minutes', 'HH12:MI AM')
+    where id = '${id}'`);
+  const runCron = async () => {
+    const { command } = await one(`select command from cron.job where jobname = 'expire-bookings'`);
+    return (await one(command)).expire_bookings;
+  };
+  const status = async (id) => (await one(`select status from bookings where id = '${id}'`)).status;
+  const notes = (user, title) => as(user, `select body, link from notifications where title = '${title}'`);
+
+  it('an unanswered request expires at its start time and both sides hear about it once', async () => {
+    const b = await book('anna');
+    await startsIn(b.id, 5);
+    assert.equal(await runCron(), 0);
+    assert.equal(await status(b.id), 'pending');
+    await startsIn(b.id, -1);
+    assert.equal(await runCron(), 1);
+    assert.equal(await runCron(), 0);
+    assert.equal(await status(b.id), 'expired');
+    const [owner, ...moreOwner] = await notes('anna', 'Booking expired');
+    const [provider, ...moreProvider] = await notes('paws', 'Booking request expired');
+    assert.deepEqual([moreOwner, moreProvider], [[], []]);
+    assert.match(owner.body, /^paws shop did not answer in time for Bath on /);
+    assert.match(provider.body, /^You did not answer anna in time for Bath on /);
+    assert.deepEqual([owner.link, provider.link], ['/owner/bookings', '/provider/bookings']);
+  });
+
+  it('answered bookings never expire', async () => {
+    for (const [i, s] of ['accepted', 'declined', 'checked_in', 'completed', 'cancelled', 'missed'].entries()) {
+      const b = await book('anna', { day: 3 + i });
+      await startsIn(b.id, -60 - i);
+      await db.exec(`update bookings set status = '${s}' where id = '${b.id}'`);
+    }
+    assert.equal(await runCron(), 0);
+  });
+
+  it('a request cannot be accepted after its start time, and an expired one stays expired', async () => {
+    const b = await book('anna');
+    await startsIn(b.id, -1);
+    await refused(setStatus('paws', b.id, 'accepted'), /has expired/);
+    await runCron();
+    await refused(setStatus('paws', b.id, 'accepted'), /cannot be changed to accepted/);
+    await refused(setStatus('anna', b.id, 'cancelled'), /no longer be changed/);
+    await refused(as('anna', `update bookings set date = current_date + 4, status = 'pending' where id = '${b.id}'`), /no longer be changed/);
+  });
+
+  it('nobody can expire a booking from the app', async () => {
+    const b = await book('anna');
+    await refused(setStatus('paws', b.id, 'expired'), /cannot be changed to expired/);
+    await refused(setStatus('anna', b.id, 'expired'), /only cancel or reschedule/);
+    for (const user of ['anna', 'paws', null]) await refused(as(user, 'select expire_bookings()'), /permission denied/);
+  });
+
+  it('an unreadable time does not stop the others', async () => {
+    const odd = await book('anna');
+    const late = await book('ben', { day: 4 });
+    await startsIn(late.id, -1);
+    await db.exec(`alter table bookings disable trigger user;
+                   update bookings set time = 'soon' where id = '${odd.id}';
+                   alter table bookings enable trigger user;`);
+    assert.equal(await runCron(), 1);
+    assert.deepEqual([await status(odd.id), await status(late.id)], ['pending', 'expired']);
+  });
+
+  it('the migration can run twice and keeps one job of each kind', async () => {
+    const rows = (await db.exec(sql(EXPIRY))).at(-1).rows;
+    assert.deepEqual(rows.map((x) => x.result), ['OK', 'OK', 'OK', 'OK']);
+    assert.equal((await one('select count(*)::int n from cron.job')).n, 2);
   });
 });
 

@@ -38,7 +38,8 @@ class _ProviderOwnProfileScreenState extends ConsumerState<ProviderOwnProfileScr
           final completed = bookings.where((b) => b.status == BookingStatus.completed).length;
           final answered =
               bookings.where((b) => b.status != BookingStatus.pending && b.status != BookingStatus.cancelled);
-          final accepted = answered.where((b) => b.status != BookingStatus.declined).length;
+          final accepted =
+              answered.where((b) => b.status != BookingStatus.declined && b.status != BookingStatus.expired).length;
           final response = answered.isEmpty ? '–' : '${(accepted * 100 / answered.length).round()}%';
 
           return ListView(

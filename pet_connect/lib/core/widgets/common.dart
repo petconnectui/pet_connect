@@ -5,6 +5,8 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
 import '../../services/auth_service.dart';
+import 'doodles.dart';
+import 'motion.dart';
 import 'playful.dart';
 
 /// Shows loading / error / data for a Riverpod AsyncValue.
@@ -26,22 +28,12 @@ class AsyncView<T> extends StatelessWidget {
         loading: () => loading ?? const LoadingView(),
         error: (e, _) => EmptyState(
           icon: PhosphorIconsRegular.cloudSlash,
-          illustration: AppArt.error,
+          illustration: PetFriends.asset,
           title: 'Could not load',
           message: authErrorMessage(e),
           action: onRetry == null ? null : OutlinedButton(onPressed: onRetry, child: const Text('Try again')),
         ),
       );
-}
-
-/// Illustrations for empty and status screens.
-class AppArt {
-  AppArt._();
-  static const _dir = 'assets/pet_connector/illustrations';
-  static const noBookings = '$_dir/empty_states/no_bookings.svg';
-  static const noMessages = '$_dir/empty_states/no_messages.svg';
-  static const error = '$_dir/status/error_state.svg';
-  static const bookingSuccess = '$_dir/status/booking_success.svg';
 }
 
 /// Empty lists, errors and "nothing here yet" states.
@@ -53,7 +45,7 @@ class EmptyState extends StatelessWidget {
   final String? message;
   final Widget? action;
 
-  /// One of [AppArt]; without it the [icon] is shown.
+  /// A drawing such as [PetFriends.asset]; without it the [icon] is shown.
   final String? illustration;
 
   @override
@@ -67,6 +59,16 @@ class EmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 64,
+                children: [
+                  Pop(delay: 1, child: DoodleMark(Doodle.heart, size: 18, turn: -0.3)),
+                  Pop(delay: 3, child: DoodleMark(Doodle.star, size: 18, color: AppColors.rating)),
+                  Pop(delay: 5, child: DoodleMark(Doodle.squiggle, color: AppColors.accent)),
+                ],
+              ),
+              const SizedBox(height: Space.xs),
               AppAsset(
                 'empty.png',
                 height: 120,
@@ -139,25 +141,28 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filled = color != null && color != AppColors.surface;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.lg),
-        boxShadow: filled ? null : AppColors.softShadow,
-      ),
-      child: Material(
-        color: color ?? AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.lg),
-          side: BorderSide(color: borderColor ?? AppColors.border),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          hoverColor: AppColors.surfaceMuted.withValues(alpha: 0.6),
-          child: Padding(padding: padding, child: child),
-        ),
-      ),
-    );
+    return Press(
+        enabled: onTap != null,
+        scale: 0.975,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Radii.lg),
+            boxShadow: filled ? null : AppColors.softShadow,
+          ),
+          child: Material(
+            color: color ?? AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Radii.lg),
+              side: BorderSide(color: borderColor ?? AppColors.border),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              hoverColor: AppColors.surfaceMuted.withValues(alpha: 0.6),
+              child: Padding(padding: padding, child: child),
+            ),
+          ),
+        ));
   }
 }
 
@@ -215,36 +220,41 @@ class PillChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.text : AppColors.surface,
-      shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.text : AppColors.borderStrong)),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 15, color: selected ? Colors.white : AppColors.text),
-                const SizedBox(width: 6),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: selected ? Colors.white : AppColors.text,
+    return Press(
+        scale: 0.93,
+        child: Material(
+          color: selected ? AppColors.text : AppColors.surface,
+          shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.text : AppColors.borderStrong)),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: () {
+              tapFeedback();
+              onTap();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 15, color: selected ? Colors.white : AppColors.text),
+                    const SizedBox(width: 6),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: selected ? Colors.white : AppColors.text,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
-    );
+        ));
   }
 }
 
@@ -484,20 +494,6 @@ class LoadingView extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Small uppercase label above groups of content ("ACCOUNT", "TODAY").
-class Eyebrow extends StatelessWidget {
-  const Eyebrow(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-        text.toUpperCase(),
-        style:
-            const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.8, color: AppColors.textSubtle),
-      );
 }
 
 /// Square icon tile used at the top of single-purpose screens

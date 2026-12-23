@@ -10,6 +10,7 @@ import '../../core/utils/device_prefs.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/expandable_text.dart';
 import '../../core/widgets/location_widgets.dart';
 import '../../core/widgets/playful.dart';
@@ -52,7 +53,7 @@ class _ProviderProfileScreenState extends ConsumerState<ProviderProfileScreen> {
       service: service,
       pet: draft.pet,
     );
-    context.push(Routes.chooseService(p.id));
+    context.push(Routes.bookService(p.id));
   }
 
   @override
@@ -107,9 +108,15 @@ class _ProviderProfileScreenState extends ConsumerState<ProviderProfileScreen> {
                         actions: [
                           IconButton(
                             tooltip: favourite ? 'Remove favourite' : 'Favourite',
-                            onPressed: () => ref.read(favouritesProvider.notifier).toggle(id),
-                            icon: Icon(favourite ? PhosphorIconsFill.heart : PhosphorIconsRegular.heart,
-                                color: favourite ? AppColors.danger : AppColors.text),
+                            onPressed: () {
+                              tapFeedback();
+                              ref.read(favouritesProvider.notifier).toggle(id);
+                            },
+                            icon: Pop(
+                                key: ValueKey(favourite),
+                                from: 0.5,
+                                child: Icon(favourite ? PhosphorIconsFill.heart : PhosphorIconsRegular.heart,
+                                    color: favourite ? AppColors.danger : AppColors.text)),
                           ),
                           const SizedBox(width: Space.sm),
                         ],
@@ -288,7 +295,7 @@ class _CategoryChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(Radii.pill)),
       child: Text(ProviderCategory.label(category),
-          style: TextStyle(color: c.fg, fontWeight: FontWeight.w600, fontSize: 12, height: 1.2)),
+          style: TextStyle(color: c.fg, fontWeight: FontWeight.w700, fontSize: 12, height: 1.2)),
     );
   }
 }
@@ -327,7 +334,7 @@ class _LocationCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(p.address.isEmpty ? 'Address not added' : p.address,
-                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                           if (distance != null || !p.hasLocation)
                             Text(
                               p.hasLocation

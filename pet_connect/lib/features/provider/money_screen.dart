@@ -90,7 +90,8 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
     final s = MoneySummary(bookings, expenses, today, today);
     final visits = bookings
         .where((b) =>
-            Fmt.day(b.date) == today && b.status != BookingStatus.cancelled && b.status != BookingStatus.declined)
+            Fmt.day(b.date) == today &&
+            !const {BookingStatus.cancelled, BookingStatus.declined, BookingStatus.expired}.contains(b.status))
         .toList()
       ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
     return [
@@ -120,7 +121,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
                       Text(
                         b.status == BookingStatus.completed ? '+${Fmt.tk(b.price)}' : b.status.label,
                         style: TextStyle(
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           color: switch (b.status) {
                             BookingStatus.completed => AppColors.success,
                             BookingStatus.missed => AppColors.danger,
@@ -179,7 +180,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
                           Row(
                             children: [
                               Expanded(child: Text(e.key.label)),
-                              Text(Fmt.tk(e.value), style: const TextStyle(fontWeight: FontWeight.w600)),
+                              Text(Fmt.tk(e.value), style: const TextStyle(fontWeight: FontWeight.w700)),
                             ],
                           ),
                           const SizedBox(height: 5),
@@ -221,7 +222,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
           child: Text(t,
               textAlign: align,
               maxLines: 1,
-              style: TextStyle(fontSize: 13, fontWeight: bold ? FontWeight.w600 : FontWeight.w400)),
+              style: TextStyle(fontSize: 13, fontWeight: bold ? FontWeight.w700 : FontWeight.w400)),
         );
     String n(int v) => Fmt.tk(v).replaceFirst('Tk ', '');
     return [
@@ -282,7 +283,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
                       getTooltipColor: (_) => AppColors.text,
                       getTooltipItem: (group, _, rod, i) => BarTooltipItem(
                         '${i == 0 ? 'Income' : 'Expenses'}\n${Fmt.tk(rod.toY.round())}',
-                        const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                        const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
@@ -370,7 +371,7 @@ class _ProfitCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(label, style: const TextStyle(fontSize: 13)),
-              Text(Fmt.tk(amount), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+              Text(Fmt.tk(amount), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             ],
           ),
         );
@@ -444,7 +445,7 @@ class _ExpenseList extends ConsumerWidget {
                     ],
                   ),
                 ),
-                Text(Fmt.tk(e.amount), style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(Fmt.tk(e.amount), style: const TextStyle(fontWeight: FontWeight.w700)),
                 IconButton(
                   tooltip: 'Remove ${e.type.label}',
                   icon: const Icon(PhosphorIconsRegular.trash, size: 18, color: AppColors.textMuted),
@@ -555,7 +556,7 @@ class _ExpenseSheetState extends ConsumerState<_ExpenseSheet> {
                         children: [
                           Icon(_icon(t), size: 22, color: AppColors.text),
                           const SizedBox(height: 2),
-                          Text(t.label, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          Text(t.label, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700)),
                         ],
                       ),
                     ),

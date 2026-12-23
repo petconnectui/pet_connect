@@ -79,7 +79,7 @@ class ManageServicesScreen extends ConsumerWidget {
                                 if (s.description?.isEmpty ?? true)
                                   const Text('Add a description',
                                       style: TextStyle(
-                                          fontSize: 13, color: AppColors.primaryText, fontWeight: FontWeight.w600))
+                                          fontSize: 13, color: AppColors.primaryText, fontWeight: FontWeight.w700))
                                 else
                                   Text(s.description!, maxLines: 1, overflow: TextOverflow.ellipsis),
                               ],

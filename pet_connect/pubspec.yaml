@@ -1,7 +1,7 @@
 name: pet_connect
 description: Trusted pet care, all in one place.
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.6.0
@@ -50,8 +50,7 @@ flutter:
     - assets/images/
     # Flutter does not include sub-folders by itself, so each one is listed.
     - assets/pet_connector/branding/
-    - assets/pet_connector/illustrations/empty_states/
-    - assets/pet_connector/illustrations/status/
+    - assets/pet_connector/illustrations/
     - assets/pet_connector/photos/people/groomers/
     - assets/pet_connector/photos/people/owners/
     - assets/pet_connector/photos/people/veterinarians/
@@ -60,15 +59,25 @@ flutter:
     - assets/pet_connector/photos/pets/dogs/
     - assets/pet_connector/photos/services/
 
-  # Inter is bundled (no font download at runtime). Licence: assets/fonts/Inter-OFL.txt
+  # Bundled, so nothing is downloaded at runtime. Licences: Fredoka-OFL.txt and Nunito-OFL.txt
   fonts:
-    - family: Inter
+    - family: Fredoka
       fonts:
-        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Fredoka.ttf
           weight: 400
-        - asset: assets/fonts/Inter-Medium.ttf
+        - asset: assets/fonts/Fredoka.ttf
           weight: 500
-        - asset: assets/fonts/Inter-SemiBold.ttf
+        - asset: assets/fonts/Fredoka.ttf
           weight: 600
-        - asset: assets/fonts/Inter-Bold.ttf
+        - asset: assets/fonts/Fredoka.ttf
+          weight: 700
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito.ttf
+          weight: 400
+        - asset: assets/fonts/Nunito.ttf
+          weight: 500
+        - asset: assets/fonts/Nunito.ttf
+          weight: 600
+        - asset: assets/fonts/Nunito.ttf
           weight: 700

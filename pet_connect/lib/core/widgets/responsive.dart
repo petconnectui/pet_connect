@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
+import '../../app/theme.dart';
 import '../../models/provider_profile.dart';
 import 'app_logo.dart';
 import 'app_photos.dart';
@@ -101,12 +102,11 @@ class _BrandPanel extends StatelessWidget {
             const Text(
               'Trusted care for\nthe pets you love.',
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: AppTheme.titleFont,
                 color: AppColors.text,
                 fontSize: 40,
                 height: 1.12,
                 fontWeight: FontWeight.w700,
-                letterSpacing: -1.2,
               ),
             ),
             const SizedBox(height: 16),
@@ -136,7 +136,7 @@ class _BrandPanel extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(title,
-                              style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.w600, fontSize: 15)),
+                              style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.w700, fontSize: 15)),
                           const SizedBox(height: 2),
                           Text(body,
                               style: TextStyle(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../app/colors.dart';
+import '../../app/theme.dart';
 import 'playful.dart';
 
 /// PetConnect mark: the paw mark inside a soft rounded square.
@@ -44,16 +45,18 @@ class AppLogo extends StatelessWidget {
       children: [
         tile,
         SizedBox(width: size * 0.28),
-        Text(
+        Flexible(
+            child: Text(
           'PetConnect',
+          maxLines: 1,
+          softWrap: false,
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: AppTheme.titleFont,
             fontSize: nameSize,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.4,
             color: light ? Colors.white : AppColors.text,
           ),
-        ),
+        )),
       ],
     );
   }

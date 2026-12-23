@@ -7,6 +7,8 @@ import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/doodles.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/status_chip.dart';
 import '../../models/booking.dart';
@@ -34,7 +36,8 @@ class BookingSuccessScreen extends ConsumerWidget {
 
     final status = booking?.status ?? BookingStatus.pending;
     final accepted = status == BookingStatus.accepted;
-    final closed = status == BookingStatus.declined || status == BookingStatus.cancelled;
+    final closed =
+        status == BookingStatus.declined || status == BookingStatus.cancelled || status == BookingStatus.expired;
     final text = Theme.of(context).textTheme;
     final provider = draft.provider?.businessName ?? 'The provider';
 
@@ -54,16 +57,27 @@ class BookingSuccessScreen extends ConsumerWidget {
                   child: Column(
                     children: [
                       const Spacer(),
-                      Container(
-                        width: 112,
-                        height: 112,
-                        decoration: const BoxDecoration(color: AppColors.lavender, shape: BoxShape.circle),
-                        child: Icon(
-                          accepted ? PhosphorIconsRegular.check : PhosphorIconsRegular.paperPlaneTilt,
-                          color: AppColors.text,
-                          size: 48,
-                        ),
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: 72,
+                        children: [
+                          Pop(delay: 4, child: DoodleMark(Doodle.star, color: AppColors.rating, turn: -0.2)),
+                          Pop(delay: 5, child: DoodleMark(Doodle.sparkle)),
+                          Pop(delay: 6, child: DoodleMark(Doodle.heart, color: AppColors.accent, turn: 0.2)),
+                        ],
                       ),
+                      Pop(
+                          from: 0.4,
+                          child: Container(
+                            width: 112,
+                            height: 112,
+                            decoration: const BoxDecoration(color: AppColors.lavender, shape: BoxShape.circle),
+                            child: Icon(
+                              accepted ? PhosphorIconsRegular.check : PhosphorIconsRegular.paperPlaneTilt,
+                              color: AppColors.text,
+                              size: 48,
+                            ),
+                          )),
                       const SizedBox(height: Space.xl),
                       Text(
                           closed

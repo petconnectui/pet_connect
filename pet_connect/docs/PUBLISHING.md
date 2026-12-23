@@ -49,5 +49,5 @@ Businesses manage their bookings, services, hours, customers, income and expense
 
 ## Every new version
 
-Raise `version` in `pubspec.yaml` (for example `1.1.1+3`; the number after `+` must always go up), run the tests, build
+Raise `version` in `pubspec.yaml` (for example `1.2.1+4`; the number after `+` must always go up), run the tests, build
 the `.aab` and upload it.

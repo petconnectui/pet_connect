@@ -39,7 +39,7 @@ class ServiceOption extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(service.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                        Text(service.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 2),
                         Wrap(
                           spacing: Space.sm,
@@ -60,7 +60,7 @@ class ServiceOption extends StatelessWidget {
                                         fontSize: 12,
                                         height: 1.2,
                                         color: AppColors.accent,
-                                        fontWeight: FontWeight.w600)),
+                                        fontWeight: FontWeight.w700)),
                               ),
                           ],
                         ),

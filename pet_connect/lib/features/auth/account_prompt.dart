@@ -7,6 +7,7 @@ import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/widgets/app_photos.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/doodles.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../services/portal_gate.dart';
 import '../../services/providers.dart';
@@ -76,6 +77,7 @@ class VisitorBookingsScreen extends StatelessWidget {
         appBar: AppBar(title: const Text('My bookings'), automaticallyImplyLeading: false),
         body: EmptyState(
           icon: PhosphorIconsRegular.calendarBlank,
+          illustration: PetFriends.asset,
           title: 'Your bookings will be here',
           message: 'Log in to see your visits, or look around first. No account is needed to browse.',
           action: Wrap(
@@ -118,8 +120,9 @@ class VisitorAccountScreen extends StatelessWidget {
                 label: 'Register my business', secondary: true, onPressed: () => register(LoginPortal.provider)),
           ),
           const SizedBox(height: Space.lg),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               const Text('Have an account?', style: TextStyle(color: AppColors.textMuted)),
               TextButton(onPressed: () => context.push(Routes.login), child: const Text('Log in')),

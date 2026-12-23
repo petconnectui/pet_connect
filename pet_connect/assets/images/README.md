@@ -6,7 +6,7 @@ added, the app shows a built-in drawing instead, so nothing breaks.
 | File name         | Where it shows                         | Best size            |
 |-------------------|----------------------------------------|----------------------|
 | `app_logo.png`    | Splash, Home, Login (the app logo)     | Square, 512 x 512    |
-| `home_banner.png` | Right side of the orange Home banner   | Transparent PNG, 600 x 600 (a pet cut-out looks best) |
+| `home_banner.png` | Right side of the lavender Home banner   | Transparent PNG, 600 x 600 (a pet cut-out looks best) |
 | `empty.png`       | "Nothing here yet" screens             | Transparent PNG, 400 x 400 |
 
 After adding or changing a file here, stop the app and run it again
