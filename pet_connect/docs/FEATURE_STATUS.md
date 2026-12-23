@@ -39,8 +39,8 @@ used with it on a phone yet.
 | Push notifications | All | Not implemented | - | |
 | Terms and Privacy pages | All | Working | App tests | |
 | Visit reminders on the phone | Owner | Working | App tests | Android only |
-| Late answers, missed visits, visit record | Owner, provider | Needs database update 008 | App and database tests | Not live yet |
-| Income and expenses | Provider | Needs database update 009 | App and database tests | Not live yet |
-| Delete my account | Owner, provider | Needs database update 009 | App and database tests | Not live yet |
-| Service descriptions | All | Needs database update 010 | App and database tests | Not live yet |
-| Walking and training categories | All | Needs database update 008 | Database tests | Not live yet |
+| Late answers, missed visits, visit record | Owner, provider | Working | App and database tests | Database part live since 23 December 2026 |
+| Income and expenses | Provider | Working | App and database tests | Database part live since 23 December 2026 |
+| Delete my account | Owner, provider | Working | App and database tests | Database part live since 23 December 2026 |
+| Service descriptions | All | Working | App and database tests | Database part live since 23 December 2026 |
+| Walking and training categories | All | Working | Database tests | Database part live since 23 December 2026 |

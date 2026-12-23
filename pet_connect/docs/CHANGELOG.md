@@ -2,19 +2,19 @@
 
 ## 1.1.0
 
-### On time, late and missed visits (`supabase/migrations/008_late_and_missed_visits.sql`)
+### On time, late and missed visits (`supabase/migrations/008_late_and_missed_visits.sql`, live since 23 December 2026)
 - Reminders on the phone 1 day, 2 hours and 30 minutes before a confirmed visit, also when the app is closed
 - Pet owners can answer "I'm coming" or say they are 5, 10 or 15 minutes late, and the business is told
 - After 15 minutes the business can mark a visit as missed, and correct a mistake the same day
 - 2 missed visits in 90 days ask for confirmation of new bookings; 3 pause booking for 7 days
 - Visit record page; bookings show the length of the service
 
-### Money for businesses (`supabase/migrations/009_expenses_and_account_deletion.sql`)
+### Money for businesses (`supabase/migrations/009_expenses_and_account_deletion.sql`, live since 23 December 2026)
 - Money tab with today, this month and 6 months: income, expenses, profit, a chart and a report to copy
 - Expenses by type, with costs that repeat every month. Only the business can see them
 - Messages moved from the bottom bar to the dashboard
 
-### Service descriptions (`supabase/migrations/010_service_descriptions.sql`)
+### Service descriptions (`supabase/migrations/010_service_descriptions.sql`, live since 23 December 2026)
 - Every service has a description of what is included; long ones open with "Read more"
 - Businesses write it when they add or edit a service, and are reminded when it is missing
 

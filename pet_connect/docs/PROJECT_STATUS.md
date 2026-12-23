@@ -2,9 +2,9 @@
 
 Last updated: 23 December 2026.
 
-**Now:** version 1.1.0. Visitors see the home page first (007, live). Late and missed visits (008), expenses with
-account deletion (009) and service descriptions (010) are written and tested, but still have to be run on the live database. Next: run 008, 009
-and 010 in that order, test on a physical phone, then follow [Publishing](PUBLISHING.md).
+**Now:** version 1.1.0. Home first (007), late and missed visits (008), expenses with account deletion (009) and
+service descriptions (010) are all live in the database since 23 December 2026. Next: try the signed-in screens on a
+physical phone, then follow [Publishing](PUBLISHING.md).
 
 ## Roadmap
 
