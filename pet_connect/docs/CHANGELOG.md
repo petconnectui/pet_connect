@@ -21,6 +21,7 @@
 ### Removed
 - The pet types banner on the provider dashboard, the "Looking for more care?" banner under My bookings, and the
   sign-up line on the Service Provider login tab. Businesses register from Profile, "Register my business"
+- Unused code and an unused photo. The home page cards now have their own file, `home_widgets.dart`
 
 ## 1.1.0
 
