@@ -9,8 +9,6 @@ class PickedUpload {
 
   final Uint8List bytes;
   final String name;
-
-  bool get isImage => RegExp(r'\.(jpe?g|png|gif|webp|heic)$', caseSensitive: false).hasMatch(name);
 }
 
 /// Uploads files to Supabase Storage. Files go in a folder named after the

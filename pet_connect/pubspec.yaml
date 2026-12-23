@@ -55,7 +55,6 @@ flutter:
     - assets/pet_connector/photos/people/owners/
     - assets/pet_connector/photos/people/veterinarians/
     - assets/pet_connector/photos/people/walkers/
-    - assets/pet_connector/photos/pets/cats/
     - assets/pet_connector/photos/pets/dogs/
     - assets/pet_connector/photos/services/
 

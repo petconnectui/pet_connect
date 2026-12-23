@@ -13,7 +13,6 @@ class AppPhotos {
   static const _dir = 'assets/pet_connector/photos';
 
   static const goldenRetriever = '$_dir/pets/dogs/golden_retriever.webp';
-  static const tabbyCat = '$_dir/pets/cats/tabby_cat.webp';
 
   static const groomer = '$_dir/people/groomers/dog_groomer.webp';
   static const vetWithCat = '$_dir/people/veterinarians/vet_with_cat.webp';

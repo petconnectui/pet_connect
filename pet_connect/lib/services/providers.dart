@@ -25,7 +25,7 @@ final appUserProvider = StreamProvider<AppUser?>(
 
 final signedInProvider = Provider<bool>((ref) => ref.watch(appUserProvider.select((u) => u.valueOrNull != null)));
 
-// ---------------------------------------------------------------- owner
+// Owner
 
 final verifiedProvidersProvider = StreamProvider.autoDispose<List<ProviderProfile>>(
   (ref) {
@@ -59,7 +59,7 @@ final myBookingsProvider = StreamProvider.autoDispose<List<Booking>>(
   (ref) => ref.watch(signedInProvider) ? ref.watch(databaseServiceProvider).watchMyBookings() : Stream.value(const []),
 );
 
-// ---------------------------------------------------------------- notifications (all roles)
+// Notifications (all roles)
 
 final myNotificationsProvider = StreamProvider<List<AppNotification>>((ref) {
   final userId = ref.watch(appUserProvider.select((user) => user.valueOrNull?.id));
@@ -71,7 +71,7 @@ final unreadCountProvider = Provider<int>(
   (ref) => (ref.watch(myNotificationsProvider).valueOrNull ?? const []).where((n) => !n.isRead).length,
 );
 
-// ---------------------------------------------------------------- provider
+// Provider
 
 /// The logged-in provider's business (null until they register it).
 final myProviderProvider = StreamProvider.autoDispose<ProviderProfile?>(

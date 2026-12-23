@@ -22,7 +22,7 @@ extension ProviderPoint on ProviderProfile {
   bool get hasDirections => hasLocation || address.isNotEmpty;
 }
 
-// ------------------------------------------------------------------ asking for location
+// Asking for location
 
 /// Opens the phone setting that fixes [problem], then checks again when the user comes back.
 Future<void> openLocationFix(ProviderContainer container, LocationProblem problem) async {
@@ -76,7 +76,7 @@ Uri directionsUri(ProviderProfile p) => Uri.https('www.google.com', '/maps/dir/'
       'destination': p.hasLocation ? '${p.lat},${p.lng}' : p.address,
     });
 
-// ------------------------------------------------------------------ map pieces
+// Map pieces
 
 /// The OpenStreetMap background (no API key needed).
 class OsmTiles extends StatelessWidget {
@@ -313,7 +313,7 @@ class MapButton extends StatelessWidget {
       );
 }
 
-// ------------------------------------------------------------------ choosing a place
+// Choosing a place
 
 /// Opens a full-screen map to place a pin. Null when the user goes back.
 Future<LatLng?> pickLocation(BuildContext context, {LatLng? initial}) =>

@@ -27,7 +27,7 @@ class DatabaseService {
 
   String get _providerColumns => _isVisitor ? _visitorColumns : '*';
 
-  // ================================================================ Providers
+  // Providers
 
   /// Only verified providers, best rated first.
   /// Live for signed-in users; visitors get the list once.
@@ -87,7 +87,7 @@ class DatabaseService {
   Future<void> setProviderVerification(String providerId, VerificationStatus status) =>
       updateProvider(providerId, {'verified': status.name});
 
-  // ================================================================ Services
+  // Services
 
   Stream<List<PetService>> watchServices(String providerId, {bool activeOnly = false}) {
     final rows = _isVisitor
@@ -107,7 +107,7 @@ class DatabaseService {
   Future<void> deleteService(String serviceId) =>
       _deleteOne('services', serviceId, 'This service could not be deleted. Please try again.');
 
-  // ================================================================ Slots
+  // Slots
 
   /// And 20: slots of one provider on one day.
   Future<List<Map<String, dynamic>>> fetchSlots(String providerId, DateTime day) =>
@@ -130,7 +130,7 @@ class DatabaseService {
     if (deleted.isEmpty) throw AppException(failMessage);
   }
 
-  // ================================================================ Pets
+  // Pets
 
   Stream<List<Pet>> watchMyPets() => _db
       .from('pets')
@@ -148,7 +148,7 @@ class DatabaseService {
 
   Future<void> deletePet(String petId) => _deleteOne('pets', petId, 'This pet could not be removed. Please try again.');
 
-  // ================================================================ Bookings
+  // Bookings
 
   // The database keeps time slots in step with bookings, refuses a time that is
   // already booked, and sets the price and names (migration 005).
@@ -202,7 +202,7 @@ class DatabaseService {
   Future<void> answerVisit(String bookingId, int lateMinutes) =>
       _db.from('bookings').update({'late_minutes': lateMinutes}).eq('id', bookingId);
 
-  // ================================================================ Expenses (the provider's own)
+  // Expenses (the provider's own)
 
   Future<List<Expense>> fetchExpenses() async {
     final rows = await _db.from('expenses').select().order('date', ascending: false);
@@ -223,7 +223,7 @@ class DatabaseService {
   Future<void> deleteExpense(String expenseId) =>
       _deleteOne('expenses', expenseId, 'This expense could not be deleted. Please try again.');
 
-  // ================================================================ Reviews
+  // Reviews
 
   Future<void> addReview({
     required Booking booking,
@@ -237,7 +237,7 @@ class DatabaseService {
         'text': text,
       });
 
-  // ================================================================ Users (admin)
+  // Users (admin)
 
   Stream<List<AppUser>> watchAllUsers() => _db
       .from('profiles')
@@ -248,7 +248,7 @@ class DatabaseService {
   Future<void> setUserStatus(String userId, String status) =>
       _db.from('profiles').update({'status': status}).eq('id', userId);
 
-  // ================================================================ Chat
+  // Chat
 
   /// Opens (or creates) the chat between an owner and a provider.
   Future<Chat> openChat({
@@ -294,7 +294,7 @@ class DatabaseService {
   Future<void> sendMessage(String chatId, String text) =>
       _db.from('messages').insert({'chat_id': chatId, 'text': text.trim()});
 
-  // ================================================================ Notifications
+  // Notifications
 
   Stream<List<AppNotification>> watchMyNotifications() => _db
       .from('notifications')

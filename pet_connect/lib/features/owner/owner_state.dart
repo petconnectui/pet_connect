@@ -9,7 +9,7 @@ import '../../models/pet_type.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 
-// ------------------------------------------------------------------ location
+// Location
 
 /// Why there is no location, in words the user can act on.
 enum LocationProblem {
@@ -78,7 +78,7 @@ List<ProviderProfile> nearestFirst(List<ProviderProfile> list, Position? me) {
   ];
 }
 
-// ------------------------------------------------------------------ filters
+// Filters
 
 class ProviderFilter {
   const ProviderFilter({
@@ -168,7 +168,7 @@ final filteredProvidersProvider = Provider.autoDispose<AsyncValue<List<ProviderP
   });
 });
 
-// ------------------------------------------------------------------ booking draft (11 -> 14)
+// Booking draft
 
 class BookingDraft {
   const BookingDraft({

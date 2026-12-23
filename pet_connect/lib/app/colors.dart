@@ -16,7 +16,6 @@ class AppColors {
   static const primary = Color(0xFFF47B3B); // fills: buttons, selection
   static const onPrimary = Color(0xFF29252A); // text and icons on primary
   static const primaryText = Color(0xFFC2410C); // links, icons, small text
-  static const primaryDark = primaryText;
   static const primaryLight = Color(0xFFFFF0E7); // tint: selected rows, icon tiles
 
   static const lavender = Color(0xFFDCD5F3);
@@ -80,7 +79,6 @@ class Space {
   static const lg = 16.0;
   static const xl = 24.0;
   static const xxl = 32.0;
-  static const xxxl = 48.0;
 
   /// Left and right margin of every screen.
   static const screen = 20.0;

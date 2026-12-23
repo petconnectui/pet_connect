@@ -85,15 +85,6 @@ class AuthService {
     return controller.stream;
   }
 
-  Future<void> signIn({required String email, required String password}) async {
-    final res = await _auth.signInWithPassword(email: email.trim(), password: password);
-    final row = await _db.from('profiles').select('status').eq('id', res.user!.id).maybeSingle();
-    if (row?['status'] == 'blocked') {
-      await signOut();
-      throw const AuthException('This account has been blocked. Contact PetConnect support.');
-    }
-  }
-
   /// Returns true if Supabase wants the email confirmed first
   /// (no session yet). The profile row is created by a database trigger.
   Future<bool> register({
@@ -224,7 +215,7 @@ class AuthService {
     await _auth.signOut(scope: SignOutScope.local);
   }
 
-  // ---------------------------------------------------------------- forgot email
+  // Forgot email
 
   /// A hidden hint of the email linked to [phone], like "sa****@gmail.com",
   /// or null if no account has that phone number.

@@ -12,9 +12,6 @@ class Breakpoints {
   Breakpoints._();
   static const tablet = 720.0;
   static const desktop = 1080.0;
-
-  static bool isWide(BuildContext c) => MediaQuery.sizeOf(c).width >= tablet;
-  static bool isDesktop(BuildContext c) => MediaQuery.sizeOf(c).width >= desktop;
 }
 
 /// The user chose large text: cards then stack what normally sits side by side.
