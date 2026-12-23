@@ -49,6 +49,18 @@ class StorageService {
     return path;
   }
 
+  /// Removes every file the signed-in user uploaded. Files are kept as {uid}/{folder}/{file}.
+  Future<void> deleteMyFiles() async {
+    final uid = _db.auth.currentUser!.id;
+    for (final bucket in ['media', 'documents']) {
+      final storage = _db.storage.from(bucket);
+      for (final folder in await storage.list(path: uid)) {
+        final files = await storage.list(path: '$uid/${folder.name}', searchOptions: const SearchOptions(limit: 1000));
+        if (files.isNotEmpty) await storage.remove([for (final f in files) '$uid/${folder.name}/${f.name}']);
+      }
+    }
+  }
+
   /// Returns a public URL to save in the database.
   Future<String> uploadMedia(PickedUpload file, {String folder = 'photos'}) async {
     final path = await _upload('media', folder, file);

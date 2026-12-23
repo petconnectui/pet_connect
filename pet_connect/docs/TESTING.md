@@ -14,6 +14,8 @@ flutter test
 | `owner_flow_test.dart` | Profile to booking request, filters, chat, rescheduling, taken slots, favourites |
 | `provider_admin_test.dart` | Provider bookings and services, admin approvals, users and error states |
 | `location_test.dart` | Map, distance order, directions, setting a business location |
+| `visitor_test.dart` | Browsing without an account, private pages, pet types, and continuing a booking after sign-up |
+| `visits_money_test.dart` | Reminders, late and missed visits, income and expenses, account deletion |
 | `widget_test.dart` | Form validation, models and formatting |
 
 Tests use sample data and never contact the live backend.

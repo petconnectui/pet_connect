@@ -15,7 +15,7 @@ The `android/` and `web/` folders are included, so `flutter pub get` and `flutte
    ```sql
    update public.profiles set role = 'admin' where email = 'admin@example.com';
    ```
-3. Log out, then choose **Admin login** on the welcome screen.
+3. Log out, then open **Profile > Admin console**.
 
 ## Use your own Supabase project
 

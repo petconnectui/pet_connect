@@ -16,6 +16,7 @@ import '../../core/widgets/status_chip.dart';
 import '../../models/pet_service.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
+import '../auth/account_prompt.dart';
 import 'open_provider_chat.dart';
 import 'owner_state.dart';
 import 'service_option.dart';
@@ -34,6 +35,10 @@ class _ProviderProfileScreenState extends ConsumerState<ProviderProfileScreen> {
   bool _openingChat = false;
 
   Future<void> _chat(ProviderProfile p) async {
+    if (!ref.read(signedInProvider)) {
+      return showAccountPrompt(context,
+          title: 'Message ${p.businessName}', message: 'Create a free account so they can answer you.');
+    }
     setState(() => _openingChat = true);
     await openProviderChat(context, ref, providerId: p.id, providerName: p.businessName);
     if (mounted) setState(() => _openingChat = false);
@@ -160,6 +165,11 @@ class _ProviderProfileScreenState extends ConsumerState<ProviderProfileScreen> {
                             runSpacing: Space.sm,
                             children: [
                               _CategoryChip(category: p.category),
+                              for (final t in p.specialistFor)
+                                StatusChip(
+                                    label: '${t.single} specialist',
+                                    color: AppColors.accent,
+                                    background: AppColors.accentLight),
                               p.acceptingBookings
                                   ? StatusChip.success('Taking bookings')
                                   : StatusChip.danger('Not taking bookings'),
@@ -168,6 +178,11 @@ class _ProviderProfileScreenState extends ConsumerState<ProviderProfileScreen> {
                           if (p.description.isNotEmpty) ...[
                             const SizedBox(height: Space.lg),
                             Text(p.description, style: text.bodyLarge),
+                          ],
+                          if (p.petTypes.isNotEmpty) ...[
+                            const SizedBox(height: Space.md),
+                            Text('Cares for ${p.petTypes.map((t) => t.label.toLowerCase()).join(', ')}',
+                                style: const TextStyle(color: AppColors.textMuted)),
                           ],
                           const SizedBox(height: Space.lg),
                           Row(

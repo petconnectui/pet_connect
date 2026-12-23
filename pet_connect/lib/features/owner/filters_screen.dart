@@ -7,6 +7,8 @@ import '../../app/colors.dart';
 import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/location_widgets.dart';
+import '../../core/widgets/pet_type_widgets.dart';
+import '../../models/pet_type.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import 'owner_state.dart';
@@ -29,6 +31,8 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
     (ProviderCategory.vet, 'Vet', PhosphorIconsRegular.firstAidKit),
     (ProviderCategory.sitting, 'Sitting', PhosphorIconsRegular.house),
     (ProviderCategory.daycare, 'Daycare', PhosphorIconsRegular.sun),
+    (ProviderCategory.walking, 'Walking', PhosphorIconsRegular.personSimpleWalk),
+    (ProviderCategory.training, 'Training', PhosphorIconsRegular.graduationCap),
   ];
   static const _ratings = [(0.0, 'Any'), (3.5, '3.5+'), (4.0, '4.0+'), (4.5, '4.5+')];
 
@@ -46,6 +50,29 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          Text('Pet', style: heading),
+          const SizedBox(height: Space.md),
+          Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.sm,
+            children: [
+              for (final type in PetType.values)
+                PillChip(
+                  label: type.label,
+                  icon: petTypeIcon(type),
+                  selected: _f.petType == type,
+                  onTap: () => setState(() => _f = _f.copyWith(petType: () => _f.petType == type ? null : type)),
+                ),
+            ],
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(_f.petType == null ? 'Specialists only' : '${_f.petType!.single} specialists only',
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+            value: _f.specialistsOnly,
+            onChanged: (v) => setState(() => _f = _f.copyWith(specialistsOnly: v)),
+          ),
+          const SizedBox(height: Space.md),
           Text('Service type', style: heading),
           const SizedBox(height: Space.md),
           ColumnsWrap(

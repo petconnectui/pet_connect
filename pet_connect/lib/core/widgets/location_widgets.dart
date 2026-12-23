@@ -43,6 +43,7 @@ bool canOpenLocationFix(LocationProblem? p) => !kIsWeb && (p == LocationProblem.
 Future<Position?> requestLocation(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
   final container = ProviderScope.containerOf(context, listen: false);
+  ref.read(mayAskLocationProvider.notifier).state = true;
   ref.invalidate(locationProvider);
   final result = await container.read(locationProvider.future);
   final problem = result.problem;
@@ -130,6 +131,8 @@ class MapPin extends StatelessWidget {
         ProviderCategory.vet => PhosphorIconsFill.firstAidKit,
         ProviderCategory.sitting => PhosphorIconsFill.house,
         ProviderCategory.daycare => PhosphorIconsFill.sun,
+        ProviderCategory.walking => PhosphorIconsFill.personSimpleWalk,
+        ProviderCategory.training => PhosphorIconsFill.graduationCap,
         _ => PhosphorIconsFill.pawPrint,
       };
 

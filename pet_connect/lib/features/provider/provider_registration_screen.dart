@@ -11,7 +11,9 @@ import '../../core/utils/validators.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/location_widgets.dart';
+import '../../core/widgets/pet_type_widgets.dart';
 import '../../core/widgets/primary_button.dart';
+import '../../models/pet_type.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import '../../services/storage_service.dart';
@@ -39,6 +41,8 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
   final _description = TextEditingController();
   final _price = TextEditingController();
   String _category = ProviderCategory.grooming;
+  List<PetType> _petTypes = [];
+  List<PetType> _specialistFor = [];
   double? _lat;
   double? _lng;
   bool _locating = false;
@@ -99,6 +103,10 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
 
   Future<void> _next() async {
     if (_step == 0 && !_formKey.currentState!.validate()) return;
+    if (_step == 0 && _petTypes.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Choose the pets you care for.')));
+      return;
+    }
     if (_step < 2) {
       setState(() => _step++);
       return;
@@ -119,6 +127,8 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
             businessName: _business.text.trim(),
             ownerName: _owner.text.trim(),
             category: _category,
+            petTypes: _petTypes,
+            specialistFor: _specialistFor,
             phone: _phone.text.trim(),
             email: _email.text.trim(),
             address: _address.text.trim(),
@@ -227,6 +237,15 @@ class _ProviderRegistrationScreenState extends ConsumerState<ProviderRegistratio
                 onTap: () => setState(() => _category = c),
               ),
           ],
+        ),
+        const SizedBox(height: 14),
+        PetTypesField(
+          served: _petTypes,
+          specialist: _specialistFor,
+          onChanged: (served, specialist) => setState(() {
+            _petTypes = served;
+            _specialistFor = specialist;
+          }),
         ),
         const SizedBox(height: 14),
         AppTextField(

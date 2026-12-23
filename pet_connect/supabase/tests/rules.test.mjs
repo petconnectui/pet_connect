@@ -8,6 +8,9 @@ import { PGlite } from '@electric-sql/pglite';
 const sql = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const RULES = 'migrations/005_booking_and_access_rules.sql';
 const NOTIFICATIONS = 'migrations/006_notifications.sql';
+const VISITORS = 'migrations/007_visitor_home_and_pet_types.sql';
+const LATE = 'migrations/008_late_and_missed_visits.sql';
+const EXPENSES = 'migrations/009_expenses_and_account_deletion.sql';
 
 // The small part of Supabase that the SQL files rely on.
 const SUPABASE = `
@@ -82,6 +85,7 @@ async function setup({ rules = true } = {}) {
   if (rules) {
     await db.exec(sql(RULES));
     await db.exec(sql(NOTIFICATIONS));
+    for (const f of [VISITORS, LATE, EXPENSES]) await db.exec(sql(f));
   }
   const shop = async (u) => (await as(u, `insert into providers (business_name, user_id) values ('${u} shop', auth.uid()) returning id`))[0].id;
   const pet = async (u) => (await as(u, `insert into pets (name, notes) values ('Milo', 'private note') returning id`))[0].id;
@@ -285,7 +289,7 @@ describe('accounts', () => {
   });
 
   it('visitors see nothing but can ask for help', async () => {
-    for (const table of ['profiles', 'pets', 'bookings', 'providers']) await refused(as(null, `select * from ${table}`));
+    for (const table of ['profiles', 'pets', 'bookings', 'chats', 'reviews']) await refused(as(null, `select * from ${table}`));
     await as(null, `insert into account_help_requests (name, phone) values ('Visitor', '01700000000')`);
     await nothing(as('anna', `select * from account_help_requests`));
   });
@@ -302,6 +306,155 @@ describe('accounts', () => {
     await book('anna');
     await db.exec(`delete from auth.users where id = '${USERS.paws[0]}'`);
     assert.equal((await one('select count(*)::int n from bookings')).n, 0);
+  });
+});
+
+describe('visitors', () => {
+  it('see approved businesses with their services and booked times', async () => {
+    await as('paws', `insert into services (provider_id, name, price, active) values ('${ids.paws}', 'Hidden', 100, false)`);
+    await book('anna');
+    const shops = (await as(null, 'select id, business_name, pet_types from providers')).filter((p) => p.business_name.endsWith(' shop'));
+    assert.deepEqual(shops.map((p) => p.business_name), ['paws shop']);
+    const services = await as(null, `select name from services where provider_id in ('${ids.paws}', '${ids.vets}')`);
+    assert.deepEqual(services.map((s) => s.name), ['Bath']);
+    const slots = await as(null, `select time, status from slots where provider_id = '${ids.paws}'`);
+    assert.deepEqual(slots, [{ time: '10:00 AM', status: 'booked' }]);
+  });
+
+  it('never see contact details or documents, and cannot change anything', async () => {
+    for (const column of ['phone', 'email', 'owner_name', 'documents', 'user_id', '*']) {
+      await refused(as(null, `select ${column} from providers`), /permission denied/);
+    }
+    await refused(as(null, `update providers set rating = 5 returning id`), /permission denied/);
+    await refused(as(null, `insert into slots (provider_id, date, time, status) values ('${ids.paws}', current_date, '10:00 AM', 'booked')`), /permission denied/);
+    await refused(as(null, `insert into bookings (provider_id, date, time) values ('${ids.paws}', current_date + 1, '10:00 AM')`));
+  });
+
+  it('suspended businesses disappear for visitors', async () => {
+    await as('admin', `update providers set verified = 'suspended' where id = '${ids.paws}'`);
+    await nothing(as(null, `select id from providers where id = '${ids.paws}'`));
+    await nothing(as(null, `select id from services where provider_id = '${ids.paws}'`));
+  });
+});
+
+describe('pet types', () => {
+  it('a business chooses known pets and specialises only in pets it serves', async () => {
+    const set = (values) => as('paws', `update providers set ${values} where id = '${ids.paws}' returning pet_types, specialist_for`);
+    assert.deepEqual(await set(`pet_types = '{dog,cat,bird}', specialist_for = '{cat}'`),
+      [{ pet_types: ['dog', 'cat', 'bird'], specialist_for: ['cat'] }]);
+    await refused(set(`pet_types = '{dragon}', specialist_for = '{}'`), /providers_pet_types_known/);
+    await refused(set(`pet_types = '{dog}', specialist_for = '{cat}'`), /providers_specialist_is_served/);
+  });
+
+  it('the migration can run twice and keeps what a business chose', async () => {
+    await as('paws', `update providers set pet_types = '{fish}' where id = '${ids.paws}'`);
+    const rows = (await db.exec(sql(VISITORS))).at(-1).rows;
+    assert.deepEqual(rows.map((x) => x.result), ['OK', 'OK', 'OK', 'OK']);
+    assert.deepEqual((await one(`select pet_types from providers where id = '${ids.paws}'`)).pet_types, ['fish']);
+  });
+});
+
+describe('late and missed visits', () => {
+  /** Moves an accepted visit so that it started [minutes] ago, in Bangladesh time. */
+  const startedAgo = (id, minutes) => db.exec(`
+    update bookings set status = 'accepted',
+      date = ((now() at time zone 'Asia/Dhaka') - interval '${minutes} minutes')::date,
+      time = to_char((now() at time zone 'Asia/Dhaka') - interval '${minutes} minutes', 'HH12:MI AM')
+    where id = '${id}'`);
+  const answer = (user, id, minutes) =>
+    as(user, `update bookings set late_minutes = ${minutes} where id = '${id}' returning late_minutes, owner_confirmed_at`);
+  const missedBefore = (owner, daysAgo) => db.exec(`
+    insert into bookings (owner_id, provider_id, service_id, date, time, status)
+    values ('${USERS[owner][0]}', '${ids.paws}', '${ids.bath}', current_date - ${daysAgo}, '10:00 AM', 'missed')`);
+
+  it('a booking keeps the real length of the service', async () => {
+    await as('paws', `update services set duration_min = 45 where id = '${ids.bath}'`);
+    assert.equal((await book('anna')).duration_min, 45);
+  });
+
+  it('the owner can say they are coming or late, and the provider hears about it', async () => {
+    const b = await book('anna');
+    await refused(answer('anna', b.id, 0), /not confirmed this booking yet/);
+    await setStatus('paws', b.id, 'accepted');
+    const [coming] = await answer('anna', b.id, 0);
+    assert.ok(coming.owner_confirmed_at);
+    await answer('anna', b.id, 10);
+    const [note] = await as('paws', `select body from notifications where title = 'Customer running late'`);
+    assert.match(note.body, /anna will be 10 minutes late for Bath/);
+    await refused(answer('anna', b.id, 40), /late_minutes/);
+    await refused(answer('paws', b.id, 5), /Only the customer/);
+    await nothing(answer('ben', b.id, 5));
+  });
+
+  it('a visit can be marked missed only after 15 minutes', async () => {
+    const b = await book('anna');
+    await startedAgo(b.id, 12);
+    await refused(setStatus('paws', b.id, 'missed'), /15 minutes after/);
+    await startedAgo(b.id, 16);
+    await refused(setStatus('anna', b.id, 'missed'), /only cancel or reschedule/);
+    await refused(answer('anna', b.id, 5), /limit for this visit has passed/);
+    assert.equal((await setStatus('paws', b.id, 'missed'))[0].status, 'missed');
+    assert.equal((await as('anna', `select count(*)::int n from notifications where title = 'Visit missed'`))[0].n, 1);
+  });
+
+  it('a mistake can be corrected on the same day only', async () => {
+    const b = await book('anna');
+    await startedAgo(b.id, 16);
+    await setStatus('paws', b.id, 'missed');
+    assert.equal((await setStatus('paws', b.id, 'checked_in'))[0].status, 'checked_in');
+    const old = await book('ben');
+    await db.exec(`update bookings set status = 'missed', date = current_date - 3 where id = '${old.id}'`);
+    await refused(setStatus('paws', old.id, 'checked_in'), /same day/);
+  });
+
+  it('two missed visits ask for confirmation, three pause booking for 7 days', async () => {
+    await missedBefore('anna', 100);
+    await missedBefore('anna', 20);
+    assert.equal((await book('anna', { time: '9:00 AM' })).needs_confirmation, false);
+    await missedBefore('anna', 10);
+    assert.equal((await book('anna', { time: '11:00 AM' })).needs_confirmation, true);
+    await missedBefore('anna', 2);
+    await refused(book('anna', { time: '1:00 PM' }), /Booking is paused until .* because of 3 missed visits/);
+    await book('ben', { time: '1:00 PM' });
+    await db.exec(`update bookings set date = current_date - 8 where status = 'missed' and date = current_date - 2`);
+    await book('anna', { time: '3:00 PM' });
+  });
+
+  it('rescheduling clears the old answer', async () => {
+    const b = await book('anna');
+    await setStatus('paws', b.id, 'accepted');
+    await answer('anna', b.id, 10);
+    const [moved] = await as('anna', `update bookings set date = current_date + 6, status = 'pending' where id = '${b.id}' returning *`);
+    assert.deepEqual([moved.late_minutes, moved.owner_confirmed_at], [null, null]);
+  });
+});
+
+describe('expenses and account deletion', () => {
+  it('expenses are private to the business', async () => {
+    await as('paws', `insert into expenses (type, amount, note) values ('supplies', 850, 'Shampoo')`);
+    assert.equal((await as('paws', 'select * from expenses')).length, 1);
+    for (const user of ['vets', 'anna', 'admin']) await nothing(as(user, 'select * from expenses'));
+    await refused(as('anna', `insert into expenses (type, amount) values ('rent', 5)`));
+    await refused(as('vets', `insert into expenses (provider_id, type, amount) values ('${ids.paws}', 'rent', 5)`), /row-level security/);
+    await refused(as('paws', `insert into expenses (type, amount) values ('rent', 0)`), /amount/);
+    await refused(as(null, 'select * from expenses'), /permission denied/);
+  });
+
+  it('people can delete only their own account, with everything in it', async () => {
+    await book('anna');
+    await as('anna', 'select delete_my_account()');
+    assert.equal((await one(`select count(*)::int n from auth.users where id = '${USERS.anna[0]}'`)).n, 0);
+    assert.equal((await one(`select count(*)::int n from pets where owner_id = '${USERS.anna[0]}'`)).n, 0);
+    assert.equal((await one(`select count(*)::int n from profiles`)).n, Object.keys(USERS).length - 1);
+    await refused(as('admin', 'select delete_my_account()'), /Admin accounts/);
+    await refused(as(null, 'select delete_my_account()'), /permission denied/);
+  });
+
+  it('migrations 008 and 009 can run twice and report OK', async () => {
+    for (const file of [LATE, EXPENSES]) {
+      const rows = (await db.exec(sql(file))).at(-1).rows;
+      assert.deepEqual(rows.map((x) => x.result), ['OK', 'OK', 'OK', 'OK']);
+    }
   });
 });
 

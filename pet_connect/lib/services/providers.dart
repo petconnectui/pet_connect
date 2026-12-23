@@ -23,14 +23,22 @@ final appUserProvider = StreamProvider<AppUser?>(
   (ref) => ref.watch(authServiceProvider).watchAppUser(),
 );
 
+final signedInProvider = Provider<bool>((ref) => ref.watch(appUserProvider.select((u) => u.valueOrNull != null)));
+
 // ---------------------------------------------------------------- owner
 
 final verifiedProvidersProvider = StreamProvider.autoDispose<List<ProviderProfile>>(
-  (ref) => ref.watch(databaseServiceProvider).watchVerifiedProviders(),
+  (ref) {
+    ref.watch(signedInProvider); // visitors and members read different columns
+    return ref.watch(databaseServiceProvider).watchVerifiedProviders();
+  },
 );
 
 final providerByIdProvider = StreamProvider.autoDispose.family<ProviderProfile?, String>(
-  (ref, id) => ref.watch(databaseServiceProvider).watchProvider(id),
+  (ref, id) {
+    ref.watch(signedInProvider);
+    return ref.watch(databaseServiceProvider).watchProvider(id);
+  },
 );
 
 /// Active services of a provider, as owners see them.
@@ -44,11 +52,11 @@ final allServicesProvider = StreamProvider.autoDispose.family<List<PetService>, 
 );
 
 final myPetsProvider = StreamProvider.autoDispose<List<Pet>>(
-  (ref) => ref.watch(databaseServiceProvider).watchMyPets(),
+  (ref) => ref.watch(signedInProvider) ? ref.watch(databaseServiceProvider).watchMyPets() : Stream.value(const []),
 );
 
 final myBookingsProvider = StreamProvider.autoDispose<List<Booking>>(
-  (ref) => ref.watch(databaseServiceProvider).watchMyBookings(),
+  (ref) => ref.watch(signedInProvider) ? ref.watch(databaseServiceProvider).watchMyBookings() : Stream.value(const []),
 );
 
 // ---------------------------------------------------------------- notifications (all roles)

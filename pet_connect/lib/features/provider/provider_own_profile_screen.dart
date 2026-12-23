@@ -8,6 +8,7 @@ import '../../core/utils/validators.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/location_widgets.dart';
+import '../../core/widgets/pet_type_widgets.dart';
 import '../../core/widgets/playful.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/profile_widgets.dart';
@@ -152,6 +153,8 @@ class _ProviderOwnProfileScreenState extends ConsumerState<ProviderOwnProfileScr
               const SizedBox(height: 16),
               PrimaryButton(label: 'Edit business profile', secondary: true, onPressed: () => _edit(p)),
               const SizedBox(height: 16),
+              const LegalAndAccountRows(),
+              const SizedBox(height: 16),
               SettingsGroup(children: [
                 SettingsRow(
                   icon: PhosphorIconsRegular.bell,
@@ -232,6 +235,8 @@ class _EditBusinessSheetState extends ConsumerState<_EditBusinessSheet> {
   late final _address = TextEditingController(text: widget.provider.address);
   late final _description = TextEditingController(text: widget.provider.description);
   late final _price = TextEditingController(text: widget.provider.startingPrice.toString());
+  late var _petTypes = widget.provider.petTypes;
+  late var _specialistFor = widget.provider.specialistFor;
   bool _saving = false;
 
   @override
@@ -274,6 +279,15 @@ class _EditBusinessSheetState extends ConsumerState<_EditBusinessSheet> {
                   keyboardType: TextInputType.emailAddress,
                   validator: Validators.email),
               const SizedBox(height: 12),
+              PetTypesField(
+                served: _petTypes,
+                specialist: _specialistFor,
+                onChanged: (served, specialist) => setState(() {
+                  _petTypes = served;
+                  _specialistFor = specialist;
+                }),
+              ),
+              const SizedBox(height: 12),
               AppTextField(label: 'Address', hint: '', controller: _address),
               const SizedBox(height: 12),
               AppTextField(label: 'Description', hint: '', controller: _description),
@@ -302,6 +316,8 @@ class _EditBusinessSheetState extends ConsumerState<_EditBusinessSheet> {
                       'address': _address.text.trim(),
                       'description': _description.text.trim(),
                       'starting_price': int.tryParse(_price.text.trim()) ?? 0,
+                      'pet_types': [for (final t in _petTypes) t.name],
+                      'specialist_for': [for (final t in _specialistFor) t.name],
                     }),
                     success: 'Business profile saved',
                   );

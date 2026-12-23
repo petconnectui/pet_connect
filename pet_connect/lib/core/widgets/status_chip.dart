@@ -24,7 +24,7 @@ class StatusChip extends StatelessWidget {
         BookingStatus.checkedIn ||
         BookingStatus.completed =>
           StatusChip.success(status.label),
-        BookingStatus.declined || BookingStatus.cancelled => StatusChip.danger(status.label),
+        BookingStatus.declined || BookingStatus.cancelled || BookingStatus.missed => StatusChip.danger(status.label),
       };
 
   @override

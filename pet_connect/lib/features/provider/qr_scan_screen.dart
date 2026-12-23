@@ -53,6 +53,8 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
         error = 'Accept this booking first.';
       } else if (b.status == BookingStatus.cancelled || b.status == BookingStatus.declined) {
         error = 'This booking was ${b.status.label.toLowerCase()}.';
+      } else if (b.status == BookingStatus.missed) {
+        error = 'This visit was marked as missed. You can correct it in Bookings, under Closed.';
       } else if (!b.isToday && b.status == BookingStatus.accepted) {
         error = 'This booking is for ${Fmt.date(b.date)}, not today.';
       }

@@ -9,6 +9,7 @@ import 'package:pet_connect/app/routes.dart';
 import 'package:pet_connect/app/theme.dart';
 import 'package:pet_connect/core/utils/format.dart';
 import 'package:pet_connect/core/widgets/location_widgets.dart';
+import 'package:pet_connect/features/owner/find_providers_screen.dart';
 import 'package:pet_connect/features/owner/nearby_map_screen.dart';
 import 'package:pet_connect/features/owner/owner_state.dart';
 import 'package:pet_connect/features/owner/provider_profile_screen.dart';
@@ -118,6 +119,27 @@ void main() {
     expect(find.text('You'), findsOneWidget);
     expect(find.text('Near Salon'), findsNWidgets(2)); // pin label and card
     expect(find.text('Directions'), findsOneWidget);
+  });
+
+  testWidgets('permission is asked only after "Sort by distance" is tapped', (tester) async {
+    final allowed = <bool>[];
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        databaseServiceProvider.overrideWithValue(_FakeDb(_unplaced)),
+        appUserProvider.overrideWith((ref) => Stream.value(null)),
+        locationProvider.overrideWith((ref) async {
+          allowed.add(ref.read(mayAskLocationProvider));
+          return allowed.last ? LocationResult.found(_me) : const LocationResult.failed(LocationProblem.denied);
+        }),
+      ],
+      child: MaterialApp(theme: AppTheme.light, home: const FindProvidersScreen()),
+    ));
+    await tester.pumpAndSettle();
+    expect(allowed, [false]);
+    await tester.tap(find.text('Sort by distance'));
+    await tester.pumpAndSettle();
+    expect(allowed, [false, true]);
+    expect(find.text('Nearest first'), findsOneWidget);
   });
 
   testWidgets('map explains why there is no location', (tester) async {

@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../core/utils/device_prefs.dart';
 import '../../models/pet.dart';
 import '../../models/pet_service.dart';
+import '../../models/pet_type.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 
@@ -31,12 +32,17 @@ class LocationResult {
   final LocationProblem? problem;
 }
 
-/// Asks for permission if needed, then reads the location. Invalidate it to try again.
+/// False until the user asks for places nearby, so no pop-up covers the home page.
+final mayAskLocationProvider = StateProvider<bool>((ref) => false);
+
+/// Reads the location, asking for permission first when that is allowed. Invalidate it to try again.
 final locationProvider = FutureProvider<LocationResult>((ref) async {
   try {
     if (!await Geolocator.isLocationServiceEnabled()) return const LocationResult.failed(LocationProblem.off);
     var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
+    if (permission == LocationPermission.denied && ref.read(mayAskLocationProvider)) {
+      permission = await Geolocator.requestPermission();
+    }
     if (permission == LocationPermission.denied) return const LocationResult.failed(LocationProblem.denied);
     if (permission == LocationPermission.deniedForever) return const LocationResult.failed(LocationProblem.blocked);
     try {
@@ -81,6 +87,8 @@ class ProviderFilter {
     this.minRating = 0,
     this.availableToday = false,
     this.favouritesOnly = false,
+    this.petType,
+    this.specialistsOnly = false,
     this.search = '',
   });
 
@@ -89,6 +97,8 @@ class ProviderFilter {
   final double minRating;
   final bool availableToday;
   final bool favouritesOnly;
+  final PetType? petType; // null = any pet
+  final bool specialistsOnly;
   final String search;
 
   ProviderFilter copyWith({
@@ -97,6 +107,8 @@ class ProviderFilter {
     double? minRating,
     bool? availableToday,
     bool? favouritesOnly,
+    PetType? Function()? petType,
+    bool? specialistsOnly,
     String? search,
   }) =>
       ProviderFilter(
@@ -105,15 +117,24 @@ class ProviderFilter {
         minRating: minRating ?? this.minRating,
         availableToday: availableToday ?? this.availableToday,
         favouritesOnly: favouritesOnly ?? this.favouritesOnly,
+        petType: petType != null ? petType() : this.petType,
+        specialistsOnly: specialistsOnly ?? this.specialistsOnly,
         search: search ?? this.search,
       );
 
-  bool get isDefault => category == null && maxKm >= 25 && minRating == 0 && !availableToday;
+  bool get isDefault =>
+      category == null && petType == null && !specialistsOnly && maxKm >= 25 && minRating == 0 && !availableToday;
+
+  /// True when [p] specialises in the chosen pet (or in any pet when none is chosen).
+  bool isSpecialist(ProviderProfile p) =>
+      petType == null ? p.specialistFor.isNotEmpty : p.specialistFor.contains(petType);
 
   List<ProviderProfile> apply(List<ProviderProfile> list, Position? me) {
     final q = search.trim().toLowerCase();
     return list.where((p) {
       if (category != null && p.category != category) return false;
+      if (petType != null && !p.petTypes.contains(petType)) return false;
+      if (specialistsOnly && !isSpecialist(p)) return false;
       if (p.rating < minRating) return false;
       if (availableToday && !p.acceptingBookings) return false;
       if (q.isNotEmpty &&
@@ -132,6 +153,7 @@ class ProviderFilter {
 final providerFilterProvider = StateProvider<ProviderFilter>((ref) => const ProviderFilter());
 
 /// Verified providers after search + filters, nearest first when the location is known.
+/// When a pet is chosen, its specialists come before the others.
 final filteredProvidersProvider = Provider.autoDispose<AsyncValue<List<ProviderProfile>>>((ref) {
   final providers = ref.watch(verifiedProvidersProvider);
   final filter = ref.watch(providerFilterProvider);
@@ -139,7 +161,10 @@ final filteredProvidersProvider = Provider.autoDispose<AsyncValue<List<ProviderP
   final me = ref.watch(myLocationProvider).valueOrNull;
   return providers.whenData((list) {
     final shown = filter.apply(list, me);
-    return nearestFirst(favourites == null ? shown : shown.where((p) => favourites.contains(p.id)).toList(), me);
+    final sorted =
+        nearestFirst(favourites == null ? shown : shown.where((p) => favourites.contains(p.id)).toList(), me);
+    if (filter.petType == null) return sorted;
+    return [...sorted.where(filter.isSpecialist), ...sorted.where((p) => !filter.isSpecialist(p))];
   });
 });
 
@@ -154,6 +179,7 @@ class BookingDraft {
     this.time,
     this.note = '',
     this.createdBookingId,
+    this.continueAfterSignIn = false,
   });
 
   final ProviderProfile? provider;
@@ -163,6 +189,9 @@ class BookingDraft {
   final String? time;
   final String note;
   final String? createdBookingId; // set after Confirm, read by Success
+
+  /// A visitor chose a service and time, then went to create an account or log in.
+  final bool continueAfterSignIn;
 
   bool get readyForReview => provider != null && service != null && pet != null && date != null && time != null;
 
@@ -174,6 +203,7 @@ class BookingDraft {
     String? Function()? time,
     String? note,
     String? createdBookingId,
+    bool? continueAfterSignIn,
   }) =>
       BookingDraft(
         provider: provider ?? this.provider,
@@ -183,6 +213,7 @@ class BookingDraft {
         time: time != null ? time() : this.time,
         note: note ?? this.note,
         createdBookingId: createdBookingId ?? this.createdBookingId,
+        continueAfterSignIn: continueAfterSignIn ?? this.continueAfterSignIn,
       );
 }
 

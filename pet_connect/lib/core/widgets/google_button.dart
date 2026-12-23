@@ -8,12 +8,9 @@ import '../../services/providers.dart';
 /// "Continue with Google". After Google, the app opens again logged in;
 /// new users then pick Pet owner / Service provider on the role screen.
 class GoogleSignInButton extends ConsumerStatefulWidget {
-  const GoogleSignInButton({super.key, this.label = 'Continue with Google', this.beforeSignIn, this.portal});
+  const GoogleSignInButton({super.key, this.label = 'Continue with Google', this.portal});
 
   final String label;
-
-  /// Optional step to run first (e.g. remember that onboarding was seen).
-  final Future<void> Function()? beforeSignIn;
 
   /// Pet Owner / Service Provider tab this button is on (null = any account).
   final LoginPortal? portal;
@@ -29,7 +26,6 @@ class _GoogleSignInButtonState extends ConsumerState<GoogleSignInButton> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _loading = true);
     try {
-      await widget.beforeSignIn?.call();
       await ref.read(authServiceProvider).signInWithGoogle(portal: widget.portal);
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(authErrorMessage(e))));

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../app/colors.dart';
+import '../../app/routes.dart';
 import '../../models/app_user.dart';
 import '../../services/providers.dart';
 import '../../services/storage_service.dart';
@@ -242,4 +244,78 @@ Future<void> confirmLogout(BuildContext context, WidgetRef ref) async {
     ),
   );
   if (ok == true) await ref.read(authServiceProvider).signOut();
+}
+
+/// Privacy, terms and account deletion, for owners and providers.
+class LegalAndAccountRows extends ConsumerWidget {
+  const LegalAndAccountRows({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SettingsGroup(
+        children: [
+          SettingsRow(
+            icon: PhosphorIconsRegular.shieldCheck,
+            label: 'Privacy policy',
+            onTap: () => context.push(Routes.privacy),
+          ),
+          SettingsRow(
+            icon: PhosphorIconsRegular.fileText,
+            label: 'Terms of use',
+            onTap: () => context.push(Routes.terms),
+          ),
+          SettingsRow(
+            icon: PhosphorIconsRegular.userMinus,
+            label: 'Delete my account',
+            color: AppColors.danger,
+            onTap: () => confirmDeleteAccount(context, ref),
+          ),
+        ],
+      );
+}
+
+Future<void> confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
+  final sure = await showDialog<bool>(context: context, builder: (_) => const _DeleteAccountDialog());
+  if (sure != true || !context.mounted) return;
+  await runWithSnack(ref, context, () async {
+    await ref.read(storageServiceProvider).deleteMyFiles();
+    await ref.read(authServiceProvider).deleteAccount();
+  }, success: 'Your account was deleted');
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  bool _typed = false;
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Delete your account?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Your profile, pets, bookings, messages, reviews, files and business are deleted for ever. '
+                'This cannot be undone.'),
+            const SizedBox(height: Space.lg),
+            TextField(
+              autofocus: true,
+              decoration: const InputDecoration(hintText: 'Type DELETE to confirm'),
+              onChanged: (v) => setState(() => _typed = v.trim().toUpperCase() == 'DELETE'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Keep my account')),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+            onPressed: _typed ? () => Navigator.pop(context, true) : null,
+            child: const Text('Delete'),
+          ),
+        ],
+      );
 }

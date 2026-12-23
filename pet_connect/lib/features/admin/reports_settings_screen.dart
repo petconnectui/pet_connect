@@ -49,7 +49,8 @@ class _ReportsSettingsScreenState extends ConsumerState<ReportsSettingsScreen> {
           final inRange = bookings.where(_inRange).toList();
           int count(BookingStatus s) => inRange.where((b) => b.status == s).length;
           final pending = count(BookingStatus.pending) + count(BookingStatus.accepted) + count(BookingStatus.checkedIn);
-          final cancelled = count(BookingStatus.cancelled) + count(BookingStatus.declined);
+          final cancelled =
+              count(BookingStatus.cancelled) + count(BookingStatus.declined) + count(BookingStatus.missed);
           final revenue = inRange.where((b) => b.status == BookingStatus.completed).fold<int>(0, (s, b) => s + b.price);
 
           // Bookings per month, last 6 months.

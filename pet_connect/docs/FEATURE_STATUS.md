@@ -11,7 +11,8 @@ used with it on a phone yet.
 
 | Feature | Users | Status | Automated test | Notes |
 | --- | --- | --- | --- | --- |
-| Onboarding and welcome | All | Built | Little | Opened on an emulator |
+| Home without an account | Visitors | Built | Yes | Live since 23 December 2026 |
+| Browse by pet, specialists | All | Built | Yes | Live since 23 December 2026 |
 | Registration and role choice | All | Built | Little | Email confirmation is off |
 | Login with separate owner and provider tabs | All | Built | Yes | Role is checked in the database |
 | Password reset | All | Built | Partly | Email delivery not tested |
@@ -36,4 +37,9 @@ used with it on a phone yet.
 | Reports | Admin | Built | Little | |
 | Online payment | Owner | Not implemented | - | Pay at the salon |
 | Push notifications | All | Not implemented | - | |
-| Terms and Privacy pages | All | Not implemented | - | Mentioned at sign-up |
+| Terms and Privacy pages | All | Working | App tests | |
+| Visit reminders on the phone | Owner | Working | App tests | Android only |
+| Late answers, missed visits, visit record | Owner, provider | Needs database update 008 | App and database tests | Not live yet |
+| Income and expenses | Provider | Needs database update 009 | App and database tests | Not live yet |
+| Delete my account | Owner, provider | Needs database update 009 | App and database tests | Not live yet |
+| Walking and training categories | All | Needs database update 008 | Database tests | Not live yet |

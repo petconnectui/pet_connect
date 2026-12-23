@@ -1,7 +1,8 @@
 /// pending -> accepted -> checkedIn -> completed
 ///         -> declined            (provider says no)
+///         -> missed              (15 minutes after the start, set by the provider)
 /// any state before check-in -> cancelled
-enum BookingStatus { pending, accepted, declined, checkedIn, completed, cancelled }
+enum BookingStatus { pending, accepted, declined, checkedIn, completed, cancelled, missed }
 
 extension BookingStatusX on BookingStatus {
   /// Value stored in the database.
@@ -18,6 +19,7 @@ extension BookingStatusX on BookingStatus {
         BookingStatus.checkedIn => 'Checked in',
         BookingStatus.completed => 'Completed',
         BookingStatus.cancelled => 'Cancelled',
+        BookingStatus.missed => 'Missed',
       };
 
   static BookingStatus parse(String? value) => switch (value) {
@@ -46,6 +48,9 @@ class Booking {
     this.status = BookingStatus.pending,
     this.payment = 'pay_at_salon',
     this.createdAt,
+    this.durationMin = 30,
+    this.lateMinutes,
+    this.needsConfirmation = false,
   });
 
   final String id;
@@ -65,6 +70,23 @@ class Booking {
   final BookingStatus status;
   final String payment;
   final DateTime? createdAt;
+  final int durationMin;
+
+  /// The owner's answer for this visit: null = none, 0 = coming on time, 5, 10 or 15 minutes late.
+  final int? lateMinutes;
+
+  /// Asked of owners who missed 2 visits in the last 90 days.
+  final bool needsConfirmation;
+
+  /// The exact moment the visit starts. Times are always Bangladesh time (UTC+6), wherever the phone is.
+  DateTime get startsAt {
+    final m = RegExp(r'^\s*(\d{1,2}):(\d{2})\s*([AaPp])').firstMatch(time);
+    final hour = m == null ? 0 : int.parse(m[1]!) % 12 + (m[3]!.toUpperCase() == 'P' ? 12 : 0);
+    return DateTime.utc(date.year, date.month, date.day, hour - 6, m == null ? 0 : int.parse(m[2]!)).toLocal();
+  }
+
+  /// Until then a late customer keeps the visit.
+  DateTime get lateLimit => startsAt.add(const Duration(minutes: 15));
 
   bool get isUpcoming =>
       status == BookingStatus.pending || status == BookingStatus.accepted || status == BookingStatus.checkedIn;
@@ -92,6 +114,9 @@ class Booking {
         status: BookingStatusX.parse(map['status'] as String?),
         payment: (map['payment'] as String?) ?? 'pay_at_salon',
         createdAt: DateTime.tryParse((map['created_at'] as String?) ?? ''),
+        durationMin: (map['duration_min'] as num?)?.toInt() ?? 30,
+        lateMinutes: (map['late_minutes'] as num?)?.toInt(),
+        needsConfirmation: (map['needs_confirmation'] as bool?) ?? false,
       );
 
   Booking withStatus(BookingStatus newStatus) => Booking(
@@ -112,6 +137,9 @@ class Booking {
         status: newStatus,
         payment: payment,
         createdAt: createdAt,
+        durationMin: durationMin,
+        lateMinutes: lateMinutes,
+        needsConfirmation: needsConfirmation,
       );
 
   /// For insert. id, code, owner_id, status and timestamps come from the database.

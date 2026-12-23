@@ -12,6 +12,7 @@ import '../../core/widgets/playful.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../models/pet.dart';
 import '../../services/providers.dart';
+import '../auth/account_prompt.dart';
 import 'owner_state.dart';
 import 'pet_form_sheet.dart';
 
@@ -55,6 +56,18 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
   final _days = List.generate(14, (i) => Fmt.day(DateTime.now()).add(Duration(days: i)));
 
   @override
+  void initState() {
+    super.initState();
+    if (ref.read(bookingDraftProvider).continueAfterSignIn && ref.read(signedInProvider)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(bookingDraftProvider.notifier).update((d) => d.copyWith(continueAfterSignIn: false));
+        }
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _note.dispose();
     super.dispose();
@@ -65,7 +78,9 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
     final draft = ref.watch(bookingDraftProvider);
     final notifier = ref.read(bookingDraftProvider.notifier);
     final provider = draft.provider;
+    final visitor = !ref.watch(signedInProvider);
     final pets = ref.watch(myPetsProvider).valueOrNull ?? const <Pet>[];
+    final pet = draft.pet ?? pets.firstOrNull;
     final day = draft.date ?? _days.first;
 
     if (provider == null) {
@@ -83,12 +98,44 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
     final now = DateTime.now();
     bool isPast(String t) => Fmt.day(now) == day && (Fmt.parseTime(t) ?? 0) <= now.hour * 60 + now.minute;
 
+    void askForAccount() {
+      notifier.state = draft.copyWith(date: day, note: _note.text.trim(), continueAfterSignIn: true);
+      showAccountPrompt(
+        context,
+        title: 'Almost booked',
+        message: 'Create a free account so ${provider.businessName} knows who is coming. Your choice is saved.',
+        summary: AppCard(
+          color: AppColors.primaryLight,
+          borderColor: AppColors.primaryLight,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(draft.service!.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text('${Fmt.shortDate(day)} at ${draft.time}',
+                        style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                  ],
+                ),
+              ),
+              Text(Fmt.tk(draft.service!.price), style: const TextStyle(fontWeight: FontWeight.w600)),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Book service')),
+      appBar: AppBar(
+        title: const Text('Book service'),
+        // After signing in there is no page behind this one.
+        leading: context.canPop() ? null : BackButton(onPressed: () => context.go(Routes.providerProfile(provider.id))),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const StepProgress(step: 2, of: 3, label: 'Date, time and pet'),
+          StepProgress(step: 2, of: 3, label: visitor ? 'Date and time' : 'Date, time and pet'),
           Padding(
             padding: const EdgeInsets.only(top: 20, bottom: 10),
             child: Row(
@@ -147,49 +194,51 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
                 ),
             ],
           ),
-          const SectionHeader(title: 'Select pet'),
-          for (final p in pets)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: AppCard(
-                onTap: () => notifier.state = draft.copyWith(pet: p),
-                borderColor: draft.pet?.id == p.id ? AppColors.primary : null,
-                padding: const EdgeInsets.all(Space.md),
-                child: Row(
-                  children: [
-                    LogoBadge(url: p.photoUrl, name: p.name, size: 48, color: AppColors.blush),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(p.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                          if (p.subtitle.isNotEmpty)
-                            Text(p.subtitle, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
-                        ],
+          if (!visitor) ...[
+            const SectionHeader(title: 'Select pet'),
+            for (final p in pets)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: AppCard(
+                  onTap: () => notifier.state = draft.copyWith(pet: p),
+                  borderColor: pet?.id == p.id ? AppColors.primary : null,
+                  padding: const EdgeInsets.all(Space.md),
+                  child: Row(
+                    children: [
+                      LogoBadge(url: p.photoUrl, name: p.name, size: 48, color: AppColors.blush),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(p.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                            if (p.subtitle.isNotEmpty)
+                              Text(p.subtitle, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                          ],
+                        ),
                       ),
-                    ),
-                    RadioMark(selected: draft.pet?.id == p.id),
-                  ],
+                      RadioMark(selected: pet?.id == p.id),
+                    ],
+                  ),
                 ),
               ),
+            AppCard(
+              onTap: () async {
+                final pet = await showPetForm(context);
+                if (pet != null) {
+                  notifier.state = ref.read(bookingDraftProvider).copyWith(pet: pet);
+                }
+              },
+              child: Row(
+                children: [
+                  const Icon(PhosphorIconsRegular.plus, color: AppColors.primaryText),
+                  const SizedBox(width: 8),
+                  Text(pets.isEmpty ? 'Add a pet' : 'Add another pet',
+                      style: const TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.w600)),
+                ],
+              ),
             ),
-          AppCard(
-            onTap: () async {
-              final pet = await showPetForm(context);
-              if (pet != null) {
-                notifier.state = ref.read(bookingDraftProvider).copyWith(pet: pet);
-              }
-            },
-            child: Row(
-              children: [
-                const Icon(PhosphorIconsRegular.plus, color: AppColors.primaryText),
-                const SizedBox(width: 8),
-                Text(pets.isEmpty ? 'Add a pet' : 'Add another pet',
-                    style: const TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.w600)),
-              ],
-            ),
-          ),
+          ],
           const SectionHeader(title: 'Note for provider (optional)'),
           TextField(
             controller: _note,
@@ -203,13 +252,15 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: PrimaryButton(
-            label: 'Review booking',
-            onPressed: draft.copyWith(date: day).readyForReview
-                ? () {
-                    notifier.state = draft.copyWith(date: day, note: _note.text.trim());
-                    context.push(Routes.confirmBooking);
-                  }
-                : null,
+            label: visitor ? 'Continue' : 'Review booking',
+            onPressed: visitor
+                ? (draft.service != null && draft.time != null ? askForAccount : null)
+                : draft.copyWith(date: day, pet: pet).readyForReview
+                    ? () {
+                        notifier.state = draft.copyWith(date: day, pet: pet, note: _note.text.trim());
+                        context.push(Routes.confirmBooking);
+                      }
+                    : null,
           ),
         ),
       ),

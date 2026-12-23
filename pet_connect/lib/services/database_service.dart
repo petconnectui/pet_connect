@@ -4,6 +4,7 @@ import '../models/app_notification.dart';
 import '../models/app_user.dart';
 import '../models/booking.dart';
 import '../models/chat_message.dart';
+import '../models/expense.dart';
 import '../models/pet.dart';
 import '../models/pet_service.dart';
 import '../models/provider_profile.dart';
@@ -17,20 +18,33 @@ class DatabaseService {
 
   String get _uid => _db.auth.currentUser!.id;
 
+  bool get _isVisitor => _db.auth.currentUser == null;
+
+  // The database refuses phone, email, owner name and documents to visitors, so those are not asked for.
+  static const _visitorColumns = 'id, business_name, category, description, address, lat, lng, rating, review_count, '
+      'verified, accepting_bookings, open_time, close_time, starting_price, photo_url, logo_url, cover_url, gallery, '
+      'pet_types, specialist_for, created_at';
+
+  String get _providerColumns => _isVisitor ? _visitorColumns : '*';
+
   // ================================================================ Providers
 
   /// Only verified providers, best rated first.
-  Stream<List<ProviderProfile>> watchVerifiedProviders() => _db
-      .from('providers')
-      .stream(primaryKey: ['id'])
-      .eq('verified', VerificationStatus.verified.name)
-      .map((rows) => rows.map(ProviderProfile.fromMap).toList()..sort((a, b) => b.rating.compareTo(a.rating)));
+  /// Live for signed-in users; visitors get the list once.
+  Stream<List<ProviderProfile>> watchVerifiedProviders() {
+    final verified = VerificationStatus.verified.name;
+    final rows = _isVisitor
+        ? Stream.fromFuture(_db.from('providers').select(_visitorColumns).eq('verified', verified))
+        : _db.from('providers').stream(primaryKey: ['id']).eq('verified', verified);
+    return rows.map((list) => list.map(ProviderProfile.fromMap).toList()..sort((a, b) => b.rating.compareTo(a.rating)));
+  }
 
-  Stream<ProviderProfile?> watchProvider(String providerId) => _db
-      .from('providers')
-      .stream(primaryKey: ['id'])
-      .eq('id', providerId)
-      .map((rows) => rows.isEmpty ? null : ProviderProfile.fromMap(rows.first));
+  Stream<ProviderProfile?> watchProvider(String providerId) {
+    final rows = _isVisitor
+        ? Stream.fromFuture(_db.from('providers').select(_visitorColumns).eq('id', providerId))
+        : _db.from('providers').stream(primaryKey: ['id']).eq('id', providerId);
+    return rows.map((list) => list.isEmpty ? null : ProviderProfile.fromMap(list.first));
+  }
 
   /// The logged-in provider's own business (null until they register it).
   Stream<ProviderProfile?> watchMyProvider() => _db
@@ -62,7 +76,7 @@ class DatabaseService {
     final words = text.replaceAll(RegExp(r'[%_\\]'), '').trim();
     final rows = await _db
         .from('providers')
-        .select()
+        .select(_providerColumns)
         .eq('verified', VerificationStatus.verified.name)
         .ilike('business_name', '%$words%')
         .order('rating', ascending: false)
@@ -75,11 +89,15 @@ class DatabaseService {
 
   // ================================================================ Services
 
-  Stream<List<PetService>> watchServices(String providerId, {bool activeOnly = false}) =>
-      _db.from('services').stream(primaryKey: ['id']).eq('provider_id', providerId).map((rows) {
-            final list = rows.map(PetService.fromMap).toList()..sort((a, b) => a.price.compareTo(b.price));
-            return activeOnly ? list.where((s) => s.active).toList() : list;
-          });
+  Stream<List<PetService>> watchServices(String providerId, {bool activeOnly = false}) {
+    final rows = _isVisitor
+        ? Stream.fromFuture(_db.from('services').select().eq('provider_id', providerId))
+        : _db.from('services').stream(primaryKey: ['id']).eq('provider_id', providerId);
+    return rows.map((list) {
+      final services = list.map(PetService.fromMap).toList()..sort((a, b) => a.price.compareTo(b.price));
+      return activeOnly ? services.where((s) => s.active).toList() : services;
+    });
+  }
 
   /// An empty id creates a new service.
   Future<void> saveService(PetService service) => service.id.isEmpty
@@ -93,7 +111,7 @@ class DatabaseService {
 
   /// And 20: slots of one provider on one day.
   Future<List<Map<String, dynamic>>> fetchSlots(String providerId, DateTime day) =>
-      _db.from('slots').select().eq('provider_id', providerId).eq('date', Booking.dateOnly(day));
+      _db.from('slots').select('time, status').eq('provider_id', providerId).eq('date', Booking.dateOnly(day));
 
   Stream<List<Map<String, dynamic>>> watchSlots(String providerId) =>
       _db.from('slots').stream(primaryKey: ['id']).eq('provider_id', providerId);
@@ -179,6 +197,31 @@ class DatabaseService {
         'time': time,
         'status': BookingStatus.pending.value,
       }).eq('id', booking.id);
+
+  /// The owner says how late they will be (0 = on time).
+  Future<void> answerVisit(String bookingId, int lateMinutes) =>
+      _db.from('bookings').update({'late_minutes': lateMinutes}).eq('id', bookingId);
+
+  // ================================================================ Expenses (the provider's own)
+
+  Future<List<Expense>> fetchExpenses() async {
+    final rows = await _db.from('expenses').select().order('date', ascending: false);
+    return rows.map(Expense.fromMap).toList();
+  }
+
+  Future<void> addExpense(Expense e) => _db.from('expenses').insert({
+        'type': e.type.name,
+        'amount': e.amount,
+        'date': Booking.dateOnly(e.date),
+        'note': e.note,
+        'repeats': e.repeats,
+      });
+
+  Future<void> stopRepeating(String expenseId) =>
+      _db.from('expenses').update({'repeat_until': Booking.dateOnly(DateTime.now())}).eq('id', expenseId);
+
+  Future<void> deleteExpense(String expenseId) =>
+      _deleteOne('expenses', expenseId, 'This expense could not be deleted. Please try again.');
 
   // ================================================================ Reviews
 

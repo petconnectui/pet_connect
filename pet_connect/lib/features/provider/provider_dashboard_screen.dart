@@ -6,6 +6,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/clock_builder.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/notification_bell.dart';
 import '../../core/widgets/playful.dart';
@@ -15,6 +16,7 @@ import '../../models/booking.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import 'provider_gate.dart';
+import 'visit_status.dart';
 
 class ProviderDashboardScreen extends ConsumerWidget {
   const ProviderDashboardScreen({super.key, this.id});
@@ -82,6 +84,25 @@ class ProviderDashboardScreen extends ConsumerWidget {
         ),
         const SizedBox(height: Space.lg),
         VerificationBanner(provider: p),
+        if (p.petTypes.isEmpty) ...[
+          AppCard(
+            color: AppColors.lavenderLight,
+            borderColor: AppColors.lavenderLight,
+            onTap: () => context.go(Routes.providerProfileOwn),
+            child: const Row(
+              children: [
+                Icon(PhosphorIconsRegular.pawPrint, color: AppColors.accent),
+                SizedBox(width: Space.md),
+                Expanded(
+                  child: Text('Add the pets you care for, so owners can find you. Open Business, then Edit.',
+                      style: TextStyle(fontWeight: FontWeight.w600)),
+                ),
+                Icon(PhosphorIconsRegular.caretRight, size: 18, color: AppColors.accent),
+              ],
+            ),
+          ),
+          const SizedBox(height: Space.md),
+        ],
         if (pending > 0) ...[
           AppCard(
             color: AppColors.blush,
@@ -166,6 +187,7 @@ class ProviderDashboardScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  ClockBuilder(builder: (_, now) => visitChip(b, now) ?? const SizedBox.shrink()),
                 ],
               ),
             ),
@@ -179,6 +201,11 @@ class ProviderDashboardScreen extends ConsumerWidget {
         const SizedBox(height: Space.md),
         SettingsGroup(
           children: [
+            SettingsRow(
+              icon: PhosphorIconsRegular.chatCircle,
+              label: 'Messages',
+              onTap: () => context.push(Routes.providerMessages),
+            ),
             SettingsRow(
               icon: PhosphorIconsRegular.listBullets,
               label: 'Services and prices',

@@ -1,3 +1,5 @@
+import 'pet_type.dart';
+
 enum VerificationStatus { pending, verified, suspended }
 
 /// Service categories: chips on Find providers, cards on Filters.
@@ -7,13 +9,17 @@ class ProviderCategory {
   static const vet = 'vet';
   static const sitting = 'sitting';
   static const daycare = 'daycare';
-  static const all = [grooming, vet, sitting, daycare];
+  static const walking = 'walking';
+  static const training = 'training';
+  static const all = [grooming, vet, sitting, daycare, walking, training];
 
   static String label(String c) => switch (c) {
         grooming => 'Grooming',
         vet => 'Vet',
         sitting => 'Sitting',
         daycare => 'Daycare',
+        walking => 'Walking',
+        training => 'Training',
         _ => c,
       };
 }
@@ -43,6 +49,8 @@ class ProviderProfile {
     this.logoUrl,
     this.coverUrl,
     this.gallery = const [],
+    this.petTypes = const [],
+    this.specialistFor = const [],
     this.documents = const {},
     this.createdAt,
   });
@@ -75,6 +83,11 @@ class ProviderProfile {
 
   /// Extra photos the provider shows off (shop, happy pets...).
   final List<String> gallery;
+
+  final List<PetType> petTypes;
+
+  /// The [petTypes] this business specialises in.
+  final List<PetType> specialistFor;
 
   /// Storage paths in the `documents` bucket: {'nid': path, 'trade_license': path, 'tin': path}
   final Map<String, String> documents;
@@ -111,6 +124,8 @@ class ProviderProfile {
         logoUrl: map['logo_url'] as String?,
         coverUrl: map['cover_url'] as String?,
         gallery: ((map['gallery'] as List?) ?? const []).map((e) => e.toString()).toList(),
+        petTypes: PetType.parseList(map['pet_types']),
+        specialistFor: PetType.parseList(map['specialist_for']),
         documents: ((map['documents'] as Map?) ?? const {}).map((k, v) => MapEntry(k.toString(), v.toString())),
         createdAt: DateTime.tryParse((map['created_at'] as String?) ?? ''),
       );
@@ -132,5 +147,7 @@ class ProviderProfile {
         'starting_price': startingPrice,
         'photo_url': photoUrl,
         'documents': documents,
+        'pet_types': [for (final t in petTypes) t.name],
+        'specialist_for': [for (final t in specialistFor) t.name],
       };
 }

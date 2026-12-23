@@ -27,6 +27,7 @@ class ChooseServiceScreen extends ConsumerWidget {
     final services = ref.watch(activeServicesProvider(providerId));
     final pets = ref.watch(myPetsProvider).valueOrNull ?? const <Pet>[];
     final draft = ref.watch(bookingDraftProvider);
+    final visitor = !ref.watch(signedInProvider);
     final notifier = ref.read(bookingDraftProvider.notifier);
 
     // Default to the first pet if none picked yet.
@@ -65,32 +66,33 @@ class ChooseServiceScreen extends ConsumerWidget {
             ),
             const SizedBox(height: Space.lg),
           ],
-          AppCard(
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.sm, Space.md),
-            child: Row(
-              children: [
-                const Icon(PhosphorIconsRegular.pawPrint, color: AppColors.primaryText, size: 22),
-                const SizedBox(width: Space.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Booking for', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
-                      Text(pet?.label ?? 'No pet added yet',
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                    ],
+          if (!visitor)
+            AppCard(
+              padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.sm, Space.md),
+              child: Row(
+                children: [
+                  const Icon(PhosphorIconsRegular.pawPrint, color: AppColors.primaryText, size: 22),
+                  const SizedBox(width: Space.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Booking for', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                        Text(pet?.label ?? 'No pet added yet',
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      ],
+                    ),
                   ),
-                ),
-                TextButton(
-                  onPressed: () async {
-                    final picked = await pickPet(context, pets);
-                    if (picked != null) notifier.state = draft.copyWith(pet: picked);
-                  },
-                  child: Text(pet == null ? 'Add pet' : 'Change'),
-                ),
-              ],
+                  TextButton(
+                    onPressed: () async {
+                      final picked = await pickPet(context, pets);
+                      if (picked != null) notifier.state = draft.copyWith(pet: picked);
+                    },
+                    child: Text(pet == null ? 'Add pet' : 'Change'),
+                  ),
+                ],
+              ),
             ),
-          ),
           const SectionHeader(title: 'Available services'),
           AsyncView(
             value: services,
@@ -120,9 +122,12 @@ class ChooseServiceScreen extends ConsumerWidget {
           onPressed: draft.service == null || provider == null
               ? null
               : () async {
+                  // Visitors add their pet after creating an account.
                   var chosen = pet;
-                  chosen ??= await showPetForm(context);
-                  if (chosen == null) return;
+                  if (!visitor) {
+                    chosen ??= await showPetForm(context);
+                    if (chosen == null) return;
+                  }
                   notifier.state = ref.read(bookingDraftProvider).copyWith(provider: provider, pet: chosen);
                   if (context.mounted) context.push(Routes.bookService(providerId));
                 },

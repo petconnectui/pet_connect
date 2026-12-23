@@ -1,4 +1,4 @@
-package com.example.pet_connect
+package io.petconnect.app
 
 import io.flutter.embedding.android.FlutterActivity
 

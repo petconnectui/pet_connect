@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The PetConnect paw in white, for the status bar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="460" android:viewportHeight="460">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M116,125a34,43 0,1 0,68 0a34,43 0,1 0,-68 0zM196,90a34,43 0,1 0,68 0a34,43 0,1 0,-68 0zM276,125a34,43 0,1 0,68 0a34,43 0,1 0,-68 0zM331,205a34,43 0,1 0,68 0a34,43 0,1 0,-68 0zM255,410c-25,-18 -125,-88 -125,-165 0,-53 68,-77 125,-22 57,-55 125,-31 125,22 0,77 -100,147 -125,165z" />
+</vector>

@@ -16,6 +16,7 @@ import '../../models/booking.dart';
 import '../../services/providers.dart';
 import 'book_service_screen.dart';
 import 'open_provider_chat.dart';
+import 'visit_answer.dart';
 
 /// My bookings (Upcoming / Completed / Cancelled).
 class MyBookingsScreen extends ConsumerStatefulWidget {
@@ -55,7 +56,7 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
                     .where((b) => switch (_tab) {
                           0 => b.isUpcoming,
                           1 => b.status == BookingStatus.completed,
-                          _ => b.status == BookingStatus.cancelled || b.status == BookingStatus.declined,
+                          _ => !b.isUpcoming && b.status != BookingStatus.completed,
                         })
                     .toList();
                 if (_tab == 0) {
@@ -314,11 +315,13 @@ class _DetailsSheetState extends ConsumerState<_DetailsSheet> {
             InfoRow(label: 'Booking ID', value: b.code),
             InfoRow(label: 'Pet', value: b.petName),
             InfoRow(label: 'Date and time', value: '${Fmt.date(b.date)} · ${b.time}'),
+            InfoRow(label: 'Length', value: Fmt.duration(b.durationMin)),
             if (provider != null && provider.address.isNotEmpty) InfoRow(label: 'Address', value: provider.address),
             if (b.note.isNotEmpty) InfoRow(label: 'Note', value: b.note),
             const InfoRow(label: 'Payment', value: 'Pay at salon'),
             InfoRow(label: 'Total', value: Fmt.tk(b.price), bold: true),
             const SizedBox(height: 16),
+            if (VisitAnswer.shownFor(b, DateTime.now())) ...[VisitAnswer(booking: b), const SizedBox(height: Space.lg)],
             if (b.isUpcoming && provider != null && provider.hasDirections) ...[
               SizedBox(
                 width: double.infinity,

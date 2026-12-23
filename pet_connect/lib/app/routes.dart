@@ -4,8 +4,6 @@ class Routes {
 
   // Shared start
   static const splash = '/splash';
-  static const onboarding = '/onboarding';
-  static const welcome = '/welcome';
   static const login = '/login';
   static const register = '/register';
   static const role = '/role';
@@ -31,11 +29,12 @@ class Routes {
   static const bookingSuccess = '/owner/book/success';
   static const myPets = '/owner/pets';
   static const ownerSearch = '/owner/search';
+  static const visitRecord = '/owner/record';
 
   // Provider app - tabs
   static const providerDashboard = '/provider/dashboard';
   static const providerBookings = '/provider/bookings';
-  static const providerMessages = '/provider/messages';
+  static const providerMoney = '/provider/money';
   static const providerProfileOwn = '/provider/profile';
   // Provider app - pushed screens
   static const providerRegister = '/provider/register';
@@ -43,6 +42,7 @@ class Routes {
   static const schedule = '/provider/schedule';
   static const qrScan = '/provider/scan';
   static const customers = '/provider/customers';
+  static const providerMessages = '/provider/messages';
 
   // Shared chat
   static String chat(String chatId) => '/chat/$chatId';
@@ -57,6 +57,8 @@ class Routes {
 
   // All roles
   static const notifications = '/notifications';
+  static const privacy = '/privacy';
+  static const terms = '/terms';
 
   /// Bottom-nav tab paths: open these with context.go, everything else with context.push.
   static const tabPaths = {
@@ -66,7 +68,7 @@ class Routes {
     ownerProfile,
     providerDashboard,
     providerBookings,
-    providerMessages,
+    providerMoney,
     providerProfileOwn,
     adminDashboard,
     adminUsers,

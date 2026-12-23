@@ -118,6 +118,12 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                 ),
                 Divider(height: 1),
                 _NoteRow(
+                  icon: PhosphorIconsRegular.clock,
+                  title: 'Please be on time',
+                  body: 'You keep your place for 15 minutes. After that it can be marked as a missed visit.',
+                ),
+                Divider(height: 1),
+                _NoteRow(
                   icon: PhosphorIconsRegular.wallet,
                   title: 'Pay at salon',
                   body: 'No payment needed now.',

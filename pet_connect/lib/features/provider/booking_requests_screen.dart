@@ -14,6 +14,7 @@ import '../../core/widgets/status_chip.dart';
 import '../../models/booking.dart';
 import '../../services/providers.dart';
 import 'provider_gate.dart';
+import 'visit_status.dart';
 
 /// Booking requests (Pending / Accepted / Completed / Closed).
 class BookingRequestsScreen extends ConsumerStatefulWidget {
@@ -53,9 +54,8 @@ class _BookingRequestsScreenState extends ConsumerState<BookingRequestsScreen> {
                 .toList()
               ..sort((a, b) => a.date.compareTo(b.date));
             final done = all.where((b) => b.status == BookingStatus.completed).toList();
-            // Declined by the provider or cancelled by the owner.
-            final closed =
-                all.where((b) => b.status == BookingStatus.declined || b.status == BookingStatus.cancelled).toList();
+            // Declined by the provider, cancelled by the owner, or missed.
+            final closed = all.where((b) => !b.isUpcoming && b.status != BookingStatus.completed).toList();
             final list = [pending, accepted, done, closed][_tab];
 
             return Column(
@@ -83,7 +83,7 @@ class _BookingRequestsScreenState extends ConsumerState<BookingRequestsScreen> {
                             'New booking requests show up here for you to accept or decline.',
                             'Bookings you accept show up here until the visit is done.',
                             'Visits you mark as completed show up here.',
-                            'Declined and cancelled bookings show up here.',
+                            'Declined, cancelled and missed bookings show up here.',
                           ][_tab],
                         )
                       : ListView.separated(
@@ -208,8 +208,12 @@ class _RequestCard extends ConsumerWidget {
               ],
             ),
           ],
-          if (b.status == BookingStatus.accepted && b.isToday) ...[
+          if (b.isToday && (b.status == BookingStatus.accepted || b.status == BookingStatus.missed)) ...[
             const SizedBox(height: 12),
+            VisitActions(booking: b),
+          ],
+          if (b.status == BookingStatus.accepted && b.isToday) ...[
+            const SizedBox(height: Space.sm),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(

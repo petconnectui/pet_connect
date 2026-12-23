@@ -24,7 +24,7 @@ class MessagesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Messages'), automaticallyImplyLeading: false),
+      appBar: AppBar(title: const Text('Messages')),
       body: ProviderGate(
         builder: (p) => AsyncView(
           value: ref.watch(_providerChatsProvider(p.id)),

@@ -6,10 +6,12 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/app_photos.dart';
 import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/notification_bell.dart';
+import '../../core/widgets/pet_type_widgets.dart';
 import '../../core/widgets/playful.dart';
 import '../../core/widgets/provider_card.dart';
 import '../../core/widgets/status_chip.dart';
@@ -18,6 +20,7 @@ import '../../models/pet.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import 'owner_state.dart';
+import 'visit_answer.dart';
 
 class OwnerHomeScreen extends ConsumerWidget {
   const OwnerHomeScreen({super.key, this.id});
@@ -27,6 +30,7 @@ class OwnerHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(appUserProvider).valueOrNull;
+    final visitor = user == null;
     final providers = ref.watch(verifiedProvidersProvider);
     final me = ref.watch(myLocationProvider).valueOrNull;
     final pets = ref.watch(myPetsProvider);
@@ -46,16 +50,21 @@ class OwnerHomeScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(Space.screen, Space.lg, Space.screen, Space.xxl),
             children: [
-              _Header(
-                firstName: user?.firstName ?? '',
-                name: user?.name ?? '',
-                photoUrl: user?.photoUrl,
-                subtitle: me != null ? 'Showing care near you' : 'How can we help your pet today?',
-              ),
+              if (visitor)
+                const _VisitorHeader()
+              else
+                _Header(
+                  firstName: user.firstName,
+                  name: user.name,
+                  photoUrl: user.photoUrl,
+                  subtitle: me != null ? 'Showing care near you' : 'How can we help your pet today?',
+                ),
               const SizedBox(height: Space.lg),
               const _SearchBox(),
-              const SizedBox(height: Space.lg),
-              if (next != null)
+              if (!visitor) const SizedBox(height: Space.lg),
+              if (visitor)
+                const SizedBox.shrink()
+              else if (next != null)
                 _NextVisitCard(booking: next, total: upcoming.length)
               else
                 _PromoCard(
@@ -68,6 +77,13 @@ class OwnerHomeScreen extends ConsumerWidget {
                   action: upcoming.isEmpty ? 'Book a visit' : 'View bookings',
                   onTap: () => context.go(upcoming.isEmpty ? Routes.ownerExplore : Routes.ownerBookings),
                 ),
+              SectionHeader(title: visitor ? 'Choose your pet' : 'Care by pet'),
+              PetTypeRow(
+                onTap: (type) {
+                  ref.read(providerFilterProvider.notifier).state = ProviderFilter(petType: type);
+                  context.go(Routes.ownerExplore);
+                },
+              ),
               const SectionHeader(title: 'Services'),
               LayoutBuilder(
                 builder: (context, box) {
@@ -83,29 +99,31 @@ class OwnerHomeScreen extends ConsumerWidget {
                   );
                 },
               ),
-              SectionHeader(title: 'My pets', action: 'Manage', onAction: () => context.push(Routes.myPets)),
-              _PetsRow(pets: pets),
-              const SizedBox(height: Space.lg),
-              AppCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    _LinkRow(
-                      icon: PhosphorIconsRegular.calendarBlank,
-                      label: 'Bookings',
-                      detail: upcoming.isNotEmpty ? '${upcoming.length} upcoming' : 'Past and upcoming visits',
-                      onTap: () => context.go(Routes.ownerBookings),
-                    ),
-                    const Divider(height: 1),
-                    _LinkRow(
-                      icon: PhosphorIconsRegular.syringe,
-                      label: 'Vets and vaccines',
-                      detail: 'Find a verified vet',
-                      onTap: () => openCategory(ProviderCategory.vet),
-                    ),
-                  ],
+              if (!visitor) ...[
+                SectionHeader(title: 'My pets', action: 'Manage', onAction: () => context.push(Routes.myPets)),
+                _PetsRow(pets: pets),
+                const SizedBox(height: Space.lg),
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      _LinkRow(
+                        icon: PhosphorIconsRegular.calendarBlank,
+                        label: 'Bookings',
+                        detail: upcoming.isNotEmpty ? '${upcoming.length} upcoming' : 'Past and upcoming visits',
+                        onTap: () => context.go(Routes.ownerBookings),
+                      ),
+                      const Divider(height: 1),
+                      _LinkRow(
+                        icon: PhosphorIconsRegular.syringe,
+                        label: 'Vets and vaccines',
+                        detail: 'Find a verified vet',
+                        onTap: () => openCategory(ProviderCategory.vet),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
               SectionHeader(
                 // Only sorted by distance once the location is known.
                 title: me != null ? 'Nearby providers' : 'Verified providers',
@@ -169,6 +187,27 @@ Booking? _nextVisit(List<Booking> upcoming) {
       return byDay != 0 ? byDay : (Fmt.parseTime(a.time) ?? 0).compareTo(Fmt.parseTime(b.time) ?? 0);
     });
   return list.firstOrNull;
+}
+
+class _VisitorHeader extends StatelessWidget {
+  const _VisitorHeader();
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Align(alignment: Alignment.centerLeft, child: AppLogo(size: 32, showName: true, nameSize: 18)),
+              ),
+              OutlinedButton(onPressed: () => context.push(Routes.login), child: const Text('Log in')),
+            ],
+          ),
+          const SizedBox(height: Space.lg),
+          Text('Care for your pet,\nclose to home', style: Theme.of(context).textTheme.headlineLarge),
+        ],
+      );
 }
 
 class _Header extends StatelessWidget {
@@ -390,6 +429,8 @@ class _NextVisitCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: Space.lg),
+              VisitAnswer(booking: b),
+              const SizedBox(height: Space.lg),
               _CardAction(total > 1 ? 'View all $total bookings' : 'View booking'),
             ],
           ),
@@ -552,7 +593,7 @@ class _LinkRow extends StatelessWidget {
   }
 }
 
-/// Photo tile: Grooming, Vet, Sitting, Daycare.
+/// Photo tile for one kind of service.
 class _CategoryTile extends StatelessWidget {
   const _CategoryTile({required this.category, required this.onTap});
 

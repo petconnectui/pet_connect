@@ -5,7 +5,7 @@ Trusted pet care, all in one place. University project built with Flutter and Su
 | Role | What they can do |
 | --- | --- |
 | **Pet owner** | Search and find verified providers on a list or map, get directions, book and reschedule visits, chat, check in with a QR code, leave reviews |
-| **Service provider** | Register a business, set its map location, manage services, hours and requests, scan check-in codes, see customers and earnings, message owners |
+| **Service provider** | Register a business, set its map location, manage services, hours, requests, income and expenses, scan check-in codes, see customers and earnings, message owners |
 | **Admin** | Verify providers, block users, suspend businesses, see bookings and reports |
 
 ![Finding and booking care](docs/screenshots/find_and_book.png)
@@ -48,7 +48,7 @@ lib/
   models/              data classes
   services/            auth, database, storage, Riverpod providers
   features/
-    auth/              onboarding, login, sign-up, password reset
+    auth/              visitor pages, login, sign-up, password reset
     owner/             home, explore, map, booking, pets, profile
     provider/          registration, dashboard, services, schedule, check-in
     chat/              conversations and messages
@@ -83,5 +83,6 @@ See [docs/TESTING.md](docs/TESTING.md) for what is covered.
 | [Setup](docs/SETUP.md) | Backend, admin account, Google sign-in, builds |
 | [Design system](docs/DESIGN_SYSTEM.md) | Colour, type, spacing and component rules |
 | [Testing](docs/TESTING.md) | Automated tests and live checks |
+| [Publishing](docs/PUBLISHING.md) | Google Play, step by step |
 | [Team workflow](TEAM_WORKFLOW.md) | Who owns what, and how to share changes |
 | [Changelog](docs/CHANGELOG.md) | What changed in each version |

@@ -7,7 +7,7 @@ import 'app/router.dart';
 import 'app/theme.dart';
 import 'config/supabase_config.dart';
 import 'core/widgets/notification_popups.dart';
-import 'services/onboarding_store.dart';
+import 'core/widgets/reminder_sync.dart';
 import 'services/portal_gate.dart';
 import 'services/recovery_link.dart';
 
@@ -20,7 +20,6 @@ Future<void> main() async {
     url: SupabaseConfig.url,
     publishableKey: SupabaseConfig.publishableKey,
   );
-  await OnboardingStore.load();
   await PortalGate.load();
   runApp(const ProviderScope(child: PetConnectApp()));
 }
@@ -36,7 +35,7 @@ class PetConnectApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       routerConfig: router,
-      builder: (context, child) => NotificationPopups(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => ReminderSync(child: NotificationPopups(child: child ?? const SizedBox.shrink())),
     );
   }
 }

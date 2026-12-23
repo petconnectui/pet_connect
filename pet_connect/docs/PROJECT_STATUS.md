@@ -1,10 +1,10 @@
 # Project status
 
-Last updated: 10 December 2026.
+Last updated: 23 December 2026.
 
-**Now:** booking rules (005) and notifications (006) are live in the database. Pet deletion, search, notifications for
-all three roles and the admin cleanup were tested on 12 December 2026 against the live database and on an emulator.
-Not yet on GitHub. Next: publish, then test on a physical phone.
+**Now:** version 1.1.0. Visitors see the home page first (007, live). Late and missed visits (008) and expenses with
+account deletion (009) are written and tested, but still have to be run on the live database. Next: run 008 and then
+009, test on a physical phone, then follow [Publishing](PUBLISHING.md).
 
 ## Roadmap
 

@@ -95,6 +95,7 @@ class ProviderCard extends StatelessWidget {
                   runSpacing: Space.xs,
                   children: [
                     _Tag(ProviderCategory.label(p.category)),
+                    for (final t in p.specialistFor) _Tag('${t.single} specialist', tone: AppColors.accent),
                     if (p.acceptingBookings) const _Tag('Taking bookings', tone: AppColors.success),
                   ],
                 ),

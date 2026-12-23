@@ -175,7 +175,7 @@ const ownerTabs = [
 const providerTabs = [
   NavItem(PhosphorIconsRegular.squaresFour, PhosphorIconsFill.squaresFour, 'Dashboard'),
   NavItem(PhosphorIconsRegular.calendarBlank, PhosphorIconsFill.calendarBlank, 'Bookings'),
-  NavItem(PhosphorIconsRegular.chatCircle, PhosphorIconsFill.chatCircle, 'Messages'),
+  NavItem(PhosphorIconsRegular.wallet, PhosphorIconsFill.wallet, 'Money'),
   NavItem(PhosphorIconsRegular.storefront, PhosphorIconsFill.storefront, 'Business'),
 ];
 

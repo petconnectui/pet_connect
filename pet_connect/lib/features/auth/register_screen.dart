@@ -159,6 +159,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       dense: true,
                       title: const Text('I agree to the Terms and Privacy Policy', style: TextStyle(fontSize: 14)),
                     ),
+                    Wrap(
+                      children: [
+                        TextButton(onPressed: () => context.push(Routes.terms), child: const Text('Read the terms')),
+                        TextButton(onPressed: () => context.push(Routes.privacy), child: const Text('Privacy policy')),
+                      ],
+                    ),
                     const SizedBox(height: 10),
                     PrimaryButton(label: 'Create account', loading: _loading, onPressed: _submit),
                     const SizedBox(height: 16),

@@ -64,6 +64,8 @@ class AppColors {
   static ({Color fg, Color bg}) category(String c) => switch (c) {
         'vet' => (fg: const Color(0xFF5B34B5), bg: const Color(0xFFE9E4F8)),
         'sitting' => (fg: const Color(0xFF8A4327), bg: blush),
+        'walking' => (fg: success, bg: successLight),
+        'training' => (fg: info, bg: infoLight),
         'daycare' => (fg: const Color(0xFF8A5200), bg: const Color(0xFFFFEBC8)),
         _ => (fg: primaryText, bg: const Color(0xFFFFE6D8)),
       };

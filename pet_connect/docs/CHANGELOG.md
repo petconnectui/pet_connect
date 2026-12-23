@@ -1,6 +1,33 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
+
+### On time, late and missed visits (`supabase/migrations/008_late_and_missed_visits.sql`)
+- Reminders on the phone 1 day, 2 hours and 30 minutes before a confirmed visit, also when the app is closed
+- Pet owners can answer "I'm coming" or say they are 5, 10 or 15 minutes late, and the business is told
+- After 15 minutes the business can mark a visit as missed, and correct a mistake the same day
+- 2 missed visits in 90 days ask for confirmation of new bookings; 3 pause booking for 7 days
+- Visit record page; bookings show the length of the service
+
+### Money for businesses (`supabase/migrations/009_expenses_and_account_deletion.sql`)
+- Money tab with today, this month and 6 months: income, expenses, profit, a chart and a report to copy
+- Expenses by type, with costs that repeat every month. Only the business can see them
+- Messages moved from the bottom bar to the dashboard
+
+### Also new
+- Walking and training as service categories
+- Terms of use, privacy policy and Delete my account
+- App ID `io.petconnect.app`, release signing, and a start-up screen with the logo
+
+### Home first (`supabase/migrations/007_visitor_home_and_pet_types.sql`, live since 23 December 2026)
+- Location is asked for only when someone wants to sort by distance or use the map, never on first open
+- The app opens on the home page. Visitors can search, filter, open businesses and see services, prices and free
+  times without an account
+- An account is asked for only when booking or messaging, and the chosen service and time are kept through sign-up
+- Businesses choose the pets they care for and can mark themselves as specialists; owners can browse by pet, and
+  specialists are listed first
+- Visitors never receive phone numbers, emails, owner names or documents; the database refuses them
+- Removed the intro slides and the welcome page, which the home page replaces
 
 Database part live since 12 December 2026 (`supabase/migrations/005_booking_and_access_rules.sql` and
 `006_notifications.sql`).

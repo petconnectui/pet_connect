@@ -23,6 +23,8 @@ class AppPhotos {
         ProviderCategory.vet => '$_dir/people/veterinarians/vet_with_labrador.webp',
         ProviderCategory.sitting => '$_dir/services/feeding_dog.webp',
         ProviderCategory.daycare => '$_dir/people/owners/owner_playing_with_beagle.webp',
+        ProviderCategory.walking => walker,
+        ProviderCategory.training => goldenRetriever,
         _ => groomer,
       };
 }

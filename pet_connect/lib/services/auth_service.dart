@@ -164,7 +164,7 @@ class AuthService {
   }
 
   /// Opens Google; the app gets the session back through SupabaseConfig.authRedirect.
-  /// [portal]: which login form the Google button was on (null = any, e.g. onboarding).
+  /// [portal]: which login form the Google button was on (null = any).
   Future<void> signInWithGoogle({LoginPortal? portal}) async {
     await PortalGate.setPendingGoogle(portal);
     await _auth.signInWithOAuth(
@@ -216,6 +216,13 @@ class AuthService {
   }
 
   Future<void> signOut() => _auth.signOut();
+
+  /// Deletes the login and everything that belongs to it. The login no longer exists afterwards,
+  /// so only this device is signed out.
+  Future<void> deleteAccount() async {
+    await _db.rpc('delete_my_account');
+    await _auth.signOut(scope: SignOutScope.local);
+  }
 
   // ---------------------------------------------------------------- forgot email
 

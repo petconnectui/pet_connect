@@ -136,6 +136,11 @@ class _OwnerProfileScreenState extends ConsumerState<OwnerProfileScreen> {
                 onTap: () => context.go(Routes.ownerBookings),
               ),
               SettingsRow(
+                icon: PhosphorIconsRegular.calendarCheck,
+                label: 'Visit record',
+                onTap: () => context.push(Routes.visitRecord),
+              ),
+              SettingsRow(
                 icon: PhosphorIconsRegular.heart,
                 label: 'Favourites',
                 onTap: () {
@@ -153,6 +158,8 @@ class _OwnerProfileScreenState extends ConsumerState<OwnerProfileScreen> {
               ),
             ],
           ),
+          const SizedBox(height: Space.lg),
+          const LegalAndAccountRows(),
           const SizedBox(height: Space.lg),
           SettingsGroup(
             children: [

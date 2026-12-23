@@ -8,7 +8,9 @@ import '../../app/colors.dart';
 import '../../app/routes.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/location_widgets.dart';
+import '../../core/widgets/pet_type_widgets.dart';
 import '../../core/widgets/provider_card.dart';
+import '../../models/pet_type.dart';
 import '../../models/provider_profile.dart';
 import '../../services/providers.dart';
 import 'owner_state.dart';
@@ -31,6 +33,8 @@ class _FindProvidersScreenState extends ConsumerState<FindProvidersScreen> {
     ('Vets', ProviderCategory.vet),
     ('Sitting', ProviderCategory.sitting),
     ('Daycare', ProviderCategory.daycare),
+    ('Walking', ProviderCategory.walking),
+    ('Training', ProviderCategory.training),
   ];
 
   @override
@@ -98,6 +102,28 @@ class _FindProvidersScreenState extends ConsumerState<FindProvidersScreen> {
             width: double.infinity,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, Space.sm),
+              child: Row(
+                children: [
+                  for (final type in PetType.values)
+                    Padding(
+                      padding: const EdgeInsets.only(right: Space.sm),
+                      child: PillChip(
+                        label: type.label,
+                        icon: petTypeIcon(type),
+                        selected: filter.petType == type,
+                        onTap: () =>
+                            notifier.state = filter.copyWith(petType: () => filter.petType == type ? null : type),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: Space.screen),
               child: Row(
                 children: [
@@ -136,7 +162,14 @@ class _FindProvidersScreenState extends ConsumerState<FindProvidersScreen> {
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       if (me != null)
-                        const Text('Nearest first', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                        const Text('Nearest first', style: TextStyle(fontSize: 13, color: AppColors.textMuted))
+                      else
+                        TextButton.icon(
+                          style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                          onPressed: location.isLoading ? null : () => requestLocation(context, ref),
+                          icon: const Icon(PhosphorIconsRegular.navigationArrow, size: 16),
+                          label: Text(location.isLoading ? 'Checking...' : 'Sort by distance'),
+                        ),
                     ],
                   ),
                 ),
