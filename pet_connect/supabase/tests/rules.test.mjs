@@ -11,6 +11,7 @@ const NOTIFICATIONS = 'migrations/006_notifications.sql';
 const VISITORS = 'migrations/007_visitor_home_and_pet_types.sql';
 const LATE = 'migrations/008_late_and_missed_visits.sql';
 const EXPENSES = 'migrations/009_expenses_and_account_deletion.sql';
+const DESCRIPTIONS = 'migrations/010_service_descriptions.sql';
 
 // The small part of Supabase that the SQL files rely on.
 const SUPABASE = `
@@ -85,7 +86,7 @@ async function setup({ rules = true } = {}) {
   if (rules) {
     await db.exec(sql(RULES));
     await db.exec(sql(NOTIFICATIONS));
-    for (const f of [VISITORS, LATE, EXPENSES]) await db.exec(sql(f));
+    for (const f of [VISITORS, LATE, EXPENSES, DESCRIPTIONS]) await db.exec(sql(f));
   }
   const shop = async (u) => (await as(u, `insert into providers (business_name, user_id) values ('${u} shop', auth.uid()) returning id`))[0].id;
   const pet = async (u) => (await as(u, `insert into pets (name, notes) values ('Milo', 'private note') returning id`))[0].id;
@@ -351,6 +352,22 @@ describe('pet types', () => {
     const rows = (await db.exec(sql(VISITORS))).at(-1).rows;
     assert.deepEqual(rows.map((x) => x.result), ['OK', 'OK', 'OK', 'OK']);
     assert.deepEqual((await one(`select pet_types from providers where id = '${ids.paws}'`)).pet_types, ['fish']);
+  });
+});
+
+describe('service descriptions', () => {
+  it('fills the sample services once and keeps what a business wrote', async () => {
+    assert.equal((await one(`select count(*)::int as n from services where description = ''
+      and provider_id::text like '00000000-%'`)).n, 0);
+    await as('paws', `update services set description = 'Our own words' where id = '${ids.bath}'`);
+    await db.exec(sql(DESCRIPTIONS));
+    assert.equal((await one(`select description from services where id = '${ids.bath}'`)).description, 'Our own words');
+  });
+
+  it('visitors read them, only the business changes them, and they have a limit', async () => {
+    assert.ok((await as(null, 'select description from services')).length);
+    await nothing(as('vets', `update services set description = 'x' where id = '${ids.bath}' returning id`));
+    await refused(as('paws', `update services set description = repeat('x', 601) where id = '${ids.bath}'`));
   });
 });
 

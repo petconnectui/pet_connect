@@ -8,6 +8,7 @@ class PetService {
     required this.durationMin,
     this.active = true,
     this.popular = false,
+    this.description,
   });
 
   final String id; // empty for a new service
@@ -18,6 +19,9 @@ class PetService {
   final bool active;
   final bool popular;
 
+  /// What the service includes. Null when the database does not have this column yet (migration 010).
+  final String? description;
+
   factory PetService.fromMap(Map<String, dynamic> map) => PetService(
         id: map['id'] as String,
         providerId: (map['provider_id'] as String?) ?? '',
@@ -26,6 +30,7 @@ class PetService {
         durationMin: (map['duration_min'] as num?)?.toInt() ?? 30,
         active: (map['active'] as bool?) ?? true,
         popular: (map['popular'] as bool?) ?? false,
+        description: map['description'] as String?,
       );
 
   Map<String, dynamic> toMap() => {
@@ -35,6 +40,7 @@ class PetService {
         'duration_min': durationMin,
         'active': active,
         'popular': popular,
+        if (description != null) 'description': description,
       };
 
   PetService copyWith({String? name, int? price, int? durationMin, bool? active, bool? popular}) => PetService(
@@ -45,5 +51,6 @@ class PetService {
         durationMin: durationMin ?? this.durationMin,
         active: active ?? this.active,
         popular: popular ?? this.popular,
+        description: description,
       );
 }

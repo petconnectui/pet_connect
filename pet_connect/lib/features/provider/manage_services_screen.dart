@@ -76,8 +76,19 @@ class ManageServicesScreen extends ConsumerWidget {
                                 Text(
                                     '${Fmt.duration(s.durationMin)} · ${Fmt.tk(s.price)}${s.active ? '' : ' · Hidden'}',
                                     style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                                if (s.description?.isEmpty ?? true)
+                                  const Text('Add a description',
+                                      style: TextStyle(
+                                          fontSize: 13, color: AppColors.primaryText, fontWeight: FontWeight.w600))
+                                else
+                                  Text(s.description!, maxLines: 1, overflow: TextOverflow.ellipsis),
                               ],
                             ),
+                          ),
+                          IconButton(
+                            tooltip: 'Edit ${s.name}',
+                            icon: const Icon(PhosphorIconsRegular.pencilSimple, size: 20, color: AppColors.primaryText),
+                            onPressed: () => _edit(context, p, service: s),
                           ),
                           Semantics(
                             label: 'Show ${s.name} to owners',
@@ -123,6 +134,7 @@ class _ServiceSheetState extends ConsumerState<_ServiceSheet> {
   late final _name = TextEditingController(text: widget.service?.name);
   late final _price = TextEditingController(text: widget.service?.price.toString());
   late final _duration = TextEditingController(text: widget.service?.durationMin.toString() ?? '30');
+  late final _description = TextEditingController(text: widget.service?.description);
   late bool _popular = widget.service?.popular ?? false;
   bool _saving = false;
 
@@ -131,6 +143,7 @@ class _ServiceSheetState extends ConsumerState<_ServiceSheet> {
     _name.dispose();
     _price.dispose();
     _duration.dispose();
+    _description.dispose();
     super.dispose();
   }
 
@@ -149,6 +162,7 @@ class _ServiceSheetState extends ConsumerState<_ServiceSheet> {
       durationMin: int.parse(_duration.text.trim()),
       active: widget.service?.active ?? true,
       popular: _popular,
+      description: _description.text.trim(),
     );
     final ok = await runWithSnack(ref, context, () => ref.read(databaseServiceProvider).saveService(s),
         success: 'Service saved');
@@ -225,10 +239,21 @@ class _ServiceSheetState extends ConsumerState<_ServiceSheet> {
                       controller: _duration,
                       keyboardType: TextInputType.number,
                       validator: _number,
-                      textInputAction: TextInputAction.done,
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 12),
+              AppTextField(
+                label: 'Description',
+                hint: 'What is included, how it works and what to bring',
+                controller: _description,
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
+                maxLines: 4,
+                maxLength: 600,
+                validator: (v) =>
+                    (v?.trim().length ?? 0) < 20 ? 'Tell customers what they get (20 letters or more)' : null,
               ),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,

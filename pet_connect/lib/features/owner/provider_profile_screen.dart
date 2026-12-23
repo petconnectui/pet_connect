@@ -10,6 +10,7 @@ import '../../core/utils/device_prefs.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/choice_widgets.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/expandable_text.dart';
 import '../../core/widgets/location_widgets.dart';
 import '../../core/widgets/playful.dart';
 import '../../core/widgets/status_chip.dart';
@@ -177,7 +178,7 @@ class _ProviderProfileScreenState extends ConsumerState<ProviderProfileScreen> {
                           ),
                           if (p.description.isNotEmpty) ...[
                             const SizedBox(height: Space.lg),
-                            Text(p.description, style: text.bodyLarge),
+                            ExpandableText(p.description, lines: 3, style: text.bodyLarge),
                           ],
                           if (p.petTypes.isNotEmpty) ...[
                             const SizedBox(height: Space.md),

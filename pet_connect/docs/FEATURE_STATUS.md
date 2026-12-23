@@ -42,4 +42,5 @@ used with it on a phone yet.
 | Late answers, missed visits, visit record | Owner, provider | Needs database update 008 | App and database tests | Not live yet |
 | Income and expenses | Provider | Needs database update 009 | App and database tests | Not live yet |
 | Delete my account | Owner, provider | Needs database update 009 | App and database tests | Not live yet |
+| Service descriptions | All | Needs database update 010 | App and database tests | Not live yet |
 | Walking and training categories | All | Needs database update 008 | Database tests | Not live yet |

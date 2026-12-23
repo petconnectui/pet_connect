@@ -3,13 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pet_connect/app/theme.dart';
 import 'package:pet_connect/core/widgets/profile_widgets.dart';
+import 'package:pet_connect/features/owner/service_option.dart';
 import 'package:pet_connect/features/owner/visit_answer.dart';
 import 'package:pet_connect/features/owner/visit_record_screen.dart';
+import 'package:pet_connect/features/provider/manage_services_screen.dart';
 import 'package:pet_connect/features/provider/money_screen.dart';
 import 'package:pet_connect/features/provider/money_summary.dart';
 import 'package:pet_connect/features/provider/visit_status.dart';
 import 'package:pet_connect/models/booking.dart';
 import 'package:pet_connect/models/expense.dart';
+import 'package:pet_connect/models/pet_service.dart';
 import 'package:pet_connect/models/provider_profile.dart';
 import 'package:pet_connect/services/auth_service.dart';
 import 'package:pet_connect/services/database_service.dart';
@@ -59,6 +62,12 @@ class _FakeDb extends DatabaseService {
   final writes = <String>[];
   List<Booking> bookings = [];
   List<Expense> expenses = [];
+  List<PetService> services = [];
+
+  @override
+  Stream<List<PetService>> watchServices(String providerId, {bool activeOnly = false}) => Stream.value(services);
+  @override
+  Future<void> saveService(PetService s) async => writes.add('service ${s.id} ${s.price} ${s.description}');
 
   @override
   Stream<ProviderProfile?> watchMyProvider() => Stream.value(const ProviderProfile(id: 'p1', businessName: 'Salon'));
@@ -251,6 +260,48 @@ void main() {
       await tap(tester, find.text('Save expense'));
       expect(db.writes, ['expense bills 850 false']);
       expect(find.text('Tk 850'), findsWidgets);
+    });
+  });
+
+  group('service descriptions', () {
+    Widget option(String? text) => ServiceOption(
+        service: PetService(name: 'Bath', price: 800, durationMin: 45, description: text),
+        selected: false,
+        onTap: () {});
+
+    testWidgets('long text opens and closes, short text has no button', (tester) async {
+      await pump(tester, Column(children: [option('Short.'), option(null)]));
+      expect(find.text('Short.'), findsOneWidget);
+      expect(find.text('Read more'), findsNothing);
+
+      await pump(tester, Column(children: [option('A warm bath, a blow dry and a full brush out. ' * 5)]), width: 320);
+      final closed = tester.getSize(find.byType(ServiceOption)).height;
+      await tap(tester, find.text('Read more'));
+      expect(tester.getSize(find.byType(ServiceOption)).height, greaterThan(closed));
+      await tap(tester, find.text('Show less'));
+      expect(tester.getSize(find.byType(ServiceOption)).height, closed);
+    });
+
+    testWidgets('the provider can edit it', (tester) async {
+      db.services = [
+        const PetService(id: 's1', providerId: 'p1', name: 'Bath', price: 800, durationMin: 45, description: 'Old text')
+      ];
+      await pump(tester, const ManageServicesScreen(), width: 320);
+      await tap(tester, find.byTooltip('Edit Bath'));
+      final field = find.widgetWithText(TextFormField, 'Old text');
+      await tester.enterText(field, 'Too short');
+      await tap(tester, find.text('Save service'));
+      expect(db.writes, isEmpty);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Too short'), 'Bath, blow dry and a full brush out.');
+      await tap(tester, find.text('Save service'));
+      expect(db.writes, ['service s1 800 Bath, blow dry and a full brush out.']);
+    });
+
+    test('services without the column can still be saved', () {
+      const old = PetService(name: 'Bath', price: 800, durationMin: 45);
+      expect(old.copyWith(active: false).toMap().containsKey('description'), isFalse);
+      const s = PetService(name: 'Bath', price: 800, durationMin: 45, description: 'Text');
+      expect(s.copyWith(active: false).toMap()['description'], 'Text');
     });
   });
 

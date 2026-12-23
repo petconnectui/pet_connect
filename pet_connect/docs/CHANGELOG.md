@@ -14,6 +14,10 @@
 - Expenses by type, with costs that repeat every month. Only the business can see them
 - Messages moved from the bottom bar to the dashboard
 
+### Service descriptions (`supabase/migrations/010_service_descriptions.sql`)
+- Every service has a description of what is included; long ones open with "Read more"
+- Businesses write it when they add or edit a service, and are reminded when it is missing
+
 ### Also new
 - Walking and training as service categories
 - Terms of use, privacy policy and Delete my account
